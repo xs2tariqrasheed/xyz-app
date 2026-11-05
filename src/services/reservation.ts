@@ -133,11 +133,13 @@ export const CALL_SOURCE = 'W';
 export const ADDRESS_ADD_CODE = 'N';
 
 /**
- * `P_COLUMN_ID`s of the extra values stored on a reservation. They follow the
- * profile's contact types (guide 01: 8 = Email); the Email CC list is kept
- * here, one value per address, because `P_CC_EMAIL` holds a single string.
+ * `P_COLUMN_ID`s of the extra values stored on a reservation. The Email CC
+ * list is kept here, one value per address, because `P_CC_EMAIL` holds a
+ * single string. Column 8 (the profile's Email type) is rejected for
+ * reservations (`ORA-02291`); column 1 is accepted.
+ * TODO(schema-unverified): assumed the Email CC column is 1; confirm with the backend
  */
-export const RESERVATION_COLUMN_IDS = { emailCc: 8 } as const;
+export const RESERVATION_COLUMN_IDS = { emailCc: 1 } as const;
 
 /** Airport pickup options (guide 01): C outside, D inside / meet & greet, B on demand, A standby. */
 export const AIRPORT_PICKUP_OPTIONS: readonly { value: AirportPickupOption; label: string }[] = [
