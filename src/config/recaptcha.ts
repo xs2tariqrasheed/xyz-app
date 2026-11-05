@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 /**
  * Google reCAPTCHA v2 ("I'm not a robot" Checkbox) configuration, read from
  * `.env`:
@@ -17,7 +19,19 @@ const rawVerifyUrl = process.env.EXPO_PUBLIC_RECAPTCHA_VERIFY_URL;
 
 export const recaptchaSiteKey = rawSiteKey?.trim() ?? '';
 
-export const recaptchaVerifyUrl = rawVerifyUrl?.trim() ?? '';
+const configuredVerifyUrl = rawVerifyUrl?.trim() ?? '';
+
+/**
+ * A web build is served by the same Vercel deploy as `api/verify-recaptcha.ts`,
+ * so it calls the function on its own origin — whichever domain it is opened
+ * on — and ignores EXPO_PUBLIC_RECAPTCHA_VERIFY_URL. A value baked in for
+ * another host (or `localhost:3009` from a local `.env`) cannot break it.
+ * The web dev server (`expo start --web`) has no such function, so it keeps
+ * the configured URL (the dev verify server on port 3009).
+ */
+const verifiesOnOwnOrigin = Platform.OS === 'web' && !__DEV__;
+
+export const recaptchaVerifyUrl = verifiesOnOwnOrigin ? '/api/verify-recaptcha' : configuredVerifyUrl;
 
 function originOf(url: string): string {
   try {
@@ -30,11 +44,13 @@ function originOf(url: string): string {
 /**
  * The page origin the native widget is loaded under. Google only serves the
  * widget on hosts listed for the key, so this host must be on that list.
+ * Native only — the web widget runs in the page itself.
  */
-export const recaptchaBaseUrl = originOf(recaptchaVerifyUrl);
+export const recaptchaBaseUrl = originOf(configuredVerifyUrl);
 
-/** False until both values are set — the check then refuses to pass. */
-export const hasRecaptchaConfig = recaptchaSiteKey.length > 0 && recaptchaBaseUrl.length > 0;
+/** False until the values this platform needs are set — the check then refuses to pass. */
+export const hasRecaptchaConfig =
+  recaptchaSiteKey.length > 0 && (verifiesOnOwnOrigin || recaptchaBaseUrl.length > 0);
 
 if (__DEV__ && !hasRecaptchaConfig) {
   const missing = [
