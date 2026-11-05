@@ -25,7 +25,7 @@ test.beforeEach(async ({ page }) => {
 
 test('signs in, greets the customer from the profile and logs out', async ({ page }) => {
   // A protected page sends a signed-out visitor to login.
-  await page.goto('/reserver-2');
+  await page.goto('/reservation');
   await expect(page).toHaveURL(/\/login$/);
 
   // ── Log in ──────────────────────────────────────────────────────────────

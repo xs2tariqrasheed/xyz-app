@@ -14,7 +14,7 @@ import { DESTINATION, GEOCODED, PICKUP, sandboxGoogleMaps } from './support/goog
 import { fillLoginForm } from './support/login';
 
 /**
- * The reservation module on Reservation 2 (`/reserver-2`) and the ride
+ * The reservation module on Reservation (`/reservation`) and the ride
  * screens, end to end against the real API gateway. Every assertion reads its
  * expected values from the gateway's own responses (by the headings in
  * docs/XYZ_INTEGRATION_GUIDE.md §10) or from docs/XYZ Action Codes.md, never
@@ -94,7 +94,7 @@ function savedLabel(row: Record<string, string>): string {
   return street ? `${street}, ${locality}` : locality;
 }
 
-test('books a reservation on Reservation 2 through the gateway', async ({ page }) => {
+test('books a reservation on Reservation through the gateway', async ({ page }) => {
   // Home lists the login's rides as it opens; one of them stands in for an existing booking below.
   const homeOrders = waitForGatewayAction(page, ACTION_CODES.ALL_ORDERS);
   const { profile, saved } = await logIn(page);
@@ -103,7 +103,7 @@ test('books a reservation on Reservation 2 through the gateway', async ({ page }
 
   const vehicleTypesCall = waitForGatewayAction(page, ACTION_CODES.VEHICLE_TYPE);
   await page.getByRole('button', { name: 'Book a ride' }).first().click();
-  await expect(page).toHaveURL(/\/reserver-2$/);
+  await expect(page).toHaveURL(/\/reservation$/);
   const vehicleTypes = await gatewayRows(await vehicleTypesCall);
   expect(Object.keys(jDataOf(await vehicleTypesCall))).toEqual([]);
 
@@ -264,7 +264,7 @@ test('express checkout opens a zoned ready-now ride on the preview and books not
     .getByRole('radio', { name: dropoff, exact: true }).first().click();
 
   await page.getByRole('button', { name: 'Express Checkout' }).click();
-  await expect(page).toHaveURL(/\/reserver-2$/);
+  await expect(page).toHaveURL(/\/reservation$/);
   await expect(visibleText(page, 'Preview')).toBeVisible();
   await expect(visibleText(page, 'LIVE CALL')).toBeVisible();
   await expect(visibleText(page, 'Live call — ready now')).toBeVisible();
@@ -311,7 +311,7 @@ test('changes an open reservation and saves it with RES.U.RESERVATION', async ({
   const loadCall = await load;
   expectContract(loadCall, ACTION_CODES.LOAD_RESERVATION);
   const [record] = await gatewayRows(loadCall);
-  await expect(page).toHaveURL(/\/reserver-2$/);
+  await expect(page).toHaveURL(/\/reservation$/);
   await expect(visibleText(page, 'Change reservation')).toBeVisible();
   await expect(page.getByPlaceholder('e.g. Okafor')).toHaveValue(record.olastname);
 
@@ -390,7 +390,7 @@ test('opens a ride from history: details, messages, tracking, voucher, return tr
   // Return trip: a new booking with the two ends swapped.
   if (await page.getByRole('button', { name: 'Book return trip' }).isVisible()) {
     await page.getByRole('button', { name: 'Book return trip' }).click();
-    await expect(page).toHaveURL(/\/reserver-2$/);
+    await expect(page).toHaveURL(/\/reservation$/);
     await expect(visibleText(page, 'Make a reservation')).toBeVisible();
     await page.goBack();
   }

@@ -24,7 +24,7 @@ export type StepTabsProps = {
 };
 
 /**
- * Horizontal step navigation for the reservation wizard (`/reserver-2`) and
+ * Horizontal step navigation for the reservation wizard (`/reservation`) and
  * the registration wizard.
  *
  * It scrolls horizontally rather than wrapping, so the markers keep their

@@ -496,7 +496,7 @@ export const CONTACTS_MESSAGES = {
 } as const;
 
 /**
- * The booking wizard on Reservation 2 and the screens around it
+ * The booking wizard on Reservation and the screens around it
  * (reverse-engineer-implemented/guide/13–17).
  */
 export const RESERVATION_MESSAGES = {

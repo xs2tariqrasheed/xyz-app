@@ -57,7 +57,7 @@ export default function HomeScreen() {
 
   const bookRide = () => {
     startNew();
-    router.navigate('/reserver-2');
+    router.navigate('/reservation');
   };
 
   const { profile } = useProfile();

@@ -20,7 +20,7 @@ export type ExpressPickupPanelProps = {
 /**
  * Express checkout for riders who always travel between the same places
  * (reverse-engineer-implemented/guide/06): pick both ends from the saved addresses
- * (`PROF.S.USER_ADDRESSES`) and a ready-now ride opens on Reservation 2's
+ * (`PROF.S.USER_ADDRESSES`) and a ready-now ride opens on Reservation's
  * preview, zoned and filled from the profile — one more tap books it.
  */
 export function ExpressPickupPanel({ style }: ExpressPickupPanelProps) {
@@ -36,7 +36,7 @@ export function ExpressPickupPanel({ style }: ExpressPickupPanelProps) {
   const checkout = () => {
     if (!pickup || !dropoff) return;
     startExpress(pickup, dropoff);
-    router.navigate('/reserver-2');
+    router.navigate('/reservation');
   };
 
   return (

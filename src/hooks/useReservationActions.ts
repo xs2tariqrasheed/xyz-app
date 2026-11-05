@@ -46,7 +46,7 @@ export function useOpenReservation() {
       const record = toReservationRecord(response);
       if (!record) throw new ReservationError(RIDES_MESSAGES.LOAD_RESERVATION_FAILED);
       startFrom(record, mode);
-      router.navigate('/reserver-2');
+      router.navigate('/reservation');
     } catch (failure) {
       setError(actionErrorMessage(failure));
     } finally {
