@@ -4,7 +4,7 @@ import { breakpoints, colors, space } from '@/theme';
 
 export type FieldProps = {
   label: string;
-  /** Renders the muted asterisk after the label. */
+  /** Renders the red asterisk after the label. */
   required?: boolean;
   /** Small helper line under the control. */
   hint?: string;
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     paddingTop: space.md + 1,
     fontSize: 14,
   },
-  required: { color: colors.textMuted, fontWeight: '400' },
+  required: { color: colors.danger, fontWeight: '400' },
 
   control: { gap: GAP },
   controlInline: { flex: 1, gap: GAP },
