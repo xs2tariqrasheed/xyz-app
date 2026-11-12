@@ -200,14 +200,15 @@ export function createProfileJData(draft: RegistrationDraft, requirementCount: n
     P_ACCOUNT_REQ3: requirement(2),
     P_ACCOUNT_REQ4: requirement(3),
     P_CONFIRMATION_METHOD: preferences.confirmByPhone ? CONFIRMATION_CODES.phone : CONFIRMATION_CODES.email,
-    P_PREFERRED_FLEET: car.preferredFleet.trim(),
+    P_PREFERRED_FLEET: car.preferredFleet,
     // TODO(schema-unverified): the backend test client sends P_CAR_YEAR "90" and
     // P_CAR_PHONE "N" (a Y/N flag, not a number); confirm both meanings with the
     // backend and remove this comment.
     P_CAR_YEAR: car.carYear,
     P_CAR_PHONE: car.carPhone.number,
     P_SPECIAL_OFFER: preferences.subscribeSpecialOffers ? SPECIAL_OFFER_CODES.yes : SPECIAL_OFFER_CODES.no,
-    P_SMOKING_CAR: car.smokingCar ? 'Y' : 'N',
+    // Registration no longer asks; the procedure still needs the parameter.
+    P_SMOKING_CAR: 'N',
     P_IVR_PIN: car.ivrPin,
   };
 }

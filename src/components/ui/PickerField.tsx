@@ -20,6 +20,10 @@ export type PickerFieldProps = {
   error?: string;
   tone?: 'primary' | 'accent';
   style?: StyleProp<ViewStyle>;
+  /** The pressable control itself, e.g. to anchor a dropdown menu under it. */
+  controlRef?: React.Ref<View>;
+  /** Set when the control owns an open menu (announced as expanded). */
+  expanded?: boolean;
 };
 
 /** A read-only control that opens a picker sheet. Looks like a text input. */
@@ -35,6 +39,8 @@ export function PickerField({
   error,
   tone = 'primary',
   style,
+  controlRef,
+  expanded,
 }: PickerFieldProps) {
   const iconWell =
     tone === 'accent'
@@ -44,8 +50,10 @@ export function PickerField({
   return (
     <Field label={label} required={required} hint={hint} error={error} style={style}>
       <Pressable
+        ref={controlRef}
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${value ?? placeholder}`}
+        accessibilityState={expanded === undefined ? undefined : { expanded }}
         onPress={onPress}
         style={({ pressed }) => [
           styles.control,

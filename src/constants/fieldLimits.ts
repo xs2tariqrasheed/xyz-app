@@ -22,7 +22,7 @@ export const FIELD_LIMITS = {
   INTL_TOTAL_MIN: 7,
 
   ZIP: 5,
-  BUILDING_NO: 6,
+  BUILDING_NO: 5,
   STREET_MIN: 4,
   STREET: 30,
   /** `StreetName2` on the mailing address. */

@@ -8,6 +8,7 @@ import {
   validatePersonalInfo,
 } from '@/components/profile/PersonalInfoSection';
 import type { PhoneValue } from '@/components/ui/PhoneField';
+import type { SelectOption } from '@/components/ui/SelectField';
 import { FIELD_LIMITS } from '@/constants/fieldLimits';
 import { CARD_MESSAGES, REGISTER_MESSAGES, VALIDATION_MESSAGES as V } from '@/constants/messages';
 import {
@@ -73,13 +74,26 @@ export type BillingErrors = {
   card?: CardFieldsErrors;
 };
 
+/** `P_PREFERRED_FLEET` value; `''` while none is chosen. */
+export type PreferredFleet = '' | 'XYZ 2Way Radio';
+
+/**
+ * The fleets a new profile can prefer. No action code lists fleets yet, so
+ * this is the one choice the business offers for now.
+ * TODO(schema-unverified): assumed `P_PREFERRED_FLEET` takes the fleet name
+ * `XYZ 2Way Radio`; confirm with the backend, and load the list from the
+ * gateway once a fleet action code exists.
+ */
+export const PREFERRED_FLEET_OPTIONS: readonly SelectOption<PreferredFleet>[] = [
+  { value: 'XYZ 2Way Radio', label: REGISTER_MESSAGES.FLEET_XYZ_2WAY_RADIO },
+];
+
 /** Optional car preferences saved on the profile. */
 export type CarPreferences = {
-  preferredFleet: string;
+  preferredFleet: PreferredFleet;
   /** Four digits. */
   carYear: string;
   carPhone: PhoneValue;
-  smokingCar: boolean;
   /** Digits only. */
   ivrPin: string;
 };
@@ -118,7 +132,6 @@ export const EMPTY_REGISTRATION: RegistrationDraft = {
     preferredFleet: '',
     carYear: '',
     carPhone: { country: null, number: '', ext: '' },
-    smokingCar: false,
     ivrPin: '',
   },
 };

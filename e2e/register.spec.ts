@@ -131,7 +131,7 @@ function jDataOf(response: Awaited<ReturnType<typeof waitForGatewayAction>>): Re
 /** Login → register link, then step 1 (with its validation) and step 2. */
 async function completeAccountAndAddress(page: Page, email: string) {
   await page.goto('/login');
-  await page.getByRole('link', { name: 'Create an account' }).click();
+  await page.getByRole('link', { name: 'Register Here' }).click();
   await expect(page).toHaveURL(/\/register$/);
   await expect(page.getByText('Account & Personal Info')).toBeVisible();
 
@@ -258,11 +258,15 @@ test('registers with a corporate account and returns to login', async ({ page })
   await expect(page.getByText('Use 4 digits.')).toBeVisible();
   expect(profile.calls).toHaveLength(0);
 
-  await field(page, 'Preferred fleet').fill('ABC Fleet');
+  // The fleet is a dropdown with one choice for now; a tap picks it.
+  await page.getByRole('button', { name: /^Preferred fleet:/ }).click();
+  await page.getByRole('menuitem', { name: 'XYZ 2Way Radio', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Preferred fleet: XYZ 2Way Radio' })).toBeVisible();
   await field(page, 'Car year').fill('2023');
   await field(page, 'Car phone').fill('2125550000');
   await field(page, 'IVR PIN').fill('4521');
-  await page.getByRole('checkbox', { name: 'Smoking car', exact: true }).click();
+  // Registration no longer asks about smoking.
+  await expect(page.getByRole('checkbox', { name: 'Smoking car' })).toHaveCount(0);
 
   // Leaving the account number asks the real gateway whether the account
   // needs requirement fields. It answers with only a result code — no.
@@ -303,10 +307,10 @@ test('registers with a corporate account and returns to login', async ({ page })
     ...expectedPersonAndAddress(email),
     // The account names no requirement fields, so none were asked for.
     ...NO_ACCOUNT_REQUIREMENTS,
-    P_PREFERRED_FLEET: 'ABC Fleet',
+    P_PREFERRED_FLEET: 'XYZ 2Way Radio',
     P_CAR_YEAR: '2023',
     P_CAR_PHONE: '2125550000',
-    P_SMOKING_CAR: 'Y',
+    P_SMOKING_CAR: 'N',
     P_IVR_PIN: '4521',
     P_PAYMENT_TYPE: '1',
     P_ACCOUNT_NUM: ACCOUNT.number,
@@ -519,7 +523,7 @@ test('applies the field rules and shows the gateway refusals', async ({ page }) 
 
   // ── Step 1: password rules, then a login that is already registered ─────
   await page.goto('/login');
-  await page.getByRole('link', { name: 'Create an account' }).click();
+  await page.getByRole('link', { name: 'Register Here' }).click();
   await expect(page).toHaveURL(/\/register$/);
 
   const taken = testCredentials().email;

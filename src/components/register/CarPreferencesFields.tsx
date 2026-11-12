@@ -1,13 +1,18 @@
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { CheckboxCard } from '@/components/ui/Checkbox';
+import { DropdownField } from '@/components/ui/DropdownField';
 import { PhoneField } from '@/components/ui/PhoneField';
 import { TextField } from '@/components/ui/TextField';
 import { REGISTER_MESSAGES } from '@/constants/messages';
 import { breakpoints, colors, space } from '@/theme';
 import { digitsOnly } from '@/utils/phone';
 
-import { type CarPreferences, type CarPreferencesErrors, IVR_PIN_LENGTH } from './registration';
+import {
+  type CarPreferences,
+  type CarPreferencesErrors,
+  IVR_PIN_LENGTH,
+  PREFERRED_FLEET_OPTIONS,
+} from './registration';
 
 export type CarPreferencesFieldsProps = {
   value: CarPreferences;
@@ -27,14 +32,13 @@ export function CarPreferencesFields({ value, onChange, errors }: CarPreferences
       <Text style={styles.heading}>{REGISTER_MESSAGES.CAR_PREFERENCES_TITLE}</Text>
 
       <View style={rowStyle}>
-        <TextField
+        <DropdownField
           style={styles.field}
           label={REGISTER_MESSAGES.PREFERRED_FLEET_LABEL}
           value={value.preferredFleet}
-          onChangeText={(preferredFleet) => patch({ preferredFleet })}
+          options={PREFERRED_FLEET_OPTIONS}
+          onChange={(preferredFleet) => patch({ preferredFleet })}
           placeholder={REGISTER_MESSAGES.PREFERRED_FLEET_PLACEHOLDER}
-          autoCapitalize="words"
-          returnKeyType="next"
         />
         <TextField
           style={styles.field}
@@ -75,12 +79,6 @@ export function CarPreferencesFields({ value, onChange, errors }: CarPreferences
           returnKeyType="done"
         />
       </View>
-
-      <CheckboxCard
-        checked={value.smokingCar}
-        onChange={(smokingCar) => patch({ smokingCar })}
-        label={REGISTER_MESSAGES.SMOKING_CAR_LABEL}
-      />
     </View>
   );
 }

@@ -47,99 +47,103 @@ export function MailingAddressForm({ value, onChange, errors }: MailingAddressFo
     [],
   );
 
+  // Inputs are sized by how much they hold: a 5-character field (building,
+  // ZIP) is short and can sit beside its neighbour even on a phone; a
+  // 30-character one (street, city, apartment) takes the room.
   const rowStyle = [styles.row, twoUp ? styles.rowWide : null];
-  // Capping a short field only pays off side by side; stacked, it reads as a
-  // half-drawn input.
-  const buildingStyle = twoUp ? styles.buildingField : styles.field;
+  const pairStyle = [styles.row, styles.rowWide];
+  const threeUp = width >= breakpoints.md;
+  const postalStyle = domestic ? styles.shortField : styles.mediumField;
   const dialStyle = twoUp ? styles.dialField : styles.field;
-  const streetStyle = twoUp ? styles.streetField : styles.field;
+  const intlNumberStyle = twoUp ? styles.wideField : styles.field;
+
+  const cityField = (
+    <TextField
+      // Only shares a row from tablet width up; on its own it needs no flex.
+      style={threeUp ? styles.wideField : undefined}
+      label={M.CITY_LABEL}
+      required
+      value={value.city}
+      onChangeText={(city) => patch({ city })}
+      placeholder={M.CITY_PLACEHOLDER}
+      maxLength={FIELD_LIMITS.CITY}
+      autoCapitalize="words"
+      autoComplete="postal-address-locality"
+      textContentType="addressCity"
+      error={errors.city}
+    />
+  );
+
+  const stateField = domestic ? (
+    <SelectField
+      style={styles.mediumField}
+      label={M.STATE_LABEL}
+      required
+      value={value.state}
+      options={stateOptions}
+      onChange={(state) => patch({ state })}
+      icon={<PinGlyph color={colors.primary[600]} />}
+      placeholder={M.STATE_PLACEHOLDER}
+      sheetTitle={M.STATE_LABEL}
+      searchPlaceholder={M.STATE_SEARCH}
+      error={errors.state}
+    />
+  ) : (
+    <TextField
+      style={styles.mediumField}
+      label={M.REGION_LABEL}
+      required
+      value={value.state}
+      onChangeText={(state) => patch({ state })}
+      placeholder={M.REGION_PLACEHOLDER}
+      maxLength={FIELD_LIMITS.CITY}
+      autoCapitalize="words"
+      autoComplete="postal-address-region"
+      textContentType="addressState"
+      error={errors.state}
+    />
+  );
+
+  const postalField = (
+    <TextField
+      style={postalStyle}
+      label={domestic ? M.ZIP_LABEL : M.POSTAL_CODE_LABEL}
+      required
+      value={value.postalCode}
+      onChangeText={(postalCode) =>
+        patch({ postalCode: domestic ? toDigits(postalCode, FIELD_LIMITS.ZIP) : postalCode })
+      }
+      placeholder={domestic ? M.ZIP_PLACEHOLDER : M.POSTAL_CODE_PLACEHOLDER}
+      maxLength={domestic ? FIELD_LIMITS.ZIP : FIELD_LIMITS.CITY}
+      keyboardType={domestic ? 'number-pad' : 'default'}
+      autoComplete="postal-code"
+      textContentType="postalCode"
+      error={errors.postalCode}
+    />
+  );
 
   return (
     <View style={styles.root}>
-      <View style={rowStyle}>
-        <SelectField
-          style={styles.field}
-          label={M.COUNTRY_LABEL}
-          required
-          value={value.country}
-          options={countryOptions}
-          onChange={(country) =>
-            // The region field changes meaning with the country, so a switch
-            // clears it rather than leaving a US code on a foreign address.
-            patch({ country, state: country === value.country ? value.state : '' })
-          }
-          icon={<GlobeGlyph color={colors.primary[600]} />}
-          placeholder={M.COUNTRY_PLACEHOLDER}
-          sheetTitle={M.COUNTRY_LABEL}
-          searchPlaceholder={M.COUNTRY_SEARCH}
-          error={errors.country}
-        />
+      <SelectField
+        label={M.COUNTRY_LABEL}
+        required
+        value={value.country}
+        options={countryOptions}
+        onChange={(country) =>
+          // The region field changes meaning with the country, so a switch
+          // clears it rather than leaving a US code on a foreign address.
+          patch({ country, state: country === value.country ? value.state : '' })
+        }
+        icon={<GlobeGlyph color={colors.primary[600]} />}
+        placeholder={M.COUNTRY_PLACEHOLDER}
+        sheetTitle={M.COUNTRY_LABEL}
+        searchPlaceholder={M.COUNTRY_SEARCH}
+        error={errors.country}
+      />
 
-        {domestic ? (
-          <SelectField
-            style={styles.field}
-            label={M.STATE_LABEL}
-            required
-            value={value.state}
-            options={stateOptions}
-            onChange={(state) => patch({ state })}
-            icon={<PinGlyph color={colors.primary[600]} />}
-            placeholder={M.STATE_PLACEHOLDER}
-            sheetTitle={M.STATE_LABEL}
-            searchPlaceholder={M.STATE_SEARCH}
-            error={errors.state}
-          />
-        ) : (
-          <TextField
-            style={styles.field}
-            label={M.REGION_LABEL}
-            required
-            value={value.state}
-            onChangeText={(state) => patch({ state })}
-            placeholder={M.REGION_PLACEHOLDER}
-            maxLength={FIELD_LIMITS.CITY}
-            autoCapitalize="words"
-            autoComplete="postal-address-region"
-            textContentType="addressState"
-            error={errors.state}
-          />
-        )}
-      </View>
-
-      <View style={rowStyle}>
+      <View style={pairStyle}>
         <TextField
-          style={styles.field}
-          label={M.CITY_LABEL}
-          required
-          value={value.city}
-          onChangeText={(city) => patch({ city })}
-          placeholder={M.CITY_PLACEHOLDER}
-          maxLength={FIELD_LIMITS.CITY}
-          autoCapitalize="words"
-          autoComplete="postal-address-locality"
-          textContentType="addressCity"
-          error={errors.city}
-        />
-        <TextField
-          style={styles.field}
-          label={domestic ? M.ZIP_LABEL : M.POSTAL_CODE_LABEL}
-          required
-          value={value.postalCode}
-          onChangeText={(postalCode) =>
-            patch({ postalCode: domestic ? toDigits(postalCode, FIELD_LIMITS.ZIP) : postalCode })
-          }
-          placeholder={domestic ? M.ZIP_PLACEHOLDER : M.POSTAL_CODE_PLACEHOLDER}
-          maxLength={domestic ? FIELD_LIMITS.ZIP : FIELD_LIMITS.CITY}
-          keyboardType={domestic ? 'number-pad' : 'default'}
-          autoComplete="postal-code"
-          textContentType="postalCode"
-          error={errors.postalCode}
-        />
-      </View>
-
-      <View style={rowStyle}>
-        <TextField
-          style={buildingStyle}
+          style={styles.shortField}
           label={M.BUILDING_LABEL}
           required
           value={value.buildingNumber}
@@ -152,7 +156,7 @@ export function MailingAddressForm({ value, onChange, errors }: MailingAddressFo
           error={errors.buildingNumber}
         />
         <TextField
-          style={streetStyle}
+          style={styles.wideField}
           label={M.STREET_LABEL}
           required
           value={value.streetName}
@@ -191,6 +195,22 @@ export function MailingAddressForm({ value, onChange, errors }: MailingAddressFo
         />
       </View>
 
+      {threeUp ? (
+        <View style={pairStyle}>
+          {cityField}
+          {stateField}
+          {postalField}
+        </View>
+      ) : (
+        <>
+          {cityField}
+          <View style={pairStyle}>
+            {stateField}
+            {postalField}
+          </View>
+        </>
+      )}
+
       <View style={styles.divider} />
 
       <TextField
@@ -217,7 +237,7 @@ export function MailingAddressForm({ value, onChange, errors }: MailingAddressFo
             error={errors.intlDialCode}
           />
           <TextField
-            style={streetStyle}
+            style={intlNumberStyle}
             label={M.INTL_NUMBER_LABEL}
             value={value.intlPhone}
             onChangeText={(intlPhone) => patch({ intlPhone: normalizeIntlPhone(intlPhone) })}
@@ -246,10 +266,13 @@ const styles = StyleSheet.create({
   row: { gap: space.lg },
   rowWide: { flexDirection: 'row', alignItems: 'flex-start' },
   field: { flex: 1 },
-  // The building number never needs the room a street name does.
-  buildingField: { flex: 1, maxWidth: 160 },
+  /** Up to 5 characters: building number, US ZIP. */
+  shortField: { flex: 1, maxWidth: 120 },
+  /** State picker, region, international postal code. */
+  mediumField: { flex: 1.5 },
+  /** Up to 30 characters: street, city. */
+  wideField: { flex: 2 },
   dialField: { flex: 1, maxWidth: 180 },
-  streetField: { flex: 2 },
 
   divider: { height: 1, backgroundColor: colors.border, marginVertical: -space.xs },
 
