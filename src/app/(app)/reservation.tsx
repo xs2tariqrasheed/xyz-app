@@ -39,6 +39,7 @@ import {
   useGrantedProfiles,
   useVehicleTypes,
 } from '@/hooks/useReservationLookups';
+import { useSectionBackNavigation } from '@/hooks/useSectionBackNavigation';
 import { BillingError } from '@/services/billing';
 import { getErrorDisplay } from '@/services/gateway';
 import { DuplicateReservationError, ReservationError } from '@/services/reservation';
@@ -163,6 +164,15 @@ export default function MakeReservationTopStepsScreen() {
     reservation.setStepIndex(index);
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
+
+  // The browser's (and Android's) Back returns to the previous section rather
+  // than leaving the form. Once booked, the receipt has nothing to go back to.
+  useSectionBackNavigation({
+    canGoBack: stepIndex > 0 && !onReceipt,
+    onBack: () => {
+      if (!busy) goTo(stepIndex - 1);
+    },
+  });
 
   const showError = (error: unknown, title: string) => {
     if (error instanceof DuplicateReservationError) {
