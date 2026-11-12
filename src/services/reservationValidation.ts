@@ -63,6 +63,16 @@ function result<E extends object>(errors: E): StepCheck<E> {
   return { errors, ok: !hasErrors(errors) };
 }
 
+/*
+ * `…Ready`: whether every field a step marks required has a value, which is
+ * what enables its Continue button. Formats (a name's characters, a card's
+ * checksum) are left to the step's `check…`, which runs on Continue and shows
+ * its messages beside the fields — a button disabled over a problem the
+ * customer cannot see would leave them stuck.
+ */
+
+const filled = (text: string) => text.trim().length > 0;
+
 // ── Step 1 ─────────────────────────────────────────────────────────────────
 
 /** Combines the picked day and slot into one moment. */
@@ -92,7 +102,33 @@ export function checkPassenger(info: PassengerRideInfoValue, now: Date): StepChe
   return result(errors);
 }
 
+export function passengerReady(info: PassengerRideInfoValue): boolean {
+  // The pickup date and time always hold a value.
+  return filled(info.lastName);
+}
+
 // ── Step 2 ─────────────────────────────────────────────────────────────────
+
+/**
+ * A stop is ready once it is picked, its lookup and zone check have settled,
+ * and an address outside the service area has been accepted. A failed lookup
+ * counts as settled: Continue is what looks it up again.
+ */
+function stopReady(stop: RideAddressInfoValue['pickup'], leg: LegDetails): boolean {
+  if (!stop) return false;
+  if (leg.lookup === 'resolving' || leg.zone.status === 'checking') return false;
+  return leg.zone.status !== 'unmatched' || leg.acknowledged;
+}
+
+export function addressesReady(addresses: RideAddressInfoValue): boolean {
+  const { pickup, destination, pickupLeg, destinationLeg } = addresses;
+  if (!stopReady(pickup, pickupLeg) || !stopReady(destination, destinationLeg)) return false;
+  if (pickupLeg.place?.kind === 'airport') {
+    const { airline, flightNumber, pickupOption } = pickupLeg.airport;
+    if (!filled(airline) || !filled(flightNumber) || !pickupOption) return false;
+  }
+  return true;
+}
 
 function legError(leg: LegDetails): string | undefined {
   if (leg.lookup === 'failed') return RESERVATION_MESSAGES.PLACE_LOOKUP_FAILED;
@@ -137,6 +173,23 @@ export function checkAddresses(addresses: RideAddressInfoValue): StepCheck<RideA
 }
 
 // ── Step 3 ─────────────────────────────────────────────────────────────────
+
+export function billingReady(
+  billing: BillingMethodValue,
+  requirementFields: readonly RequirementField[],
+): boolean {
+  // The billing method always holds a value.
+  if (needsAccount(billing.method)) {
+    if (!filled(billing.accountNumber)) return false;
+    if (requirementFields.some((field) => !filled(billing.requirements[field.index] ?? ''))) return false;
+  }
+  if (needsCard(billing.method) && !usesCardOnFile(billing)) {
+    const { card } = billing;
+    if (!filled(card.holder) || !digitsOnly(card.number) || !card.expiry || !digitsOnly(card.cvv)) return false;
+    if (!filled(card.postalCode)) return false;
+  }
+  return true;
+}
 
 /** True when an edit keeps the card on file rather than typing a new one. */
 export function usesCardOnFile(billing: BillingMethodValue): boolean {
@@ -197,6 +250,14 @@ export function checkBilling(
 }
 
 // ── Step 4 ─────────────────────────────────────────────────────────────────
+
+export function preferencesReady(preferences: PreferencesValue, vehicleTypes: readonly VehicleType[]): boolean {
+  // The number of passengers is a stepper and always holds a value.
+  if (!findVehicleType(vehicleTypes, preferences.carType)) return false;
+  if (!filled(preferences.email) || !filled(preferences.ridePurpose)) return false;
+  if (preferences.confirmByPhone && !preferences.callbackUs.number && !preferences.callbackIntl.number) return false;
+  return true;
+}
 
 export function checkPreferences(
   preferences: PreferencesValue,

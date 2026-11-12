@@ -43,10 +43,14 @@ import { BillingError } from '@/services/billing';
 import { getErrorDisplay } from '@/services/gateway';
 import { DuplicateReservationError, ReservationError } from '@/services/reservation';
 import {
+  addressesReady,
+  billingReady,
   checkAddresses,
   checkBilling,
   checkPassenger,
   checkPreferences,
+  passengerReady,
+  preferencesReady,
 } from '@/services/reservationValidation';
 import { findVehicleType } from '@/services/vehicleTypes';
 import { breakpoints, colors, contentMaxWidth, space } from '@/theme';
@@ -141,6 +145,18 @@ export default function MakeReservationTopStepsScreen() {
   const onPreview = stepIndex === PREVIEW;
   const editMode = mode === 'edit';
   const busy = checking || submitting || authorising;
+  // Continue waits until the step's required fields are filled; Preview's
+  // Book re-checks every step itself and sends the customer to the first gap.
+  const stepReady =
+    stepIndex === PASSENGER
+      ? passengerReady(draft.info)
+      : stepIndex === ADDRESS
+        ? addressesReady(draft.addresses)
+        : stepIndex === BILLING
+          ? billingReady(draft.billing, rules.requirementFields)
+          : stepIndex === PREFERENCES
+            ? preferencesReady(draft.preferences, vehicleTypes.items)
+            : true;
 
   const goTo = (index: number) => {
     setBanner(null);
@@ -427,7 +443,7 @@ export default function MakeReservationTopStepsScreen() {
                 <Button
                   label={continueLabel}
                   size="lg"
-                  disabled={busy}
+                  disabled={busy || !stepReady}
                   onPress={() => void continueStep()}
                   style={roomy ? null : styles.continue}
                 />
