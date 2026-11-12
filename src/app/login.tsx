@@ -123,26 +123,35 @@ export default function LoginScreen() {
           editable={!submitting}
         />
 
-        <TextField
-          label={LOGIN_MESSAGES.PASSWORD_LABEL}
-          required
-          inline
-          error={errors.password}
-          value={password}
-          onChangeText={(next) => {
-            setPassword(next);
-            clear('password');
-          }}
-          secureTextEntry
-          maxLength={FIELD_LIMITS.PASSWORD}
-          autoComplete="current-password"
-          textContentType="password"
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="go"
-          onSubmitEditing={submit}
-          editable={!submitting}
-        />
+        {/* Grouped so the link sits tight under the input instead of taking the card's row gap. */}
+        <View style={styles.passwordGroup}>
+          <TextField
+            label={LOGIN_MESSAGES.PASSWORD_LABEL}
+            required
+            inline
+            error={errors.password}
+            value={password}
+            onChangeText={(next) => {
+              setPassword(next);
+              clear('password');
+            }}
+            secureTextEntry
+            maxLength={FIELD_LIMITS.PASSWORD}
+            autoComplete="current-password"
+            textContentType="password"
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="go"
+            onSubmitEditing={submit}
+            editable={!submitting}
+          />
+
+          <View style={styles.forgot}>
+            <Link href="/forgot-password" style={styles.link}>
+              {LOGIN_MESSAGES.FORGOT_PASSWORD_LINK}
+            </Link>
+          </View>
+        </View>
 
         <Field label={CAPTCHA_MESSAGES.LABEL} required inline error={errors.human}>
           <HumanCheck
@@ -168,10 +177,6 @@ export default function LoginScreen() {
             <Checkbox checked={remember} />
             <Text style={styles.rememberLabel}>{LOGIN_MESSAGES.REMEMBER_ME}</Text>
           </Pressable>
-
-          <Link href="/forgot-password" style={styles.link}>
-            {LOGIN_MESSAGES.FORGOT_PASSWORD_LINK}
-          </Link>
         </View>
 
         <View style={[styles.actions, inline ? styles.actionsInline : null]}>
@@ -196,7 +201,9 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  meta: { gap: space.md, alignItems: 'flex-start' },
+  passwordGroup: { gap: space.sm },
+  forgot: { alignItems: 'flex-end' },
+  meta: { alignItems: 'flex-start' },
   remember: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   pressed: { opacity: 0.7 },
   rememberLabel: { color: colors.textStrong, fontSize: 14 },

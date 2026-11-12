@@ -86,7 +86,7 @@ export const LOGIN_MESSAGES = {
   REMEMBER_ME: 'Remember me',
   REMEMBER_ME_HINT: 'Keeps you signed in on this device',
   FORGOT_PASSWORD_LINK: 'Forgot your password?',
-  REGISTER_LINK: 'Create an account',
+  REGISTER_LINK: 'Register Here',
   SUBMIT: 'Log In',
   SUBMITTING: 'Logging in…',
   SIGN_IN_FAILED_TITLE: 'Sign-in failed',
