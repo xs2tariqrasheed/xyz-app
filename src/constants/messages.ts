@@ -374,6 +374,35 @@ export const ROUTE_MAP_MESSAGES = {
   DRIVE_TIME: 'Drive time',
 } as const;
 
+/** The Preview step: the trip and its details read back before booking. */
+export const PREVIEW_MESSAGES = {
+  PASSENGER_TITLE: 'Passenger',
+  VEHICLE_TITLE: 'Vehicle & trip',
+  PAYMENT_TITLE: 'Payment',
+  CONTACT_TITLE: 'Contact & confirmation',
+  EDIT: 'Edit',
+  EDIT_ROUTE: 'Edit route',
+  /** Completes "Edit …" for screen readers. */
+  WHEN_CONTEXT: 'pickup date and time',
+  READY_NOW: 'Ready now',
+  EST_PICKUP: 'Est. pickup',
+  DIRECTIONS: 'Directions',
+  DISPATCH_WILL_CONFIRM: 'Dispatch will confirm this address',
+  // Summary lines in the details card
+  PASSENGER_ONE: 'passenger',
+  PASSENGER_MANY: 'passengers',
+  STOP_ONE: 'stop',
+  STOP_MANY: 'stops',
+  ACCOUNT: 'Account',
+  VIP: 'VIP',
+  EXPIRES: 'Expires',
+  CC: 'CC',
+  CONFIRM_BY_PHONE: 'Confirmation by phone',
+  CONFIRM_BY_EMAIL: 'Confirmation by email',
+  CALLBACK_US: 'Callback (US)',
+  CALLBACK_INTL: 'Callback (intl.)',
+} as const;
+
 /** My Addresses: saved pickup / drop-off locations (reverse-engineer-implemented/guide/11). */
 export const ADDRESS_BOOK_MESSAGES = {
   SCREEN_TITLE: 'Addresses',
@@ -594,7 +623,6 @@ export const RESERVATION_MESSAGES = {
   PREMIUM_WHEELCHAIR: 'Please call XYZ at 929-XYZLimo to book this vehicle.',
 
   // Preview, booking and receipt (guide 13)
-  PREVIEW_LEDE: 'Check the details below. Booking sends the ride to dispatch.',
   PREVIEW_NOTE: 'Nothing has been booked yet.',
   EDIT_PREVIEW_NOTE: 'Nothing has been changed yet.',
   BOOK_FAILED_TITLE: 'Reservation not booked',

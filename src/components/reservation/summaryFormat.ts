@@ -46,9 +46,3 @@ export function addressLine(
   const trimmed = notes.trim();
   return trimmed ? `${base} (${trimmed})` : base;
 }
-
-/** Just the address, for a layout that gives the directions their own row. */
-export function addressOnly(place: RideAddressInfoValue["pickup"]): string {
-  if (!place) return EMPTY;
-  return [place.primary, place.secondary].filter(Boolean).join(", ");
-}

@@ -229,6 +229,32 @@ export function CardGlyph({ color = colors.primary[600], size = 18 }: GlyphProps
   );
 }
 
+/** A car seen from the side: body, cabin and two wheels. */
+export function CarGlyph({ color = colors.primary[600], size = 18 }: GlyphProps) {
+  const wheel = size * 0.26;
+  return (
+    <View style={{ width: size, height: size, justifyContent: 'center' }}>
+      <View
+        style={{
+          marginLeft: size * 0.2,
+          width: size * 0.56,
+          height: size * 0.24,
+          borderWidth: 1.6,
+          borderBottomWidth: 0,
+          borderColor: color,
+          borderTopLeftRadius: 4,
+          borderTopRightRadius: 4,
+        }}
+      />
+      <View style={{ height: size * 0.3, borderWidth: 1.6, borderColor: color, borderRadius: 3 }} />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: size * 0.12, marginTop: -wheel / 2 }}>
+        <View style={{ width: wheel, height: wheel, borderRadius: wheel / 2, backgroundColor: color }} />
+        <View style={{ width: wheel, height: wheel, borderRadius: wheel / 2, backgroundColor: color }} />
+      </View>
+    </View>
+  );
+}
+
 /** Magnifier — the search action and the empty-results state. */
 export function SearchGlyph({ color = colors.primary[600], size = 18 }: GlyphProps) {
   const ring = size * 0.66;
