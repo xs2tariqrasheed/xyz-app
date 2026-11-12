@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
+import { MapPinLabel } from '@/components/reservation/MapPinLabel';
 import { RouteMapView } from '@/components/reservation/RouteMapView';
 import { hasGoogleMapsKey } from '@/config/maps';
 import { ROUTE_MAP_MESSAGES } from '@/constants/messages';
@@ -37,7 +38,7 @@ export type RouteMapProps = {
  * pan (`RouteMapView`: react-native-maps on iOS / Android, the Maps
  * JavaScript API on web), with the distance and drive time under it.
  *
- * The A / B pins sit at each end's stored position (a loaded reservation's
+ * The Pickup / Drop-off pins sit at each end's stored position (a loaded reservation's
  * `oepickuplat/lon`, `oedropofflat/lon`) and fall back to where Directions
  * starts and ends the drive when the place has none.
  */
@@ -73,6 +74,8 @@ export function RouteMap({
             path={path}
             startTitle={origin?.primary ?? ''}
             endTitle={destination?.primary ?? ''}
+            startLabel={ROUTE_MAP_MESSAGES.PICKUP}
+            endLabel={ROUTE_MAP_MESSAGES.DROPOFF}
             accessibilityLabel={`Route from ${origin?.primary ?? ROUTE_MAP_MESSAGES.PICKUP} to ${destination?.primary ?? ROUTE_MAP_MESSAGES.DESTINATION}`}
             trail={trail}
             car={car}
@@ -135,13 +138,9 @@ function Schematic({
   return (
     <View style={styles.schematic}>
       <View style={styles.leg}>
-        <View style={[styles.endpoint, { backgroundColor: colors.success }]}>
-          <Text style={styles.endpointLabel}>A</Text>
-        </View>
+        <MapPinLabel label={ROUTE_MAP_MESSAGES.PICKUP} color={colors.success} />
         <View style={styles.dashes} />
-        <View style={[styles.endpoint, { backgroundColor: colors.danger }]}>
-          <Text style={styles.endpointLabel}>B</Text>
-        </View>
+        <MapPinLabel label={ROUTE_MAP_MESSAGES.DROPOFF} color={colors.danger} />
       </View>
 
       <View style={styles.legLabels}>
@@ -191,14 +190,6 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   leg: { flexDirection: 'row', alignItems: 'center' },
-  endpoint: {
-    width: 26,
-    height: 26,
-    borderRadius: radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  endpointLabel: { color: colors.textOnPrimary, fontSize: 12, fontWeight: '800' },
   dashes: {
     flex: 1,
     borderTopWidth: 2,

@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import MapView, { Marker, Polyline, type Region } from 'react-native-maps';
 
+import { MapPinLabel } from '@/components/reservation/MapPinLabel';
 import { MapZoomControls } from '@/components/reservation/MapZoomControls';
 import { framedPoints, isSinglePoint } from '@/components/reservation/routeMapPoints';
 import { colors } from '@/theme';
@@ -16,6 +17,9 @@ export type RouteMapViewProps = {
   path: readonly LatLngPoint[];
   startTitle: string;
   endTitle: string;
+  /** What the pins say on the map: "Pickup", "Drop-off". */
+  startLabel: string;
+  endLabel: string;
   accessibilityLabel: string;
   /** Where the car has been (Track your route), drawn over the planned drive. */
   trail?: readonly LatLngPoint[];
@@ -46,6 +50,8 @@ export function RouteMapView({
   path,
   startTitle,
   endTitle,
+  startLabel,
+  endLabel,
   accessibilityLabel,
   trail = [],
   car,
@@ -111,8 +117,10 @@ export function RouteMapView({
         {path.length > 1 ? (
           <Polyline coordinates={[...path]} strokeColor={colors.primary[600]} strokeWidth={4} />
         ) : null}
-        {start ? <Marker coordinate={start} title={startTitle} pinColor={colors.success} /> : null}
-        {end ? <Marker coordinate={end} title={endTitle} pinColor={colors.danger} /> : null}
+        {start ? (
+          <LabelledMarker coordinate={start} title={startTitle} label={startLabel} color={colors.success} />
+        ) : null}
+        {end ? <LabelledMarker coordinate={end} title={endTitle} label={endLabel} color={colors.danger} /> : null}
         {trail.length > 1 ? (
           <Polyline coordinates={[...trail]} strokeColor={colors.accent} strokeWidth={4} />
         ) : null}
@@ -125,6 +133,36 @@ export function RouteMapView({
         onFit={() => fit(true)}
       />
     </View>
+  );
+}
+
+/** The pin's tip, at the bottom centre of the pill and its stem, sits on the point. */
+const PIN_TIP = { x: 0.5, y: 1 };
+
+/**
+ * A marker drawn with `MapPinLabel`. Android snapshots a custom marker view,
+ * and re-snapshots it every frame while `tracksViewChanges` is on; it is
+ * switched off once the label has laid out, so the pin is captured whole.
+ */
+function LabelledMarker({
+  coordinate,
+  title,
+  label,
+  color,
+}: {
+  coordinate: LatLngPoint;
+  title: string;
+  label: string;
+  color: string;
+}) {
+  const [tracking, setTracking] = useState(true);
+
+  return (
+    <Marker coordinate={coordinate} title={title} anchor={PIN_TIP} tracksViewChanges={tracking}>
+      <View onLayout={() => requestAnimationFrame(() => setTracking(false))}>
+        <MapPinLabel label={label} color={color} />
+      </View>
+    </Marker>
   );
 }
 

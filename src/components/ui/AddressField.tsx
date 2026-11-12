@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
+  Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
   type StyleProp,
   type ViewStyle,
@@ -21,8 +25,7 @@ export type AddressFieldProps = {
   placeholder: string;
   value: AddressSuggestion | null;
   onChange: (address: AddressSuggestion | null) => void;
-  /** Letter shown in the leading well; matches the pin label on the map. */
-  marker: string;
+  /** Colour of the dot in the leading well; matches the pin on the map. */
   markerColor: string;
   required?: boolean;
   hint?: string;
@@ -39,14 +42,35 @@ export type AddressFieldProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+/** The tallest the suggestion list grows; past this it scrolls. */
+const LIST_MAX_HEIGHT = 300;
+/** Share of the window the list may take on a tall screen. */
+const LIST_SCREEN_SHARE = 0.4;
+/** The list never shrinks below about three rows, even low on the screen. */
+const LIST_MIN_HEIGHT = 160;
 /**
- * react-native-web holds `onPressIn` back 50 ms by default. A mouse press moves
- * focus off the input at once, its blur closes the list, and the unmounting
- * option drops the pending press — so on web a click never selected anything.
- * Native names the same setting `unstable_pressDelay`; web reads
- * `delayPressIn`, which React Native's types do not declare.
+ * Room kept free under the list: the gap above it plus a screen's bottom
+ * action bar (the booking form's Back / Continue), which the list would
+ * otherwise run under.
  */
-const PRESS_IN_WITHOUT_DELAY = { unstable_pressDelay: 0, delayPressIn: 0 };
+const LIST_BOTTOM_RESERVE = 96;
+
+/**
+ * How long the list stays after the input blurs. On web a click on an option
+ * moves focus off the input before the click lands; keeping the list mounted
+ * this long lets the option's press complete. On native the list keeps taps
+ * (`keyboardShouldPersistTaps`), so tapping an option does not blur at all.
+ */
+const BLUR_CLOSE_DELAY_MS = 200;
+
+/**
+ * On web, a press on the list (an option or its scrollbar) would move focus off
+ * the input and close the list. Cancelling the mousedown keeps focus where it
+ * is; the click still lands. react-native-web forwards `onMouseDown`, which
+ * React Native's types do not declare.
+ */
+const KEEP_INPUT_FOCUS =
+  Platform.OS === 'web' ? { onMouseDown: (event: { preventDefault: () => void }) => event.preventDefault() } : {};
 
 /**
  * Address input with Places autocomplete.
@@ -60,7 +84,6 @@ export function AddressField({
   placeholder,
   value,
   onChange,
-  marker,
   markerColor,
   required,
   hint,
@@ -74,6 +97,60 @@ export function AddressField({
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
   const [committed, setCommitted] = useState(value);
+  const { height } = useWindowDimensions();
+  const rootRef = useRef<View>(null);
+  // Where the field ends in the window, and the keyboard over it (native), so
+  // the list fits the space that is actually left below the field.
+  const [fieldBottom, setFieldBottom] = useState<number | null>(null);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const listCeiling = Math.min(LIST_MAX_HEIGHT, Math.round(height * LIST_SCREEN_SHARE));
+  const spaceBelow =
+    fieldBottom === null ? listCeiling : height - fieldBottom - keyboardHeight - LIST_BOTTOM_RESERVE;
+  const listMaxHeight = Math.max(LIST_MIN_HEIGHT, Math.min(listCeiling, Math.round(spaceBelow)));
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+  };
+  useEffect(() => cancelClose, []);
+
+  // The committed address as of the last render. The delayed close restores
+  // from this, not from the value at blur time: the press that blurred the
+  // field may have changed it (Swap does).
+  const latestValue = useRef(value);
+  useEffect(() => {
+    latestValue.current = value;
+  });
+
+  const measureField = () => {
+    // Moving from one address field to the other leaves the keyboard up, so no
+    // show event follows; read its current size instead.
+    if (Platform.OS !== 'web') setKeyboardHeight(Keyboard.isVisible() ? (Keyboard.metrics()?.height ?? 0) : 0);
+    rootRef.current?.measureInWindow((_x, y, _width, fieldHeight) => setFieldBottom(y + fieldHeight));
+  };
+
+  // The keyboard opening can scroll the form and covers the bottom of the
+  // screen, so the space below the field is measured again when it moves.
+  useEffect(() => {
+    if (!open || Platform.OS === 'web') return;
+    const remeasure = () => {
+      rootRef.current?.measureInWindow((_x, y, _width, fieldHeight) => setFieldBottom(y + fieldHeight));
+    };
+    const subscriptions = [
+      Keyboard.addListener('keyboardDidShow', (event) => {
+        setKeyboardHeight(event.endCoordinates.height);
+        remeasure();
+      }),
+      Keyboard.addListener('keyboardDidHide', () => {
+        setKeyboardHeight(0);
+        remeasure();
+      }),
+    ];
+    return () => {
+      for (const subscription of subscriptions) subscription.remove();
+    };
+  }, [open]);
 
   // The parent can replace the value from outside — the swap button does. Sync
   // the text during render rather than in an effect.
@@ -93,28 +170,34 @@ export function AddressField({
   const showList = open && (searchable || savedMatches.length > 0);
 
   const select = (address: AddressSuggestion) => {
+    cancelClose();
     setQuery(formatAddress(address));
     setOpen(false);
     onChange(address);
   };
 
   const clear = () => {
+    cancelClose();
     setQuery('');
     setOpen(false);
     onChange(null);
   };
 
   return (
-    <View style={[styles.root, showList ? styles.rootRaised : null, style]}>
+    <View ref={rootRef} style={[styles.root, showList ? styles.rootRaised : null, style]}>
       <Field label={label} required={required} hint={hint} error={fieldError}>
         <View style={[styles.control, focused ? styles.controlFocused : null]}>
-          <View style={[styles.marker, { backgroundColor: markerColor }]}>
-            <Text style={styles.markerLabel}>{marker}</Text>
+          <View style={styles.marker}>
+            <View style={[styles.markerDot, { backgroundColor: markerColor }]} />
           </View>
 
           <TextInput
             value={query}
-            onChangeText={setQuery}
+            onChangeText={(text) => {
+              setQuery(text);
+              // A pick closes the list but keeps focus here; typing again reopens it.
+              setOpen(true);
+            }}
             placeholder={placeholder}
             placeholderTextColor={colors.textDisabled}
             autoCorrect={false}
@@ -122,16 +205,23 @@ export function AddressField({
             returnKeyType="search"
             accessibilityLabel={label}
             onFocus={() => {
+              cancelClose();
+              measureField();
               setFocused(true);
               setOpen(true);
               onFocus?.();
             }}
             onBlur={() => {
               setFocused(false);
-              setOpen(false);
-              // Nothing was picked, so fall back to the committed address.
-              setQuery(value ? formatAddress(value) : '');
               onBlur?.();
+              cancelClose();
+              closeTimer.current = setTimeout(() => {
+                closeTimer.current = null;
+                setOpen(false);
+                // Nothing was picked, so fall back to the committed address.
+                const current = latestValue.current;
+                setQuery(current ? formatAddress(current) : '');
+              }, BLUR_CLOSE_DELAY_MS);
             }}
             style={styles.input}
           />
@@ -152,35 +242,41 @@ export function AddressField({
       </Field>
 
       {showList ? (
-        <View style={styles.dropdown}>
-          {savedMatches.length > 0 ? (
-            <Text style={styles.groupLabel}>{ADDRESS_FIELD_MESSAGES.SAVED_GROUP}</Text>
-          ) : null}
-          {savedMatches.map((option, index) => (
-            <Option
-              key={option.placeId}
-              suggestion={option}
-              divided={index > 0}
-              onSelect={select}
-            />
-          ))}
+        <View style={[styles.dropdown, { maxHeight: listMaxHeight }]} {...KEEP_INPUT_FOCUS}>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled
+            showsVerticalScrollIndicator
+          >
+            {savedMatches.length > 0 ? (
+              <Text style={styles.groupLabel}>{ADDRESS_FIELD_MESSAGES.SAVED_GROUP}</Text>
+            ) : null}
+            {savedMatches.map((option, index) => (
+              <Option
+                key={option.placeId}
+                suggestion={option}
+                divided={index > 0}
+                onSelect={select}
+              />
+            ))}
 
-          {searchable && error ? <Text style={styles.error}>{error}</Text> : null}
+            {searchable && error ? <Text style={styles.error}>{error}</Text> : null}
 
-          {searchable && !error && suggestions.length === 0 && !loading && savedMatches.length === 0 ? (
-            <Text style={styles.empty}>{ADDRESS_FIELD_MESSAGES.NO_MATCHES}</Text>
-          ) : null}
+            {searchable && !error && suggestions.length === 0 && !loading && savedMatches.length === 0 ? (
+              <Text style={styles.empty}>{ADDRESS_FIELD_MESSAGES.NO_MATCHES}</Text>
+            ) : null}
 
-          {searchable
-            ? suggestions.map((suggestion, index) => (
-                <Option
-                  key={suggestion.placeId}
-                  suggestion={suggestion}
-                  divided={index > 0 || savedMatches.length > 0}
-                  onSelect={select}
-                />
-              ))
-            : null}
+            {searchable
+              ? suggestions.map((suggestion, index) => (
+                  <Option
+                    key={suggestion.placeId}
+                    suggestion={suggestion}
+                    divided={index > 0 || savedMatches.length > 0}
+                    onSelect={select}
+                  />
+                ))
+              : null}
+          </ScrollView>
         </View>
       ) : null}
     </View>
@@ -200,10 +296,8 @@ function Option({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={formatAddress(suggestion)}
-      // Press-in beats the input's blur, which would otherwise close the list
-      // before the tap lands.
-      onPressIn={() => onSelect(suggestion)}
-      {...PRESS_IN_WITHOUT_DELAY}
+      // A press, not a press-in: a drag that starts on an option scrolls the list.
+      onPress={() => onSelect(suggestion)}
       style={({ pressed }) => [
         styles.option,
         divided ? styles.optionDivided : null,
@@ -240,14 +334,8 @@ const styles = StyleSheet.create({
     minHeight: 50,
   },
   controlFocused: focusedFieldStyle,
-  marker: {
-    width: 24,
-    height: 24,
-    borderRadius: radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  markerLabel: { color: colors.textOnPrimary, fontSize: 12, fontWeight: '800' },
+  marker: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
+  markerDot: { width: 12, height: 12, borderRadius: radii.pill },
   input: { ...nativeFocusRingReset, flex: 1, fontSize: 15, color: colors.textStrong },
   clear: {
     width: 24,
@@ -273,7 +361,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     boxShadow: shadowValues.md,
   },
-  option: { paddingHorizontal: space.md, paddingVertical: space.sm + 2 },
+  option: { paddingHorizontal: space.md, paddingVertical: space.sm },
   optionDivided: { borderTopWidth: 1, borderTopColor: colors.surfaceSunken },
   optionPressed: { backgroundColor: colors.surfaceSelected },
   optionPrimary: { color: colors.textStrong, fontSize: 14, fontWeight: '600' },

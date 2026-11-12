@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-na
 
 import { RouteMap } from "@/components/reservation/RouteMap";
 import { AddressField } from "@/components/ui/AddressField";
-import { CheckboxCard } from "@/components/ui/Checkbox";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { SwapGlyph } from "@/components/ui/Glyph";
 import { SelectField } from "@/components/ui/SelectField";
 import { TextArea } from "@/components/ui/TextArea";
@@ -139,7 +139,6 @@ export function RideAddressInfoSection({
         <AddressField
           label="Pickup From"
           placeholder="Street, place or airport"
-          marker="A"
           markerColor={colors.success}
           required
           value={value.pickup}
@@ -222,7 +221,6 @@ export function RideAddressInfoSection({
         <AddressField
           label="Going To"
           placeholder="Where is the ride heading?"
-          marker="B"
           markerColor={colors.danger}
           required
           value={value.destination}
@@ -298,12 +296,21 @@ function LegStatus({
 
   return (
     <View style={styles.unmatched}>
-      <Text style={styles.unmatchedText}>{RESERVATION_MESSAGES.ZONE_UNMATCHED}</Text>
-      <CheckboxCard
-        checked={leg.acknowledged}
-        onChange={onAcknowledge}
-        label={RESERVATION_MESSAGES.ZONE_ACKNOWLEDGE}
-      />
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: leg.acknowledged }}
+        // react-native-web no longer derives aria-checked from accessibilityState.
+        aria-checked={leg.acknowledged}
+        accessibilityLabel={`${RESERVATION_MESSAGES.ZONE_UNMATCHED} ${RESERVATION_MESSAGES.ZONE_ACKNOWLEDGE}`}
+        onPress={() => onAcknowledge(!leg.acknowledged)}
+        style={({ pressed }) => [styles.ackRow, pressed ? styles.ackRowPressed : null]}
+      >
+        <Checkbox checked={leg.acknowledged} />
+        <View style={styles.ackText}>
+          <Text style={styles.unmatchedText}>{RESERVATION_MESSAGES.ZONE_UNMATCHED}</Text>
+          <Text style={styles.ackHint}>{RESERVATION_MESSAGES.ZONE_ACKNOWLEDGE}</Text>
+        </View>
+      </Pressable>
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
     </View>
   );
@@ -427,7 +434,11 @@ const styles = StyleSheet.create({
 
   statusText: { color: colors.textMuted, fontSize: 13, marginTop: -space.sm },
   unmatched: { gap: space.sm, marginTop: -space.sm },
-  unmatchedText: { color: colors.warning, fontSize: 13, fontWeight: "600" },
+  ackRow: { flexDirection: "row", alignItems: "flex-start", gap: space.md },
+  ackRowPressed: { opacity: 0.85 },
+  ackText: { flex: 1, gap: 2, paddingTop: 2 },
+  unmatchedText: { color: colors.warning, fontSize: 13, fontWeight: "600", lineHeight: 18 },
+  ackHint: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
   errorText: { color: colors.danger, fontSize: 13, fontWeight: "500" },
 
   airport: { gap: space.lg },

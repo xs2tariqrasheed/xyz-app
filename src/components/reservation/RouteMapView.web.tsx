@@ -33,8 +33,11 @@ type MapsLibrary = {
   Polyline: PolylineClass;
 };
 type MarkerLibrary = { Marker: MarkerClass };
+type PointClass = new (x: number, y: number) => unknown;
+type SizeClass = new (width: number, height: number) => unknown;
+type CoreLibrary = { Point: PointClass; Size: SizeClass };
 /** The built map and the classes its overlays are drawn with. */
-type BuiltMap = { map: JsMap; Polyline: PolylineClass; Marker: MarkerClass };
+type BuiltMap = { map: JsMap; Polyline: PolylineClass; Marker: MarkerClass; Point: PointClass; Size: SizeClass };
 
 /** `google.maps.SymbolPath.CIRCLE` — a plain dot, coloured like the pins elsewhere in the app. */
 const CIRCLE = 0;
@@ -64,7 +67,53 @@ function fitTo(map: JsMap, points: readonly LatLngPoint[]) {
 
 const NO_TRAIL: readonly LatLngPoint[] = [];
 
-/** A lettered dot, coloured like the pins elsewhere in the app. */
+/** Pill height, stem length and the rough width of one 12 px bold character. */
+const PILL_HEIGHT = 24;
+const STEM_HEIGHT = 8;
+const CHAR_WIDTH = 7.5;
+const PILL_PADDING = 12;
+const PILL_BORDER = 2;
+
+const escapeXml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/**
+ * A pin that says what it marks ("Pickup", "Drop-off"): the same pill and
+ * stem as `MapPinLabel` on iOS / Android, drawn as an SVG icon whose tip
+ * (bottom centre) sits on the point.
+ */
+function drawLabelPin(
+  { map, Marker, Point, Size }: BuiltMap,
+  point: LatLngPoint,
+  title: string,
+  label: string,
+  color: string,
+): Overlay {
+  const width = Math.ceil(label.length * CHAR_WIDTH + PILL_PADDING * 2);
+  const height = PILL_HEIGHT + STEM_HEIGHT;
+  const inset = PILL_BORDER / 2;
+  const svg = [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
+    `<rect x="${width / 2 - 1.5}" y="${PILL_HEIGHT - 2}" width="3" height="${STEM_HEIGHT + 2}" rx="1.5" fill="${color}"/>`,
+    `<rect x="${inset}" y="${inset}" width="${width - PILL_BORDER}" height="${PILL_HEIGHT - PILL_BORDER}" rx="${(PILL_HEIGHT - PILL_BORDER) / 2}" fill="${color}" stroke="${colors.textOnPrimary}" stroke-width="${PILL_BORDER}"/>`,
+    `<text x="50%" y="${PILL_HEIGHT / 2}" dominant-baseline="central" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif" font-size="12" font-weight="800" fill="${colors.textOnPrimary}">${escapeXml(label)}</text>`,
+    '</svg>',
+  ].join('');
+
+  return new Marker({
+    map,
+    position: toLiteral(point),
+    title,
+    icon: {
+      url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`,
+      size: new Size(width, height),
+      scaledSize: new Size(width, height),
+      anchor: new Point(width / 2, height),
+    },
+  });
+}
+
+/** A lettered dot, coloured like the pins elsewhere in the app (the car on Track your route). */
 function drawPin(
   { map, Marker }: BuiltMap,
   point: LatLngPoint,
@@ -94,6 +143,8 @@ export function RouteMapView({
   path,
   startTitle,
   endTitle,
+  startLabel,
+  endLabel,
   accessibilityLabel,
   trail = NO_TRAIL,
   car = null,
@@ -103,7 +154,7 @@ export function RouteMapView({
   const builtRef = useRef<BuiltMap | null>(null);
   // Bumped each time a map is built, so the car and trail are drawn onto the new one.
   const [mapVersion, setMapVersion] = useState(0);
-  const route = { start, end, path, startTitle, endTitle, trail, car, carTitle };
+  const route = { start, end, path, startTitle, endTitle, startLabel, endLabel, trail, car, carTitle };
   // The latest props, read by the map build, the overlays and the fit button.
   // Declared before the effects, so it is current when they run.
   const routeRef = useRef(route);
@@ -119,6 +170,8 @@ export function RouteMapView({
     path[Math.floor(path.length / 2)] ?? null,
     startTitle,
     endTitle,
+    startLabel,
+    endLabel,
   ]);
   // The car and its trail: redrawn on the map as it is, keeping the customer's pan and zoom.
   const carKey = JSON.stringify([trail.length, trail[trail.length - 1] ?? null, car, carTitle]);
@@ -134,8 +187,9 @@ export function RouteMapView({
       try {
         const { Map, Polyline } = await googleLibrary<MapsLibrary>('maps', ADDRESS_FIELD_MESSAGES.ROUTE_UNAVAILABLE);
         const { Marker } = await googleLibrary<MarkerLibrary>('marker', ADDRESS_FIELD_MESSAGES.ROUTE_UNAVAILABLE);
+        const { Point, Size } = await googleLibrary<CoreLibrary>('core', ADDRESS_FIELD_MESSAGES.ROUTE_UNAVAILABLE);
         if (cancelled) return;
-        const { start, end, path, startTitle, endTitle } = routeRef.current;
+        const { start, end, path, startTitle, endTitle, startLabel, endLabel } = routeRef.current;
 
         const map = new Map(element, {
           // Our own + / − / fit buttons replace Google's, so the control matches iOS and Android.
@@ -146,7 +200,7 @@ export function RouteMapView({
           gestureHandling: 'cooperative',
           maxZoom: MAX_ZOOM,
         });
-        const built = { map, Polyline, Marker };
+        const built = { map, Polyline, Marker, Point, Size };
 
         if (path.length > 1) {
           overlays.push(
@@ -159,8 +213,8 @@ export function RouteMapView({
             }),
           );
         }
-        if (start) overlays.push(drawPin(built, start, startTitle, 'A', colors.success));
-        if (end) overlays.push(drawPin(built, end, endTitle, 'B', colors.danger));
+        if (start) overlays.push(drawLabelPin(built, start, startTitle, startLabel, colors.success));
+        if (end) overlays.push(drawLabelPin(built, end, endTitle, endLabel, colors.danger));
         fitTo(map, framedPoints(routeRef.current));
         builtRef.current = built;
         setMapVersion((version) => version + 1);

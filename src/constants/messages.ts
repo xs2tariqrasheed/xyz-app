@@ -368,6 +368,8 @@ export const ROUTE_MAP_MESSAGES = {
   NO_ROUTE: 'No route found between these two addresses.',
   PICKUP: 'Pickup',
   DESTINATION: 'Destination',
+  /** The drop-off pin's label. */
+  DROPOFF: 'Drop-off',
   DISTANCE: 'Distance',
   DRIVE_TIME: 'Drive time',
 } as const;
