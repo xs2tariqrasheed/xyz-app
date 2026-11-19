@@ -494,3 +494,28 @@ export function TrashGlyph({ color = colors.danger, size = 16 }: GlyphProps) {
     </View>
   );
 }
+
+/** Left-pointing chevron: two rounded strokes meeting at the tip. */
+export function ChevronLeftGlyph({ color = colors.primary[600], size = 18 }: GlyphProps) {
+  const stroke = Math.max(2, size / 8);
+  const arm = size * 0.48;
+  const bar = {
+    position: 'absolute',
+    width: arm,
+    height: stroke,
+    borderRadius: stroke / 2,
+    backgroundColor: color,
+    left: size * 0.3,
+  } as const;
+
+  return (
+    <View style={{ width: size, height: size }}>
+      <View
+        style={[bar, { top: size / 2 - stroke / 2 - arm * 0.33, transform: [{ rotate: '-45deg' }] }]}
+      />
+      <View
+        style={[bar, { top: size / 2 - stroke / 2 + arm * 0.33, transform: [{ rotate: '45deg' }] }]}
+      />
+    </View>
+  );
+}

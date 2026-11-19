@@ -8,6 +8,9 @@ import { NAV_MESSAGES } from '@/constants/messages';
 import { useAuth } from '@/context/AuthContext';
 import { breakpoints, colors, contentMaxWidth, radii, space } from '@/theme';
 
+import { useBackTarget } from '@/hooks/useBackTarget';
+
+import { BackButton } from './BackButton';
 import { MenuButton } from './MenuButton';
 import { NavDrawer } from './NavDrawer';
 import { isNavItemActive, NAV_ITEMS } from './navItems';
@@ -18,6 +21,11 @@ export type AppHeaderProps = {
   subtitle?: string;
   /** Sits at the end of the title row, e.g. the live-call badge. */
   trailing?: React.ReactNode;
+  /**
+   * The back button. Left out, it returns to the previous screen and shows its
+   * name; a multi-step form passes its previous step instead; `false` hides it.
+   */
+  back?: { label: string; onPress: () => void } | false;
 };
 
 /**
@@ -26,12 +34,14 @@ export type AppHeaderProps = {
  * Mobile first — the six links live in a drawer behind a hamburger, and only
  * unfold into an inline row once the header is wide enough to hold them.
  */
-export function AppHeader({ title, subtitle, trailing }: AppHeaderProps) {
+export function AppHeader({ title, subtitle, trailing, back }: AppHeaderProps) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const { status, signOut } = useAuth();
+  const previousScreen = useBackTarget();
+  const backTarget = back === undefined ? previousScreen : back || null;
 
   const inlineNav = width >= breakpoints.nav;
   // Derived, not synced: a rotate to landscape (or a desktop resize) closes the
@@ -106,6 +116,13 @@ export function AppHeader({ title, subtitle, trailing }: AppHeaderProps) {
             {trailing}
           </View>
         ) : null}
+
+        {/* Under the page heading: the way back to the previous screen. */}
+        {backTarget ? (
+          <View style={[styles.backRow, title ? styles.backRowAfterTitle : null]}>
+            <BackButton label={backTarget.label} onPress={backTarget.onPress} />
+          </View>
+        ) : null}
       </View>
 
       <NavDrawer visible={drawerOpen} onClose={() => setMenuOpen(false)} pathname={pathname} />
@@ -154,6 +171,8 @@ const styles = StyleSheet.create({
     gap: space.md,
     marginTop: space.lg,
   },
+  backRow: { marginTop: space.lg },
+  backRowAfterTitle: { marginTop: space.md },
   titleText: { flex: 1 },
   title: { color: colors.headerFg, fontSize: 22, fontWeight: '700' },
   subtitle: { color: colors.headerFgMuted, fontSize: 13, lineHeight: 18, marginTop: 3 },

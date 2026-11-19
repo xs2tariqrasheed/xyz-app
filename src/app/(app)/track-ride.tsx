@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
@@ -50,13 +50,6 @@ import { formatClockTime, formatSlashDate } from '@/utils/datetime';
 export default function TrackRideScreen() {
   const { rideno } = useLocalSearchParams<{ rideno?: string }>();
   const reservationNumber = typeof rideno === 'string' ? rideno.trim() : '';
-  const router = useRouter();
-
-  const goBack = () => {
-    if (router.canGoBack()) router.back();
-    else router.navigate('/rides');
-  };
-
   return (
     <Screen title={TRACKING_MESSAGES.SCREEN_TITLE} subtitle={reservationNumber || undefined}>
       <Stack.Screen options={{ title: TRACKING_MESSAGES.SCREEN_TITLE }} />
@@ -65,7 +58,6 @@ export default function TrackRideScreen() {
       ) : (
         <Alert tone="info" message={RESERVATION_INFO_MESSAGES.NOT_FOUND} />
       )}
-      <Button label={RESERVATION_INFO_MESSAGES.BACK} variant="outline" onPress={goBack} style={styles.back} />
     </Screen>
   );
 }
@@ -350,7 +342,6 @@ function RideTracking({
 }
 
 const styles = StyleSheet.create({
-  back: { alignSelf: 'flex-start' },
   state: { paddingVertical: space.xl, alignItems: 'center' },
   locate: { gap: space.sm },
   refresh: { alignSelf: 'flex-start' },

@@ -41,7 +41,7 @@ function useLookup<T>(
   const { data, isLoading, isError, refetch } = useFetchData(actionCode, GATEWAY_VIEW_NAME, jData);
   // Keyed on the response, so the list keeps its identity until a load lands.
   const mapped = useMemo(() => safely(data, map), [data, map]);
-  return { items: mapped.items, loading: isLoading, failed: isError || mapped.failed, retry: refetch };
+  return { items: mapped.items, loading: isLoading, failed: (isError && !data) || mapped.failed, retry: refetch };
 }
 
 /** `RES.S.VEHICLE_TYPE` — the car-type tiles. */

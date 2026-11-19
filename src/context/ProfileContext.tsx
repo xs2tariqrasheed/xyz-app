@@ -6,6 +6,7 @@ import type { PersonalInfoValue } from '@/components/profile/PersonalInfoSection
 import { ACTION_CODES, GATEWAY_VIEW_NAME } from '@/constants/actionCodes';
 import { MAILING_ADDRESS_MESSAGES, PREFERENCES_MESSAGES, PROFILE_MESSAGES } from '@/constants/messages';
 import { useAuth } from '@/context/AuthContext';
+import { useRegisterScreenReload } from '@/context/ScreenRefreshContext';
 import { useFetchData } from '@/hooks/useFetchData';
 import { usePostData } from '@/hooks/usePostData';
 import { type ErrorDisplay, type GatewayJData, type GatewayResponse, getErrorDisplay } from '@/services/gateway';
@@ -34,7 +35,8 @@ export type ProfileContextValue = {
   profile: CustomerProfile | null;
   isLoading: boolean;
   errorDisplay?: ErrorDisplay;
-  refetch: () => void;
+  /** Reloads; resolves `true` once the reload succeeded. */
+  refetch: () => Promise<boolean>;
   /**
    * Saves the Personal Info panel, then reloads the profile. Throws
    * `ProfileError` when the server refuses, `GatewayError` when the call fails.
@@ -52,7 +54,7 @@ const ProfileContext = createContext<ProfileContextValue | null>(null);
 const SIGNED_OUT: ProfileContextValue = {
   profile: null,
   isLoading: false,
-  refetch: () => undefined,
+  refetch: () => Promise.resolve(true),
   updatePersonalInfo: () => Promise.reject(new Error('No signed-in profile to update.')),
   updatePreferences: () => Promise.reject(new Error('No signed-in profile to update.')),
   updateMailingAddress: () => Promise.reject(new Error('No signed-in profile to update.')),
@@ -102,7 +104,7 @@ function SignedInProfileProvider({ loginId, children }: { loginId: string; child
       { retry: false },
     );
     assertProfileUpdated(response, rejected);
-    refetch();
+    void refetch();
   };
 
   const updatePersonalInfo = (personal: PersonalInfoValue) =>
@@ -146,5 +148,7 @@ function readRow(data: GatewayResponse | undefined): { row?: ProfileRow; errorDi
 export function useProfile(): ProfileContextValue {
   const value = useContext(ProfileContext);
   if (!value) throw new Error('useProfile must be used inside ProfileProvider');
+  // A screen that shows this reloads it on its own refresh (pull down, or coming back).
+  useRegisterScreenReload('profile', value.refetch);
   return value;
 }

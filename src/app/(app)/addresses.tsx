@@ -22,6 +22,8 @@ import {
   type AddressErrors,
   type SavedAddress,
 } from '@/components/addresses/savedAddress';
+import { RefreshFailedNotice } from '@/components/layout/RefreshFailedNotice';
+import { ScreenScrollView } from '@/components/layout/ScreenScrollView';
 import { AppHeader } from '@/components/nav/AppHeader';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -60,6 +62,8 @@ export default function AddressesScreen() {
   const [draft, setDraft] = useState<AddressDraft>(emptyDraft);
   const [errors, setErrors] = useState<AddressErrors>({});
   const [editingId, setEditingId] = useState<string | null>(null);
+  // The entry as it was when Edit was pressed, to spot a reload that moved it.
+  const [editingFrom, setEditingFrom] = useState<SavedAddress | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -79,7 +83,20 @@ export default function AddressesScreen() {
     setErrors({});
     setFormError(null);
     setEditingId(null);
+    setEditingFrom(null);
   };
+
+  // Ids may be list positions (guide 05): when a reload (a pull, or coming
+  // back) no longer has the entry being edited at its id, drop the edit
+  // rather than save it over a different address.
+  const [seenAddresses, setSeenAddresses] = useState(addresses);
+  if (addresses !== seenAddresses) {
+    setSeenAddresses(addresses);
+    if (editingId !== null && editingFrom) {
+      const now = addresses.find((address) => address.id === editingId);
+      if (!now || JSON.stringify(toDraft(now)) !== JSON.stringify(toDraft(editingFrom))) resetForm();
+    }
+  }
 
   const changeDraft = (next: AddressDraft) => {
     setDraft(next);
@@ -125,6 +142,7 @@ export default function AddressesScreen() {
     setErrors({});
     setFormError(null);
     setEditingId(address.id);
+    setEditingFrom(address);
     // On a narrow screen the form is above the list, so bring it back into view.
     if (!wide) scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
@@ -165,7 +183,7 @@ export default function AddressesScreen() {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView
+        <ScreenScrollView
           ref={scrollRef}
           style={styles.flex}
           keyboardShouldPersistTaps="handled"
@@ -173,6 +191,7 @@ export default function AddressesScreen() {
         >
           <View style={[styles.page, wide ? styles.pageWide : null]}>
             <View style={[styles.formColumn, wide ? styles.formColumnWide : null]}>
+              <RefreshFailedNotice />
               {notice ? <Notice tone="success" title={notice} /> : null}
               <AddressForm
                 draft={draft}
@@ -210,7 +229,7 @@ export default function AddressesScreen() {
               )}
             </View>
           </View>
-        </ScrollView>
+        </ScreenScrollView>
       </KeyboardAvoidingView>
 
       <Sheet

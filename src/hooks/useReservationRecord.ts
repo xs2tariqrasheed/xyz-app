@@ -16,7 +16,7 @@ export type ReservationRecordResult = {
   isLoading: boolean;
   /** True while any load, a refresh included, is in flight. */
   isFetching: boolean;
-  refetch: () => void;
+  refetch: () => Promise<boolean>;
 };
 
 /**
@@ -44,7 +44,8 @@ export function useReservationRecord(reservationNumber: string, refreshKey = 0):
   const pending = isLoading && !data;
   let failureMessage: string | null = null;
   if (loaded.failure) failureMessage = loaded.failure;
-  else if (isError) failureMessage = getErrorDisplay(error).customDescription;
+  // A failed refresh keeps the last record on screen.
+  else if (isError && !loaded.record) failureMessage = getErrorDisplay(error).customDescription;
   else if (!pending && !loaded.record) failureMessage = RIDES_MESSAGES.LOAD_RESERVATION_FAILED;
 
   return { record: loaded.record, failureMessage, isLoading: pending, isFetching: isLoading, refetch };

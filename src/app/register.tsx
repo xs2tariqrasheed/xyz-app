@@ -22,6 +22,7 @@ import {
   validateCarPreferences,
 } from '@/components/register/registration';
 import { StepTabs } from '@/components/reservation/StepTabs';
+import { useSectionBackNavigation } from '@/hooks/useSectionBackNavigation';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ACTION_CODES, type ActionCode, GATEWAY_VIEW_NAME } from '@/constants/actionCodes';
@@ -137,6 +138,15 @@ export default function RegisterScreen() {
     // A new step starts at its first field, not where the last one ended.
     scrollToTop();
   };
+
+  // The browser's (and Android's) Back returns to the previous step rather
+  // than leaving the form, as on the booking form.
+  useSectionBackNavigation({
+    canGoBack: step > 0 && !done,
+    onBack: () => {
+      if (busy === null) goTo(step - 1);
+    },
+  });
 
   /** The alert sits above the fields, so bring it into view. */
   const showFormError = (error: unknown) => {
@@ -375,7 +385,21 @@ export default function RegisterScreen() {
   else if (busy) nextLabel = REGISTER_MESSAGES.CHECKING;
 
   return (
-    <Screen title={REGISTER_MESSAGES.SCREEN_TITLE} scrollRef={scrollRef}>
+    <Screen
+      title={REGISTER_MESSAGES.SCREEN_TITLE}
+      scrollRef={scrollRef}
+      // On a later step, back is the step before; on the first it returns to Log in.
+      back={
+        step > 0
+          ? {
+              label: REGISTRATION_STEPS[step - 1].short,
+              onPress: () => {
+                if (busy === null) goTo(step - 1);
+              },
+            }
+          : undefined
+      }
+    >
       <View style={styles.column}>
         <StepTabs
           steps={REGISTRATION_STEPS}

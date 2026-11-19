@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { RefreshFailedNotice } from '@/components/layout/RefreshFailedNotice';
+import { ScreenScrollView } from '@/components/layout/ScreenScrollView';
 import { AppHeader } from '@/components/nav/AppHeader';
 import { AddressStep } from '@/components/reservation/AddressStep';
 import type { BillingErrors } from '@/components/reservation/BillingMethodSection';
@@ -311,6 +313,17 @@ export default function MakeReservationTopStepsScreen() {
       <Stack.Screen options={{ title: RESERVATION_MESSAGES.SCREEN_TITLE }} />
 
       <AppHeader
+        // On a later step, back is the step before; on the first it leaves the form.
+        back={
+          stepIndex > 0 && !onReceipt
+            ? {
+                label: RESERVATION_SECTIONS[stepIndex - 1].short,
+                onPress: () => {
+                  if (!busy) goTo(stepIndex - 1);
+                },
+              }
+            : undefined
+        }
         title={editMode ? RESERVATION_MESSAGES.EDIT_SCREEN_TITLE : RESERVATION_MESSAGES.SCREEN_TITLE}
         subtitle={editMode ? RESERVATION_MESSAGES.EDIT_SCREEN_SUBTITLE : RESERVATION_MESSAGES.SCREEN_SUBTITLE}
         trailing={
@@ -324,13 +337,14 @@ export default function MakeReservationTopStepsScreen() {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView
+        <ScreenScrollView
           ref={scrollRef}
           style={styles.flex}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.scrollContent, { paddingBottom: space.xxl }]}
         >
           <View style={styles.page}>
+            <RefreshFailedNotice />
             <StepTabs
               activeIndex={stepIndex}
               onSelect={onReceipt || busy ? undefined : goTo}
@@ -431,7 +445,7 @@ export default function MakeReservationTopStepsScreen() {
               {onPreview ? null : <View style={wide ? styles.summaryColumn : null}>{summary}</View>}
             </View>
           </View>
-        </ScrollView>
+        </ScreenScrollView>
 
         <View style={[styles.actionBar, { paddingBottom: insets.bottom + space.md }]}>
           <View style={[styles.actionInner, roomy ? styles.actionInnerWide : null]}>

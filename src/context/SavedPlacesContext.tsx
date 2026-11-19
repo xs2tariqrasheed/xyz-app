@@ -3,6 +3,7 @@ import { createContext, type ReactNode, useContext, useMemo } from 'react';
 import type { AddressDraft, SavedAddress } from '@/components/addresses/savedAddress';
 import { ACTION_CODES, GATEWAY_VIEW_NAME } from '@/constants/actionCodes';
 import { useAuth } from '@/context/AuthContext';
+import { useRegisterScreenReload } from '@/context/ScreenRefreshContext';
 import { useFetchData } from '@/hooks/useFetchData';
 import { usePostData } from '@/hooks/usePostData';
 import {
@@ -36,7 +37,8 @@ export type SavedPlacesContextValue = {
   addresses: readonly SavedAddress[];
   isLoading: boolean;
   errorDisplay?: ErrorDisplay;
-  refetch: () => void;
+  /** Reloads; resolves `true` once the reload succeeded. */
+  refetch: () => Promise<boolean>;
   /** `PROF.I.USER_ADDRESS`, or `PROF.U.USER_ADDRESS` when `id` is given. Throws on refusal. */
   saveAddress: (draft: AddressDraft, id?: string) => Promise<void>;
   /** `PROF.D.USER_ADDRESS`. Throws on refusal. */
@@ -52,7 +54,7 @@ const SIGNED_OUT: SavedPlacesContextValue = {
   places: [],
   addresses: [],
   isLoading: false,
-  refetch: () => undefined,
+  refetch: () => Promise.resolve(true),
   saveAddress: notSignedIn,
   deleteAddress: notSignedIn,
 };
@@ -97,7 +99,7 @@ function SignedInSavedPlacesProvider({ loginId, children }: { loginId: string; c
           retry: false,
         });
     assertAddressSaved(response);
-    refetch();
+    void refetch();
   };
 
   const deleteAddress = async (id: string) => {
@@ -106,7 +108,7 @@ function SignedInSavedPlacesProvider({ loginId, children }: { loginId: string; c
     });
     assertAddressDeleted(response);
     // Ids may be list positions (guide 05), which shift after a delete: reload.
-    refetch();
+    void refetch();
   };
 
   const value: SavedPlacesContextValue = {
@@ -138,5 +140,7 @@ function readRows(data: GatewayResponse | undefined): {
 export function useSavedPlaces(): SavedPlacesContextValue {
   const value = useContext(SavedPlacesContext);
   if (!value) throw new Error('useSavedPlaces must be used inside SavedPlacesProvider');
+  // A screen that shows this reloads it on its own refresh (pull down, or coming back).
+  useRegisterScreenReload('savedPlaces', value.refetch);
   return value;
 }

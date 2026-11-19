@@ -19,6 +19,7 @@ import { COMMON_MESSAGES, RECEIPTS_MESSAGES, RESERVATION_INFO_MESSAGES, RESERVAT
 import { useAuth } from '@/context/AuthContext';
 import { useCommunicationLog } from '@/hooks/useCommunicationLog';
 import { useFetchData } from '@/hooks/useFetchData';
+import { useScreenClock } from '@/hooks/useScreenClock';
 import { useOpenReservation } from '@/hooks/useReservationActions';
 import { useVehicleTypes } from '@/hooks/useReservationLookups';
 import { useReservationRecord } from '@/hooks/useReservationRecord';
@@ -48,36 +49,27 @@ type Notice = { tone: 'success' | 'danger'; message: string } | null;
 export default function ReservationInfoScreen() {
   const { rideno } = useLocalSearchParams<{ rideno?: string }>();
   const reservationNumber = typeof rideno === 'string' ? rideno.trim() : '';
-  const router = useRouter();
-
-  const goBack = () => {
-    if (router.canGoBack()) router.back();
-    else router.navigate('/rides');
-  };
 
   return (
     <Screen title={RESERVATION_INFO_MESSAGES.SCREEN_TITLE}>
       <Stack.Screen options={{ title: RESERVATION_INFO_MESSAGES.SCREEN_TITLE }} />
       {reservationNumber ? (
-        <LoadedReservation key={reservationNumber} reservationNumber={reservationNumber} onBack={goBack} />
+        <LoadedReservation key={reservationNumber} reservationNumber={reservationNumber} />
       ) : (
-        <>
-          <Alert tone="info" message={RESERVATION_INFO_MESSAGES.NOT_FOUND} />
-          <Button label={RESERVATION_INFO_MESSAGES.BACK} variant="outline" onPress={goBack} style={styles.back} />
-        </>
+        <Alert tone="info" message={RESERVATION_INFO_MESSAGES.NOT_FOUND} />
       )}
     </Screen>
   );
 }
 
-function LoadedReservation({ reservationNumber, onBack }: { reservationNumber: string; onBack: () => void }) {
+function LoadedReservation({ reservationNumber }: { reservationNumber: string }) {
   const { session } = useAuth();
   const loginId = session?.loginId ?? '';
   const router = useRouter();
   const { width } = useWindowDimensions();
   const roomy = width >= breakpoints.sm;
 
-  const [now] = useState(() => new Date());
+  const now = useScreenClock();
   const [notice, setNotice] = useState<Notice>(null);
   const [cancelling, setCancelling] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -99,7 +91,6 @@ function LoadedReservation({ reservationNumber, onBack }: { reservationNumber: s
       <>
         <Alert tone="danger" title={RESERVATION_INFO_MESSAGES.LOAD_FAILED_TITLE} message={failureMessage ?? ''} />
         <View style={[styles.actions, roomy ? styles.actionsWide : null]}>
-          <Button label={RESERVATION_INFO_MESSAGES.BACK} variant="outline" onPress={onBack} />
           <Button label={RESERVATION_INFO_MESSAGES.RETRY} onPress={refetch} />
         </View>
       </>
@@ -244,7 +235,6 @@ function LoadedReservation({ reservationNumber, onBack }: { reservationNumber: s
       <Messages loginId={loginId} reservationNumber={record.reservationNumber} />
 
       <View style={[styles.actions, roomy ? styles.actionsWide : null]}>
-        <Button label={RESERVATION_INFO_MESSAGES.BACK} variant="outline" onPress={onBack} />
         {upcoming ? (
           <>
             <Button
@@ -429,7 +419,6 @@ function EmailLink({ address }: { address: string }) {
 
 const styles = StyleSheet.create({
   state: { paddingVertical: space.xxl, alignItems: 'center' },
-  back: { alignSelf: 'flex-start' },
 
   refs: { gap: space.sm },
   refsWide: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.lg },

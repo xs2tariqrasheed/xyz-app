@@ -47,6 +47,9 @@
       "eas": {
         "projectId": "85796328-783f-44db-91e7-5248e8e4d195"
       }
+    },
+    "ios": {
+      "bundleIdentifier": "com.xyzcar.app"
     }
   }
 }

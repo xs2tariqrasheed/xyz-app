@@ -1,21 +1,27 @@
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, type ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppHeader, type AppHeaderProps } from '@/components/nav/AppHeader';
 import { colors, contentMaxWidth, space } from '@/theme';
+
+import { RefreshFailedNotice } from './RefreshFailedNotice';
+import { ScreenScrollView } from './ScreenScrollView';
 
 export type ScreenProps = AppHeaderProps & {
   children: React.ReactNode;
   /** For screens that move the page themselves, e.g. back to the top on a new step. */
   scrollRef?: React.Ref<ScrollView>;
+  /** Pull down to reload (on by default). Off for screens with nothing to load. */
+  refreshable?: boolean;
 };
 
 /**
  * Standard page: app header over a scrolling, width-capped content column.
+ * The page reloads when pulled down and when the customer comes back to it.
  *
  * Screens with their own sticky footer (the reservation form) compose
  * `AppHeader` directly instead.
  */
-export function Screen({ children, scrollRef, ...header }: ScreenProps) {
+export function Screen({ children, scrollRef, refreshable, ...header }: ScreenProps) {
   return (
     <View style={styles.root}>
       <AppHeader {...header} />
@@ -24,13 +30,17 @@ export function Screen({ children, scrollRef, ...header }: ScreenProps) {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView
+        <ScreenScrollView
           ref={scrollRef}
+          refreshable={refreshable}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.content}
         >
-          <View style={styles.page}>{children}</View>
-        </ScrollView>
+          <View style={styles.page}>
+            <RefreshFailedNotice />
+            {children}
+          </View>
+        </ScreenScrollView>
       </KeyboardAvoidingView>
     </View>
   );

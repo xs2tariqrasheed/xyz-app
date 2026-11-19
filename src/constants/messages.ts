@@ -15,6 +15,9 @@ export const COMMON_MESSAGES = {
   REQUEST_NOT_COMPLETED_TITLE: 'Request not completed',
   /** Fallback when the gateway rejects a call without a message of its own. */
   REQUEST_NOT_ACCEPTED: 'The request was not accepted.',
+  /** A pull-down or coming-back refresh failed; the screen keeps what it had. */
+  REFRESH_FAILED: "Couldn't refresh. Showing what was loaded before.",
+  REFRESHING_A11Y: 'Refreshing',
   /** Shown in place of a field the action code's response has no value for. */
   NOT_AVAILABLE: 'Not available',
 } as const;
@@ -104,6 +107,12 @@ export const NAV_MESSAGES = {
   OPEN_MENU: 'Open menu',
   CLOSE_MENU: 'Close menu',
   LOG_OUT: 'Log out',
+  /** Header back button when the previous screen has no name of its own. */
+  BACK: 'Back',
+  MAILING_ADDRESS: 'Mailing address',
+  THEME: 'Theme',
+  /** Screen-reader name of the header back button: the screen it returns to. */
+  BACK_TO: (screen: string) => `Back to ${screen}`,
   FOOTNOTE: 'XYZ Two Way Radio · Book in a few taps',
   BRAND_NAME: 'XYZ Two Way Radio',
   HOME_LINK_A11Y: 'XYZ Two Way Radio — home',
@@ -988,7 +997,6 @@ export const RESERVATION_INFO_MESSAGES = {
   NOT_FOUND: 'No reservation was chosen.',
   LOAD_FAILED_TITLE: 'This reservation could not be loaded',
   RETRY: 'Try again',
-  BACK: 'Back',
   EDIT: 'Change',
   CANCEL: 'Cancel ride',
   TRACK: 'Track your route',

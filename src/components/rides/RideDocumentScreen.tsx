@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
@@ -28,13 +28,6 @@ export type RideDocumentScreenProps = {
 export function RideDocumentScreen({ title, ...documentProps }: RideDocumentScreenProps) {
   const { rideno } = useLocalSearchParams<{ rideno?: string }>();
   const reservationNumber = typeof rideno === 'string' ? rideno.trim() : '';
-  const router = useRouter();
-
-  const goBack = () => {
-    if (router.canGoBack()) router.back();
-    else router.navigate('/rides');
-  };
-
   return (
     <Screen title={title}>
       <Stack.Screen options={{ title }} />
@@ -43,7 +36,6 @@ export function RideDocumentScreen({ title, ...documentProps }: RideDocumentScre
       ) : (
         <Alert tone="info" message={RESERVATION_INFO_MESSAGES.NOT_FOUND} />
       )}
-      <Button label={RESERVATION_INFO_MESSAGES.BACK} variant="outline" onPress={goBack} style={styles.back} />
     </Screen>
   );
 }
@@ -63,7 +55,7 @@ function LoadedDocument({
     return (
       <View style={styles.state}>
         <Alert tone="danger" title={RESERVATION_INFO_MESSAGES.LOAD_FAILED_TITLE} message={failureMessage ?? ''} />
-        <Button label={RESERVATION_INFO_MESSAGES.RETRY} onPress={refetch} style={styles.back} />
+        <Button label={RESERVATION_INFO_MESSAGES.RETRY} onPress={refetch} style={styles.retry} />
       </View>
     );
   }
@@ -74,6 +66,6 @@ function LoadedDocument({
 }
 
 const styles = StyleSheet.create({
-  back: { alignSelf: 'flex-start' },
+  retry: { alignSelf: 'flex-start' },
   state: { gap: space.md },
 });

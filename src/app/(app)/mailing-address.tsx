@@ -104,10 +104,12 @@ function MailingAddressPanel({ initial, onSave, onScrollTop }: MailingAddressPan
 
   // Every load lands as a new object: the form then shows what the server
   // holds, so an update that did not stick shows.
+  // A reload while the customer is mid-edit (a pull, or coming back) keeps
+  // their unsaved changes and only moves the baseline Discard returns to.
   if (initial !== loaded) {
     setLoaded(initial);
     setSaved(initial);
-    setDraft(initial);
+    if (mailingAddressEqual(saved, draft)) setDraft(initial);
   }
 
   const dirty = !mailingAddressEqual(saved, draft);

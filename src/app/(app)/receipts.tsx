@@ -95,9 +95,9 @@ export default function ReceiptsScreen() {
         title={RECEIPTS_MESSAGES.LIST_TITLE}
         rides={rides}
         range={{ from: searched.from, to: searched.to }}
-        loading={isLoading}
+        loading={isLoading && !data}
         searched
-        failed={isError || refused}
+        failed={(isError && !data) || refused}
         failedTitle={RECEIPTS_MESSAGES.FAILED}
         emptyTitle={RECEIPTS_MESSAGES.EMPTY}
         onRetry={refetch}

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { ExpressPickupPanel } from '@/components/home/ExpressPickupPanel';
@@ -16,6 +16,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useProfile } from '@/context/ProfileContext';
 import { useReservation } from '@/context/ReservationContext';
 import { useFetchData } from '@/hooks/useFetchData';
+import { useScreenClock } from '@/hooks/useScreenClock';
 import { allOrdersJData, overviewWindow, type RideOverview, toRideOverview, toRides } from '@/services/rides';
 import { breakpoints, space } from '@/theme';
 import { formatFullDate } from '@/utils/datetime';
@@ -32,7 +33,7 @@ export default function HomeScreen() {
 
   // One "now" for the whole screen, so the counts, the "next ride" pick and
   // the relative dates under it cannot disagree.
-  const [now] = useState(() => new Date());
+  const now = useScreenClock();
   const { session } = useAuth();
   const { startNew } = useReservation();
 
@@ -53,7 +54,8 @@ export default function HomeScreen() {
   }, [orders.data, now]);
   const overview = mapped.overview;
   const loading = orders.isLoading && !orders.data;
-  const failed = orders.isError || mapped.refused;
+  // A failed refresh keeps the last overview on screen.
+  const failed = (orders.isError && !orders.data) || mapped.refused;
 
   const bookRide = () => {
     startNew();

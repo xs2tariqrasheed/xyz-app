@@ -13,7 +13,7 @@ export type CommunicationLogState = {
   isFetching: boolean;
   /** The call failed or the server refused it. */
   failed: boolean;
-  refetch: () => void;
+  refetch: () => Promise<boolean>;
 };
 
 /**

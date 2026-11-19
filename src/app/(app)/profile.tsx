@@ -113,12 +113,16 @@ function PersonalInfoPanel({ initial, onSave, justSaved, onSavedChange }: Person
 
   // Every load lands as a new object, even with the same values: the form
   // then shows what the server holds, so an update that did not stick shows.
+  // A reload while the customer is mid-edit (a pull, or coming back) keeps
+  // their unsaved changes and only moves the baseline Discard returns to.
   if (initial !== loaded) {
     setLoaded(initial);
     setSaved(initial);
-    setDraft(initial);
-    setErrors({});
-    setSubmitted(false);
+    if (isSamePersonalInfo(draft, saved)) {
+      setDraft(initial);
+      setErrors({});
+      setSubmitted(false);
+    }
   }
 
   const dirty = !isSamePersonalInfo(draft, saved);

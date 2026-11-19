@@ -138,7 +138,7 @@ function UpcomingRides({
       rides={sorted}
       loading={isLoading && !data}
       searched
-      failed={isError || refused}
+      failed={(isError && !data) || refused}
       failedTitle={RIDES_MESSAGES.UPCOMING_FAILED}
       emptyTitle={RIDES_MESSAGES.UPCOMING_EMPTY}
       onRetry={refetch}
@@ -193,9 +193,9 @@ function RideHistory({
       <RideResults
         rides={shown}
         range={{ from: searched.from, to: searched.to }}
-        loading={isLoading}
+        loading={isLoading && !data}
         searched
-        failed={isError || refused}
+        failed={(isError && !data) || refused}
         failedTitle={RIDES_MESSAGES.HISTORY_FAILED}
         onAction={onAction}
       />
