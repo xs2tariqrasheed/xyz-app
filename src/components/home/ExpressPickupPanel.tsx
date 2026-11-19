@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { RESERVATION_MESSAGES } from '@/constants/messages';
 import { useReservation } from '@/context/ReservationContext';
 import { useSavedPlaces } from '@/context/SavedPlacesContext';
-import type { AddressSuggestion } from '@/services/places';
+import { formatAddress, type AddressSuggestion } from '@/services/places';
 import { EXPRESS_DISPATCH_MINUTES } from '@/services/reservation';
 import { colors, radii, space } from '@/theme';
 
@@ -30,8 +30,14 @@ export function ExpressPickupPanel({ style }: ExpressPickupPanelProps) {
   const [pickup, setPickup] = useState<AddressSuggestion | null>(null);
   const [dropoff, setDropoff] = useState<AddressSuggestion | null>(null);
 
-  const sameEnds = pickup !== null && pickup.placeId === dropoff?.placeId;
+  // Saved rows can repeat an address under different ids, so the ends are compared as the rider reads them.
+  const sameEnds = pickup !== null && dropoff !== null && sameAddress(pickup, dropoff);
   const ready = pickup !== null && dropoff !== null && !sameEnds;
+
+  const choosePickup = (option: AddressSuggestion) => {
+    setPickup(option);
+    if (dropoff && sameAddress(option, dropoff)) setDropoff(null);
+  };
 
   const checkout = () => {
     if (!pickup || !dropoff) return;
@@ -60,8 +66,9 @@ export function ExpressPickupPanel({ style }: ExpressPickupPanelProps) {
             label={RESERVATION_MESSAGES.EXPRESS_PICKUP_LABEL}
             options={places}
             value={pickup}
-            onChange={setPickup}
+            onChange={choosePickup}
             stop="pickup"
+            disabledAddress={dropoff}
           />
 
           <LocationSelect
@@ -70,7 +77,7 @@ export function ExpressPickupPanel({ style }: ExpressPickupPanelProps) {
             value={dropoff}
             onChange={setDropoff}
             stop="dropoff"
-            hint={sameEnds ? RESERVATION_MESSAGES.EXPRESS_SAME_ENDS : undefined}
+            disabledAddress={pickup}
           />
 
           <Button
@@ -96,6 +103,8 @@ export function ExpressPickupPanel({ style }: ExpressPickupPanelProps) {
     </HomePanel>
   );
 }
+
+const sameAddress = (a: AddressSuggestion, b: AddressSuggestion) => formatAddress(a) === formatAddress(b);
 
 const styles = StyleSheet.create({
   loading: { paddingVertical: space.lg },

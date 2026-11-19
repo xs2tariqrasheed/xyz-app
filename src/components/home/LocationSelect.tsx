@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type Vie
 import { Field } from '@/components/ui/Field';
 import { TickGlyph } from '@/components/ui/Glyph';
 import { RouteStopGlyph } from '@/components/ui/RouteStopGlyph';
-import type { AddressSuggestion } from '@/services/places';
+import { formatAddress, type AddressSuggestion } from '@/services/places';
 import { colors, radii, space, type RouteStop } from '@/theme';
 
 export type LocationSelectProps = {
@@ -13,6 +13,8 @@ export type LocationSelectProps = {
   onChange: (option: AddressSuggestion) => void;
   /** Which end of the ride this picks — sets the row icon, matching the map's marker. */
   stop: RouteStop;
+  /** The address picked for the other end of the ride — greyed out here, since both ends can't match. */
+  disabledAddress?: AddressSuggestion | null;
   hint?: string;
   style?: StyleProp<ViewStyle>;
 };
@@ -30,9 +32,12 @@ export function LocationSelect({
   value,
   onChange,
   stop,
+  disabledAddress,
   hint,
   style,
 }: LocationSelectProps) {
+  const taken = disabledAddress ? formatAddress(disabledAddress) : null;
+
   return (
     <Field label={label} hint={hint} style={style}>
       <View style={styles.box}>
@@ -45,29 +50,39 @@ export function LocationSelect({
         >
           {options.map((option) => {
             const selected = option.placeId === value?.placeId;
+            const disabled = taken !== null && formatAddress(option) === taken;
 
             return (
               <Pressable
                 key={option.placeId}
                 accessibilityRole="radio"
-                accessibilityState={{ selected, checked: selected }}
-                // react-native-web no longer derives aria-checked from accessibilityState.
+                accessibilityState={{ selected, checked: selected, disabled }}
+                // react-native-web no longer derives aria-checked / aria-disabled from accessibilityState.
                 aria-checked={selected}
+                aria-disabled={disabled}
+                disabled={disabled}
                 accessibilityLabel={`${option.primary}, ${option.secondary}`}
                 onPress={() => onChange(option)}
                 style={({ pressed }) => [
                   styles.row,
                   selected ? styles.rowSelected : null,
-                  pressed && !selected ? styles.rowPressed : null,
+                  pressed && !selected && !disabled ? styles.rowPressed : null,
                 ]}
               >
                 <RouteStopGlyph stop={stop} color={selected ? undefined : colors.textDisabled} size={16} />
 
                 <View style={styles.rowText}>
-                  <Text style={[styles.primary, selected ? styles.primarySelected : null]} numberOfLines={1}>
+                  <Text
+                    style={[
+                      styles.primary,
+                      selected ? styles.primarySelected : null,
+                      disabled ? styles.textDisabled : null,
+                    ]}
+                    numberOfLines={1}
+                  >
                     {option.primary}
                   </Text>
-                  <Text style={styles.secondary} numberOfLines={1}>
+                  <Text style={[styles.secondary, disabled ? styles.textDisabled : null]} numberOfLines={1}>
                     {option.secondary}
                   </Text>
                 </View>
@@ -110,4 +125,5 @@ const styles = StyleSheet.create({
   primary: { color: colors.textStrong, fontSize: 14, fontWeight: '600' },
   primarySelected: { color: colors.primary[600] },
   secondary: { color: colors.textMuted, fontSize: 12, marginTop: 1 },
+  textDisabled: { color: colors.textDisabled },
 });
