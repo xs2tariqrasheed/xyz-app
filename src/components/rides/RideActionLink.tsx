@@ -12,10 +12,12 @@ export type RideActionLinkProps = {
   onPress: () => void;
   /** Cancelling reads in the danger colour, everything else as a link. */
   tone?: 'link' | 'danger';
+  /** Bold — the ride number, which identifies the row. */
+  strong?: boolean;
 };
 
 /** The underlined text action used in both the table and the phone cards. */
-export function RideActionLink({ label, onPress, tone = 'link' }: RideActionLinkProps) {
+export function RideActionLink({ label, onPress, tone = 'link', strong = false }: RideActionLinkProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -23,7 +25,7 @@ export function RideActionLink({ label, onPress, tone = 'link' }: RideActionLink
       onPress={onPress}
       style={({ pressed }) => [styles.hit, pressed ? styles.pressed : null]}
     >
-      <Text style={[styles.label, tone === 'danger' ? styles.danger : null]}>{label}</Text>
+      <Text style={[styles.label, tone === 'danger' ? styles.danger : null, strong ? styles.strong : null]}>{label}</Text>
     </Pressable>
   );
 }
@@ -38,4 +40,5 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
   },
   danger: { color: colors.danger },
+  strong: { fontWeight: '800' },
 });

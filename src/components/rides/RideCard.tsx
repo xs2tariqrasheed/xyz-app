@@ -28,7 +28,7 @@ export function RideCard({ ride, onAction }: RideCardProps) {
     <View style={styles.card}>
       <View style={styles.header}>
         <View style={styles.headerText}>
-          <RideActionLink label={ride.id} onPress={() => onAction('view', ride)} />
+          <RideActionLink label={ride.id} strong onPress={() => onAction('view', ride)} />
           <Text style={styles.passenger}>{ride.passengerName}</Text>
         </View>
         <RideStatusBadge status={ride.status} onPress={track} />
@@ -79,7 +79,7 @@ function Meta({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.metaItem}>
       <Text style={styles.metaLabel}>{label}</Text>
-      <Text style={styles.metaValue}>{value}</Text>
+      <Text style={[styles.metaValue, styles.metaValueStrong]}>{value}</Text>
     </View>
   );
 }
@@ -127,6 +127,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   metaValue: { color: colors.textStrong, fontSize: 14 },
+  metaValueStrong: { fontWeight: '700' },
 
   actions: {
     flexDirection: 'row',

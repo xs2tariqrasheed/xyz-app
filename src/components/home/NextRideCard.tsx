@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
     textTransform: 'uppercase',
   },
-  metaValue: { color: colors.textStrong, fontSize: 14 },
+  metaValue: { color: colors.textStrong, fontSize: 14, fontWeight: '700' },
 
   actions: { gap: space.md },
   actionsWide: { flexDirection: 'row', alignItems: 'center' },

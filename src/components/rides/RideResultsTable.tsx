@@ -62,7 +62,7 @@ export function RideResultsTable({ rides, onAction }: RideResultsTableProps) {
           style={[styles.row, index % 2 === 1 ? styles.rowAlt : null]}
         >
           <View style={[styles.cell, { flex: COLUMNS.rideNo }]}>
-            <RideActionLink label={ride.id} onPress={() => onAction('view', ride)} />
+            <RideActionLink label={ride.id} strong onPress={() => onAction('view', ride)} />
           </View>
           <View style={[styles.cell, { flex: COLUMNS.passenger }]}>
             <Text style={styles.cellText}>{ride.passengerName}</Text>
@@ -84,7 +84,7 @@ export function RideResultsTable({ rides, onAction }: RideResultsTableProps) {
             />
           </View>
           <View style={[styles.cell, { flex: COLUMNS.payment }]}>
-            <Text style={styles.cellText}>{paymentLabel(ride)}</Text>
+            <Text style={[styles.cellText, styles.cellStrong]}>{paymentLabel(ride)}</Text>
           </View>
           <View style={[styles.cell, { flex: COLUMNS.voucher }]}>
             {ride.canPrintVoucher ? (
@@ -168,5 +168,6 @@ const styles = StyleSheet.create({
   },
   cellText: { color: colors.textStrong, fontSize: 13, lineHeight: 18 },
   cellMuted: { color: colors.textMuted, fontSize: 12 },
+  cellStrong: { fontWeight: '700' },
   cellEmpty: { color: colors.textDisabled, fontSize: 13 },
 });
