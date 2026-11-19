@@ -9,7 +9,7 @@ import {
 
 import { colors, radii, shadowValues, space } from '@/theme';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'inverse' | 'outline' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export type ButtonProps = {
@@ -65,6 +65,11 @@ const tones: Record<ButtonVariant, Tone> = {
   secondary: {
     container: { backgroundColor: colors.secondary, boxShadow: shadowValues.sm },
     label: { color: colors.textOnPrimary },
+  },
+  /** For the navy header: a white button with brand-navy text, where primary would sink in. */
+  inverse: {
+    container: { backgroundColor: colors.surface, boxShadow: shadowValues.sm },
+    label: { color: colors.primary[600] },
   },
   outline: {
     container: {
