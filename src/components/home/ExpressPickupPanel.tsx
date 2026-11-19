@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
+import { Notice } from '@/components/ui/Notice';
 import { RESERVATION_MESSAGES } from '@/constants/messages';
 import { useReservation } from '@/context/ReservationContext';
 import { useSavedPlaces } from '@/context/SavedPlacesContext';
@@ -79,6 +80,14 @@ export function ExpressPickupPanel({ style }: ExpressPickupPanelProps) {
             stop="dropoff"
             disabledAddress={pickup}
           />
+
+          {ready ? null : (
+            <Notice
+              tone="warning"
+              title={RESERVATION_MESSAGES.EXPRESS_CHOOSE_BOTH_TITLE}
+              message={RESERVATION_MESSAGES.EXPRESS_CHOOSE_BOTH}
+            />
+          )}
 
           <Button
             label={RESERVATION_MESSAGES.EXPRESS_BUTTON}

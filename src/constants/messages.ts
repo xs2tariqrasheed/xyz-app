@@ -747,6 +747,8 @@ export const RESERVATION_MESSAGES = {
   EXPRESS_PICKUP_LABEL: 'Select your pickup location',
   EXPRESS_DROPOFF_LABEL: 'Select your dropoff location',
   EXPRESS_BUTTON: 'Express Checkout',
+  EXPRESS_CHOOSE_BOTH_TITLE: 'Select a pickup and a drop-off address',
+  EXPRESS_CHOOSE_BOTH: 'Pickup and drop-off must be different addresses.',
   EXPRESS_EMPTY: 'Save an address under My Addresses to use express checkout.',
   EXPRESS_FAILED: 'Your saved addresses could not be loaded.',
   // Dispatch note under the button; the bold spans are separate keys.
