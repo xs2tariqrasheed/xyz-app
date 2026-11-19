@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { PinGlyph } from '@/components/ui/Glyph';
+import { RIDES_MESSAGES } from '@/constants/messages';
 import { colors, radii, space } from '@/theme';
 
 export type RideRouteProps = {
@@ -13,9 +14,9 @@ export type RideRouteProps = {
 export function RideRoute({ pickup, destination, style }: RideRouteProps) {
   return (
     <View style={[styles.route, style]}>
-      <Leg label="Pickup" value={pickup} tone="primary" />
+      <Leg label={RIDES_MESSAGES.PICKUP} value={pickup} tone="primary" />
       <View style={styles.legLine} />
-      <Leg label="Destination" value={destination} tone="accent" />
+      <Leg label={RIDES_MESSAGES.DESTINATION} value={destination} tone="accent" />
     </View>
   );
 }

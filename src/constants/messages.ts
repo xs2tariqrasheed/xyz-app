@@ -35,6 +35,83 @@ export const SYSTEM_MESSAGES = {
   GO_HOME: 'Go home',
 } as const;
 
+/** Shared form controls: sheets, pickers and fields (src/components/ui). */
+export const UI_MESSAGES = {
+  CONFIRM: 'Confirm',
+  CANCEL: 'Cancel',
+  CLOSE: 'Close',
+  CLOSE_PICKER: 'Close picker',
+  SELECT: 'Select',
+  APPLY: 'Apply',
+  SEARCH: 'Search',
+  NOTHING_SELECTED: 'Nothing selected',
+  /** Screen-reader label for a list's search box. */
+  SEARCH_FIELD_A11Y: (label: string) => `Search ${label}`,
+  NO_MATCHES_FOR: (query: string) => `No matches for “${query}”.`,
+
+  // Date and time pickers
+  PICK_DATE: 'Pick a date',
+  SET_DATE: 'Set date',
+  PICK_TIME: 'Pick a time',
+  SET_TIME: 'Set time',
+  TODAY: 'Today',
+  TOMORROW: 'Tomorrow',
+  IN_A_WEEK: 'In a week',
+  A_WEEK_AGO: 'A week ago',
+  A_MONTH_AGO: 'A month ago',
+  PREVIOUS_MONTH: 'Previous month',
+  NEXT_MONTH: 'Next month',
+  SELECTED_PICKUP_TIME: 'Selected pickup time',
+  HOUR: 'Hour',
+  MINUTE: 'Minute',
+  AM_PM: 'AM / PM',
+
+  // Country code picker
+  COUNTRY_CODE_PLACEHOLDER: 'Code',
+  COUNTRY_CODE_TITLE: 'Country code',
+  COUNTRY_CODE_CONFIRM: 'Use code',
+  COUNTRY_CODE_SEARCH_PLACEHOLDER: 'e.g. Ireland, IE or 353',
+  COUNTRY_CODE_SEARCH_A11Y: 'Search countries',
+  COUNTRY_CODE_NO_MATCH: (query: string) => `No country matches “${query}”.`,
+  COUNTRY_CODE_COUNT: (shown: number, total: number) => `${shown} of ${total} countries`,
+  COUNTRY_CODE_CHOSEN_A11Y: (field: string, name: string, dial: string) =>
+    `Country code for ${field}: ${name}, plus ${dial}`,
+  COUNTRY_CODE_CHOOSE_A11Y: (field: string) => `Choose a country code for ${field}`,
+  COUNTRY_OPTION_A11Y: (name: string, dial: string) => `${name}, plus ${dial}`,
+
+  // Phone field
+  PHONE_US_PLACEHOLDER: '(555) 010-0199',
+  PHONE_INTL_PLACEHOLDER: '20 7946 0958',
+  EXT: 'Ext',
+  EXT_PLACEHOLDER: '000',
+  EXT_A11Y: (label: string) => `${label} extension`,
+} as const;
+
+/** Header, drawer and brand marks (src/components/nav, src/components/brand). */
+export const NAV_MESSAGES = {
+  HOME: 'Home',
+  ABOUT: 'About',
+  RATES: 'Rates',
+  CONTACT_US: 'Contact Us',
+  RIDES: 'Rides',
+  RECEIPTS: 'Receipts',
+  PROFILE: 'Profile',
+  ADDRESSES: 'Addresses',
+  CONTACTS: 'Contacts',
+  PREFERENCES: 'Preferences',
+  RESERVATION: 'Reservation',
+  MENU: 'Menu',
+  OPEN_MENU: 'Open menu',
+  CLOSE_MENU: 'Close menu',
+  LOG_OUT: 'Log out',
+  FOOTNOTE: 'XYZ Two Way Radio · Book in a few taps',
+  BRAND_NAME: 'XYZ Two Way Radio',
+  HOME_LINK_A11Y: 'XYZ Two Way Radio — home',
+  WORDMARK: 'XYZ',
+  WORDMARK_SUB: 'TWO WAY RADIO',
+  SEDAN_A11Y: 'An XYZ executive sedan',
+} as const;
+
 /**
  * Wording for the shared validation rules (src/utils/validation.ts,
  * reverse-engineer-guide/26). One message per rule, used by every form that
@@ -353,6 +430,8 @@ export const REGISTER_MESSAGES = {
 export const ADDRESS_FIELD_MESSAGES = {
   SAVED_GROUP: 'Your places',
   NO_MATCHES: 'No matching addresses.',
+  /** Fallback when the address search fails without a message of its own. */
+  SUGGESTIONS_FAILED: 'Could not load addresses',
   SEARCH_UNAVAILABLE: 'Address search is unavailable right now. Choose one of your places or try again later.',
   ROUTE_UNAVAILABLE: 'The route preview is unavailable right now.',
   ZOOM_IN: 'Zoom in',
@@ -372,6 +451,9 @@ export const ROUTE_MAP_MESSAGES = {
   DROPOFF: 'Drop-off',
   DISTANCE: 'Distance',
   DRIVE_TIME: 'Drive time',
+  /** Fallback when the route lookup fails without a message of its own. */
+  ROUTE_FAILED: 'Could not load the route',
+  ROUTE_A11Y: (from: string, to: string) => `Route from ${from} to ${to}`,
 } as const;
 
 /** The Preview step: the trip and its details read back before booking. */
@@ -661,6 +743,112 @@ export const RESERVATION_MESSAGES = {
   EXPRESS_NOTE_DESTINATION: 'to your location',
   EXPRESS_NOTE_WITHIN: (minutes: number) => `in ${minutes} minutes`,
   EXPRESS_NOTE_TAIL: 'from now.',
+
+  // Section titles: full heading, then the step-rail label
+  SECTION_PASSENGER: 'Passenger & Ride Info',
+  SECTION_PASSENGER_SHORT: 'Passenger',
+  SECTION_ADDRESS: 'Ride Address Info',
+  SECTION_ADDRESS_SHORT: 'Addresses',
+  SECTION_BILLING: 'Billing Method',
+  SECTION_BILLING_SHORT: 'Billing',
+  SECTION_PREFERENCES: 'Preferences',
+  SECTION_PREFERENCES_SHORT: 'Preferences',
+  SECTION_PREVIEW: 'Preview',
+  SECTION_PREVIEW_SHORT: 'Preview',
+  SECTION_RECEIPT: 'Ride Receipt',
+  SECTION_RECEIPT_SHORT: 'Receipt',
+
+  // Step 1 fields
+  FIRST_NAME_LABEL: 'First name',
+  FIRST_NAME_PLACEHOLDER: 'e.g. Amara',
+  LAST_NAME_LABEL: 'Last name',
+  LAST_NAME_PLACEHOLDER: 'e.g. Okafor',
+  READY_NOW_LABEL: "I'm ready now",
+  ETA_A11Y: (time: string) => `Estimated pickup time: ${time}, today`,
+  ETA_TODAY: (date: string) => `Today · ${date}`,
+  PICKUP_DATE_LABEL: 'Pickup date',
+  PICKUP_TIME_LABEL: 'Pickup time',
+
+  // Step 2 fields
+  PICKUP_FROM_LABEL: 'Pickup From',
+  PICKUP_FROM_PLACEHOLDER: 'Street, place or airport',
+  GOING_TO_LABEL: 'Going To',
+  GOING_TO_PLACEHOLDER: 'Where is the ride heading?',
+  DIRECTIONS_LABEL: 'Directions / Special Instructions',
+  PICKUP_DIRECTIONS_A11Y: 'Directions or special instructions for the pickup address',
+  PICKUP_DIRECTIONS_PLACEHOLDER: 'Gate code, building entrance, floor, or anything the driver should know.',
+  DESTINATION_DIRECTIONS_A11Y: 'Directions or special instructions for the destination address',
+  DESTINATION_DIRECTIONS_PLACEHOLDER: 'Which entrance, terminal or suite the ride should end at.',
+  SWAP_ENDS_A11Y: 'Swap pickup and destination',
+
+  // Step 3 fields
+  BILLING_CORPORATE: 'Corporate account',
+  BILLING_CORPORATE_CARD: 'Credit card + corporate account',
+  BILLING_CARD: 'Credit card',
+  ACCOUNT_NUMBER_LABEL: 'Account number',
+  ACCOUNT_NUMBER_PLACEHOLDER: 'e.g. 99005',
+  VIP_NUMBER_LABEL: 'VIP number',
+  VIP_NUMBER_PLACEHOLDER: 'e.g. 204',
+  CHARGED_TO: 'Charged to',
+  BILLING_ZIP_LABEL: 'Billing ZIP / postal code',
+  BILLING_ZIP_PLACEHOLDER: 'e.g. 60601',
+  EDIT: 'Edit',
+  CANCEL: 'Cancel',
+  SAVE: 'Save',
+
+  // Step 4 fields
+  CONFIRMATION_BY_LABEL: 'Confirmation by',
+  CONFIRM_BY_PHONE: 'Phone',
+  CALLBACK_US_LABEL: 'Callback phone (US)',
+  CALLBACK_INTL_LABEL: 'Callback phone (international)',
+  EMAIL_LABEL: 'Email',
+  EMAIL_PLACEHOLDER: 'name@example.com',
+  PASSENGERS_LABEL: 'No. of passengers',
+  STOPS_LABEL: 'No. of stops',
+
+  // Summary panel beside the form
+  SUMMARY_TITLE: 'Summary',
+  SUMMARY_PASSENGER: 'Passenger',
+  SUMMARY_PICKUP: 'Pickup',
+  SUMMARY_LIVE: 'Live call — ready now',
+  SUMMARY_EST_PICKUP: 'Est. pickup',
+  SUMMARY_EST_TODAY: (time: string) => `Today, ${time}`,
+  SUMMARY_DATE: 'Date',
+  SUMMARY_TIME: 'Time',
+  SUMMARY_PICKUP_FROM: 'Pickup from',
+  SUMMARY_DROP_OFF: 'Drop off at',
+  SUMMARY_METHOD: 'Method',
+  SUMMARY_ACCOUNT: 'Account',
+  SUMMARY_CARD: 'Card',
+  SUMMARY_VIP: 'VIP',
+  SUMMARY_VEHICLE: 'Vehicle',
+  SUMMARY_PASSENGERS: 'Passengers',
+  SUMMARY_STOPS: 'Extra stops',
+  SUMMARY_EMAIL: 'Email',
+  SUMMARY_CONFIRM_PHONE: 'Confirm by phone',
+  SUMMARY_RESERVATION_NO: 'Reservation #',
+  /** Screen-reader label for a summary group or step tab. */
+  GO_TO_SECTION_A11Y: (title: string) => `Go to ${title}`,
+  REOPEN_SECTION_A11Y: (title: string) => `Reopen ${title}`,
+
+  // Section state badges
+  STATE_ACTIVE: 'IN PROGRESS',
+  STATE_DONE: 'DONE',
+  STATE_UP_NEXT: 'UP NEXT',
+
+  // Billing method cards and their collapsed read-back
+  METHOD_CORPORATE_CAPTION: 'Invoiced to the company',
+  METHOD_CORPORATE_CARD: 'Card + corporate account',
+  METHOD_CORPORATE_CARD_CAPTION: 'Billed to a card against the account',
+  METHOD_CARD_CAPTION: 'Billed straight to your card',
+  WITH_VIP: (vip: string) => ` · VIP ${vip}`,
+  CARD_INCOMPLETE: 'Card details incomplete',
+  ACCOUNT_MISSING_HINT: 'Add the account number this ride is billed to.',
+  PERSONAL_CARD: 'Personal card',
+  CARDHOLDER: 'Cardholder',
+  CARD_HOLDER_EXPIRY: (holder: string, expiry: string) => `${holder} · expires ${expiry}`,
+  CARD_MISSING_HINT: 'Add your card details to finish this step.',
+  NO_CONTACT_DETAILS: 'No contact details yet.',
 } as const;
 
 /** Ride history, open reservations and their row actions (guides 18–19, 24). */
@@ -697,6 +885,51 @@ export const RIDES_MESSAGES = {
   FEEDBACK_SHORT: 'Feedback',
   FEEDBACK_COLUMN: 'Feedback',
   FEEDBACK_OPEN_FAILED: 'The feedback page could not be opened. Try again.',
+
+  // Search form and results
+  SEARCH_TITLE: 'Find a ride',
+  FROM_DATE: 'From date',
+  TO_DATE: 'To date',
+  PAYMENT_METHOD: 'Payment method',
+  SEARCH: 'Search',
+  SEARCHING: 'Searching…',
+  RESULTS_TITLE: 'Ride history',
+  RESULTS_COUNT: (count: number, newestFirst: boolean) =>
+    `${count} ${count === 1 ? 'ride' : 'rides'}${newestFirst ? ', newest first' : ''}`,
+  RESULTS_LOADING: 'Looking up your rides',
+  RESULTS_RETRY_HINT: 'Tap Search to try again.',
+  RESULTS_EMPTY: 'No rides in this range',
+  RESULTS_NOT_SEARCHED: 'No search run yet',
+
+  // Result table columns and row actions
+  COL_RIDE_NO: 'Ride No.',
+  COL_PASSENGER: 'Passenger',
+  COL_PICKUP_DATE: 'Pickup date',
+  COL_PICKUP_LOCATION: 'Pickup location',
+  COL_DESTINATION: 'Destination',
+  COL_STATUS: 'Status',
+  COL_PAYMENT: 'Payment',
+  COL_VOUCHER: 'Voucher',
+  COL_ACTIONS: 'Actions',
+  MODIFY: 'Modify',
+  CANCEL: 'Cancel',
+  MODIFY_RIDE: 'Modify ride',
+  CANCEL_RIDE: 'Cancel ride',
+  PAYMENT: 'Payment',
+  VOUCHER: 'Voucher',
+  PICKUP: 'Pickup',
+  DESTINATION: 'Destination',
+
+  // Ride status and payment method names
+  STATUS_CONFIRMED: 'Confirmed',
+  STATUS_IN_PROGRESS: 'In progress',
+  STATUS_COMPLETED: 'Completed',
+  STATUS_CANCELED: 'Canceled',
+  METHOD_ALL: 'All',
+  METHOD_VOUCHER: 'Voucher',
+  METHOD_CREDIT_CARD: 'Credit card',
+  METHOD_CASH: 'Cash',
+  METHOD_ACCOUNT: 'Corporate account',
 } as const;
 
 /** Home dashboard: greeting, stat tiles, next-ride card, ride lists and quick links. */
@@ -774,6 +1007,67 @@ export const RESERVATION_INFO_MESSAGES = {
   MESSAGES_FAILED: 'The messages could not be loaded.',
   EXTRA_CONTACT: 'Additional contact',
   CANCEL_REASON: 'Cancellation reason',
+  /** The per-card edit button. */
+  EDIT_SECTION: 'Edit',
+
+  // Reference numbers above the cards
+  REF_RESERVATION: 'Reservation#',
+  REF_VOUCHER: 'Voucher#',
+
+  // Passenger card
+  PASSENGER_TITLE: 'Passenger Name & Ride Info',
+  FIRST_NAME: 'First Name',
+  LAST_NAME: 'Last Name',
+  RIDE_DATE: 'Ride Date',
+  RIDE_TIME: 'Ride Time',
+  ORIGINATE_DATE: 'Originate Date',
+  ORIGINATE_TIME: 'Originate Time',
+  OPERATOR_NAME: 'Operator Name',
+  STATUS: 'Status',
+
+  // Address cards
+  PICKUP_ADDRESS_TITLE: 'Pickup Address',
+  DESTINATION_ADDRESS_TITLE: 'Destination Address',
+  CITY_STATE: 'City, State',
+  AIRPORT: 'Airport',
+  LANDMARK: 'Landmark',
+  STREET: 'St.# and Name',
+  CROSS_STREET_1: 'Cross Street1',
+  CROSS_STREET_2: 'Cross Street2',
+  PICKUP_POINT: 'Pickup Point',
+  DIRECTIONS: 'Directions',
+
+  // Billing card
+  BILLING_TITLE: 'Billing Info',
+  VOUCHER_NUMBER: 'Voucher Number',
+  INVOICE_NUMBER: 'Invoice Number',
+  APPROVAL_DATE: 'Approval Date',
+  TRANSACTION_DATE: 'Transaction Date',
+  TRANSACTION_AMOUNT: 'Transaction Amt',
+  PAYMENT_METHOD: 'Payment Method',
+  ACCOUNT_NUMBER: 'Account #',
+  VIP_NUMBER: (vip: string) => `VIP # : ${vip}`,
+  CARD: 'Card',
+  CARD_LAST4: (last4: string) => `•••• ${last4}`,
+
+  // Driver card
+  CAR_NUMBER: 'Car Number',
+  CAR_COLOR: 'Car Color',
+  CAR_MODEL: 'Car Model',
+  DRIVER_NAME: 'Driver Name',
+  DRIVER_NUMBER: 'Driver Number',
+
+  // Preferences card
+  PREFERENCES_TITLE: 'Preferences',
+  CAR_TYPE: 'Car Type',
+  CALLBACK_US: 'Callback Phone (US)',
+  INTL_PHONE: 'International Phone',
+  EMAIL: 'Email',
+  CONFIRMATION_BY: 'Confirmation By',
+  CONFIRM_PHONE: 'Phone',
+  CONFIRM_EMAIL: 'Email',
+  PASSENGERS: 'No. of Passengers',
+  STOPS: 'No. of Stops',
 } as const;
 
 /** What the voucher and the receipt share: the letterhead, the route rows and printing (guide 23). */
@@ -865,7 +1159,9 @@ export const FEEDBACK_MESSAGES = {
  */
 export const WEBSITE_MESSAGES = {
   // Group titles
+  ABOUT_SCREEN_TITLE: 'About',
   ABOUT_TITLE: 'About XYZ',
+  RATES_SCREEN_TITLE: 'Rates',
   RATES_TITLE: 'Rates',
   CONTACT_SCREEN_TITLE: 'Contact Us',
   CONTACT_TITLE: 'How can we help?',

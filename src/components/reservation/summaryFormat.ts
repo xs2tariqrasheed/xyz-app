@@ -8,11 +8,12 @@
 import type { BillingMethodValue } from "@/components/reservation/BillingMethodSection";
 import type { RideAddressInfoValue } from "@/components/reservation/RideAddressInfoSection";
 import type { PhoneValue } from "@/components/ui/PhoneField";
+import { RESERVATION_MESSAGES } from "@/constants/messages";
 
 export const BILLING_LABELS: Record<BillingMethodValue["method"], string> = {
-  corporate: "Corporate account",
-  "corporate-card": "Credit card + corporate account",
-  card: "Credit card",
+  corporate: RESERVATION_MESSAGES.BILLING_CORPORATE,
+  "corporate-card": RESERVATION_MESSAGES.BILLING_CORPORATE_CARD,
+  card: RESERVATION_MESSAGES.BILLING_CARD,
 };
 
 /** Em dash stands in for anything the customer has not filled in yet. */

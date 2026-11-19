@@ -1,5 +1,7 @@
 /** The six parts of a reservation, in the order the customer fills them in. */
 
+import { RESERVATION_MESSAGES } from '@/constants/messages';
+
 export type ReservationSectionId =
   | 'passenger'
   | 'address'
@@ -19,33 +21,33 @@ export type ReservationSection = {
 export const RESERVATION_SECTIONS: readonly ReservationSection[] = [
   {
     id: 'passenger',
-    title: 'Passenger & Ride Info',
-    short: 'Passenger',
+    title: RESERVATION_MESSAGES.SECTION_PASSENGER,
+    short: RESERVATION_MESSAGES.SECTION_PASSENGER_SHORT,
   },
   {
     id: 'address',
-    title: 'Ride Address Info',
-    short: 'Addresses',
+    title: RESERVATION_MESSAGES.SECTION_ADDRESS,
+    short: RESERVATION_MESSAGES.SECTION_ADDRESS_SHORT,
   },
   {
     id: 'billing',
-    title: 'Billing Method',
-    short: 'Billing',
+    title: RESERVATION_MESSAGES.SECTION_BILLING,
+    short: RESERVATION_MESSAGES.SECTION_BILLING_SHORT,
   },
   {
     id: 'preferences',
-    title: 'Preferences',
-    short: 'Preferences',
+    title: RESERVATION_MESSAGES.SECTION_PREFERENCES,
+    short: RESERVATION_MESSAGES.SECTION_PREFERENCES_SHORT,
   },
   {
     id: 'confirm',
-    title: 'Preview',
-    short: 'Preview',
+    title: RESERVATION_MESSAGES.SECTION_PREVIEW,
+    short: RESERVATION_MESSAGES.SECTION_PREVIEW_SHORT,
   },
   {
     id: 'receipt',
-    title: 'Ride Receipt',
-    short: 'Receipt',
+    title: RESERVATION_MESSAGES.SECTION_RECEIPT,
+    short: RESERVATION_MESSAGES.SECTION_RECEIPT_SHORT,
   },
 ];
 

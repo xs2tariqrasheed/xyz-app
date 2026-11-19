@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { NAV_MESSAGES } from '@/constants/messages';
 import { colors, radii } from '@/theme';
 
 /** Scene width ÷ height. Keeps the car the same shape at any column width. */
@@ -26,7 +27,7 @@ export function SedanIllustration({ style }: SedanIllustrationProps) {
       style={[styles.scene, style]}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       accessibilityRole="image"
-      accessibilityLabel="An XYZ executive sedan"
+      accessibilityLabel={NAV_MESSAGES.SEDAN_A11Y}
     >
       <View style={styles.ground} />
       {width > 0 ? <Sedan width={width} /> : null}

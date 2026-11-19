@@ -118,16 +118,16 @@ const iconColor = (selected: boolean) =>
 const BILLING_METHODS: readonly MethodOption[] = [
   {
     id: "corporate",
-    label: "Corporate account",
-    caption: "Invoiced to the company",
+    label: RESERVATION_MESSAGES.BILLING_CORPORATE,
+    caption: RESERVATION_MESSAGES.METHOD_CORPORATE_CAPTION,
     renderIcon: (selected) => (
       <BuildingGlyph color={iconColor(selected)} size={28} />
     ),
   },
   {
     id: "corporate-card",
-    label: "Card + corporate account",
-    caption: "Billed to a card against the account",
+    label: RESERVATION_MESSAGES.METHOD_CORPORATE_CARD,
+    caption: RESERVATION_MESSAGES.METHOD_CORPORATE_CARD_CAPTION,
     renderIcon: (selected) => (
       <View style={styles.iconPair}>
         <BuildingGlyph color={iconColor(selected)} size={28} />
@@ -137,8 +137,8 @@ const BILLING_METHODS: readonly MethodOption[] = [
   },
   {
     id: "card",
-    label: "Credit card",
-    caption: "Billed straight to your card",
+    label: RESERVATION_MESSAGES.BILLING_CARD,
+    caption: RESERVATION_MESSAGES.METHOD_CARD_CAPTION,
     renderIcon: (selected) => (
       <CardGlyph color={iconColor(selected)} size={28} />
     ),
@@ -213,11 +213,11 @@ export function BillingMethodSection({
               error={errors.account}
             />
             <TextField
-              label="VIP number"
+              label={RESERVATION_MESSAGES.VIP_NUMBER_LABEL}
               value={value.vipNumber}
               onChangeText={(vipNumber) => patch({ vipNumber: vipNumber.replace(/\D/g, "") })}
               onBlur={onVipBlur}
-              placeholder="e.g. 204"
+              placeholder={RESERVATION_MESSAGES.VIP_NUMBER_PLACEHOLDER}
               keyboardType="number-pad"
               maxLength={FIELD_LIMITS.VIP_NUMBER}
               autoCorrect={false}
@@ -241,7 +241,7 @@ export function BillingMethodSection({
         {value.method === "corporate-card" ? (
           <View style={styles.divider}>
             <View style={styles.dividerRule} />
-            <Text style={styles.dividerLabel}>Charged to</Text>
+            <Text style={styles.dividerLabel}>{RESERVATION_MESSAGES.CHARGED_TO}</Text>
             <View style={styles.dividerRule} />
           </View>
         ) : null}
@@ -326,7 +326,7 @@ function AccountNumberField({
 
   if (!editing) {
     return (
-      <Field label="Account number" required error={error}>
+      <Field label={RESERVATION_MESSAGES.ACCOUNT_NUMBER_LABEL} required error={error}>
         <View style={styles.locked}>
           <View style={styles.iconWell}>
             <BuildingGlyph color={colors.primary[600]} size={16} />
@@ -335,7 +335,7 @@ function AccountNumberField({
             {value}
           </Text>
           <Button
-            label="Edit"
+            label={RESERVATION_MESSAGES.EDIT}
             variant="outline"
             onPress={() => {
               setDraft(value);
@@ -351,11 +351,11 @@ function AccountNumberField({
   const trimmed = draft.trim();
 
   return (
-    <Field label="Account number" required error={error}>
+    <Field label={RESERVATION_MESSAGES.ACCOUNT_NUMBER_LABEL} required error={error}>
       <TextInput
         value={draft}
         onChangeText={setDraft}
-        placeholder="e.g. 99005"
+        placeholder={RESERVATION_MESSAGES.ACCOUNT_NUMBER_PLACEHOLDER}
         maxLength={FIELD_LIMITS.BOOKING_ACCOUNT_NO}
         placeholderTextColor={colors.textDisabled}
         autoCapitalize="characters"
@@ -375,7 +375,7 @@ function AccountNumberField({
       <View style={styles.editActions}>
         {value.trim().length > 0 ? (
           <Button
-            label="Cancel"
+            label={RESERVATION_MESSAGES.CANCEL}
             variant="outline"
             onPress={() => {
               setDraft(value);
@@ -385,7 +385,7 @@ function AccountNumberField({
           />
         ) : null}
         <Button
-          label="Save"
+          label={RESERVATION_MESSAGES.SAVE}
           disabled={trimmed.length === 0}
           onPress={() => {
             onChange(trimmed);
@@ -422,11 +422,11 @@ function CardFields({
       <CardDetailsFields value={card} onChange={onChange} today={today} errors={errors} />
 
       <TextField
-        label="Billing ZIP / postal code"
+        label={RESERVATION_MESSAGES.BILLING_ZIP_LABEL}
         required
         value={card.postalCode}
         onChangeText={(postalCode) => onChange({ postalCode })}
-        placeholder="e.g. 60601"
+        placeholder={RESERVATION_MESSAGES.BILLING_ZIP_PLACEHOLDER}
         autoComplete="postal-code"
         textContentType="postalCode"
         autoCapitalize="characters"
@@ -463,25 +463,25 @@ function Summary({
     ? maskCardNumber(value.cardOnFile)
     : cardReady
       ? `${BRAND_LABEL[brand]} ${masked}`
-      : "Card details incomplete";
+      : RESERVATION_MESSAGES.CARD_INCOMPLETE;
 
   let title: string;
   let detail: string;
 
   if (value.method === "corporate") {
-    title = account.length > 0 ? account : "Corporate account";
+    title = account.length > 0 ? account : RESERVATION_MESSAGES.BILLING_CORPORATE;
     detail =
       account.length > 0
-        ? `Invoiced to the company${vip.length > 0 ? ` · VIP ${vip}` : ""}`
-        : "Add the account number this ride is billed to.";
+        ? `${RESERVATION_MESSAGES.METHOD_CORPORATE_CAPTION}${vip.length > 0 ? RESERVATION_MESSAGES.WITH_VIP(vip) : ""}`
+        : RESERVATION_MESSAGES.ACCOUNT_MISSING_HINT;
   } else if (value.method === "corporate-card") {
-    title = account.length > 0 ? account : "Corporate account";
-    detail = `${cardLine}${vip.length > 0 ? ` · VIP ${vip}` : ""}`;
+    title = account.length > 0 ? account : RESERVATION_MESSAGES.BILLING_CORPORATE;
+    detail = `${cardLine}${vip.length > 0 ? RESERVATION_MESSAGES.WITH_VIP(vip) : ""}`;
   } else {
-    title = cardReady ? cardLine : "Personal card";
+    title = cardReady ? cardLine : RESERVATION_MESSAGES.PERSONAL_CARD;
     detail = cardReady
-      ? `${value.card.holder.trim() || "Cardholder"} · expires ${value.card.expiry}`
-      : "Add your card details to finish this step.";
+      ? RESERVATION_MESSAGES.CARD_HOLDER_EXPIRY(value.card.holder.trim() || RESERVATION_MESSAGES.CARDHOLDER, value.card.expiry)
+      : RESERVATION_MESSAGES.CARD_MISSING_HINT;
   }
 
   return (

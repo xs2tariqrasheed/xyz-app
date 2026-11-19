@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { NAV_MESSAGES } from '@/constants/messages';
 import { colors, radii } from '@/theme';
 
 export type MenuButtonProps = {
@@ -13,7 +14,7 @@ export function MenuButton({ onPress, open }: MenuButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={open ? 'Close menu' : 'Open menu'}
+      accessibilityLabel={open ? NAV_MESSAGES.CLOSE_MENU : NAV_MESSAGES.OPEN_MENU}
       accessibilityState={{ expanded: !!open }}
       aria-expanded={!!open}
       onPress={onPress}
@@ -31,12 +32,12 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: radii.md,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: colors.headerControlBg,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
   },
-  pressed: { backgroundColor: 'rgba(255,255,255,0.22)' },
+  pressed: { backgroundColor: colors.headerControlPressed },
   bar: { width: 18, height: 2, borderRadius: 1, backgroundColor: colors.headerFg },
   barTopOpen: { transform: [{ translateY: 6 }, { rotate: '45deg' }] },
   barMiddleOpen: { opacity: 0 },

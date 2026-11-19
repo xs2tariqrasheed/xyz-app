@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Badge } from '@/components/ui/Badge';
 import { ChevronGlyph } from '@/components/ui/Glyph';
+import { RESERVATION_MESSAGES } from '@/constants/messages';
 import { colors, radii, shadowValues, space } from '@/theme';
 
 export type SectionState = 'active' | 'complete' | 'upcoming';
@@ -17,9 +18,9 @@ export type SectionCardProps = {
 };
 
 const STATE_BADGE: Record<SectionState, { label: string; tone: 'primary' | 'success' | 'muted' }> = {
-  active: { label: 'IN PROGRESS', tone: 'primary' },
-  complete: { label: 'DONE', tone: 'success' },
-  upcoming: { label: 'UP NEXT', tone: 'muted' },
+  active: { label: RESERVATION_MESSAGES.STATE_ACTIVE, tone: 'primary' },
+  complete: { label: RESERVATION_MESSAGES.STATE_DONE, tone: 'success' },
+  upcoming: { label: RESERVATION_MESSAGES.STATE_UP_NEXT, tone: 'muted' },
 };
 
 /** One numbered block of the reservation form. */
@@ -31,7 +32,7 @@ export function SectionCard({ step, title, state, onPress, children }: SectionCa
     <View style={[styles.card, active ? styles.cardActive : styles.cardIdle]}>
       <Pressable
         accessibilityRole={onPress ? 'button' : undefined}
-        accessibilityLabel={onPress ? `Reopen ${title}` : undefined}
+        accessibilityLabel={onPress ? RESERVATION_MESSAGES.REOPEN_SECTION_A11Y(title) : undefined}
         disabled={!onPress}
         onPress={onPress}
       >

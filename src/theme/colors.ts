@@ -44,6 +44,7 @@ export const colors = {
   border: '#DFE3EA', // --border
   borderStrong: '#C2C9D4', // --border-strong
   overlay: 'rgba(2,27,55,0.55)', // --overlay
+  scrim: 'rgba(246,248,250,0.82)', // --scrim (page background over a loading map)
 
   /* ---- text ---- */
   textTitle: '#0E1421', // --text-title
@@ -61,6 +62,12 @@ export const colors = {
   headerFg: '#FFFFFF', // --header-fg
   headerFgMuted: '#B3CBE9', // --header-fg-muted
   navActive: '#85ACD9', // --nav-active
+  headerControlBg: 'rgba(255,255,255,0.12)', // --header-control-bg (menu / close buttons on navy)
+  headerControlPressed: 'rgba(255,255,255,0.22)', // --header-control-pressed
+  drawerClosePressed: 'rgba(255,255,255,0.24)', // --drawer-close-pressed
+  drawerItemActive: 'rgba(255,255,255,0.10)', // --drawer-item-active
+  drawerItemPressed: 'rgba(255,255,255,0.06)', // --drawer-item-pressed
+  drawerDivider: 'rgba(255,255,255,0.14)', // --drawer-divider
 
   /* ---- semantic ---- */
   success: '#137A4A', // --success

@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 
+import { UI_MESSAGES } from "@/constants/messages";
 import {
   colors,
   focusedFieldStyle,
@@ -61,8 +62,8 @@ export function CountryCodePicker({
         accessibilityRole="button"
         accessibilityLabel={
           selected
-            ? `Country code for ${fieldName}: ${selected.name}, plus ${selected.dial}`
-            : `Choose a country code for ${fieldName}`
+            ? UI_MESSAGES.COUNTRY_CODE_CHOSEN_A11Y(fieldName, selected.name, selected.dial)
+            : UI_MESSAGES.COUNTRY_CODE_CHOOSE_A11Y(fieldName)
         }
         onPress={() => {
           setDraft(value);
@@ -80,20 +81,20 @@ export function CountryCodePicker({
             <Text style={styles.dial}>+{selected.dial}</Text>
           </>
         ) : (
-          <Text style={styles.placeholder}>Code</Text>
+          <Text style={styles.placeholder}>{UI_MESSAGES.COUNTRY_CODE_PLACEHOLDER}</Text>
         )}
         <ChevronGlyph direction="down" color={colors.textMuted} size={7} />
       </Pressable>
 
       <Sheet
         visible={open}
-        title="Country code"
+        title={UI_MESSAGES.COUNTRY_CODE_TITLE}
         footerHint={
           drafted
             ? `${drafted.name} · +${drafted.dial}`
-            : `${matches.length} of ${COUNTRIES.length} countries`
+            : UI_MESSAGES.COUNTRY_CODE_COUNT(matches.length, COUNTRIES.length)
         }
-        confirmLabel="Use code"
+        confirmLabel={UI_MESSAGES.COUNTRY_CODE_CONFIRM}
         onClose={() => setOpen(false)}
         onConfirm={() => {
           if (draft) onChange(draft);
@@ -105,19 +106,19 @@ export function CountryCodePicker({
           onChangeText={setQuery}
           onFocus={() => setSearchFocused(true)}
           onBlur={() => setSearchFocused(false)}
-          placeholder="e.g. Ireland, IE or 353"
+          placeholder={UI_MESSAGES.COUNTRY_CODE_SEARCH_PLACEHOLDER}
           placeholderTextColor={colors.textDisabled}
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"
-          accessibilityLabel="Search countries"
+          accessibilityLabel={UI_MESSAGES.COUNTRY_CODE_SEARCH_A11Y}
           style={[styles.search, searchFocused ? styles.searchFocused : null]}
         />
 
         <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
           {matches.length === 0 ? (
             <Text style={styles.empty}>
-              No country matches “{query.trim()}”.
+              {UI_MESSAGES.COUNTRY_CODE_NO_MATCH(query.trim())}
             </Text>
           ) : (
             matches.map((country) => (
@@ -149,7 +150,7 @@ function Row({
       accessibilityRole="radio"
       accessibilityState={{ selected, checked: selected }}
       aria-checked={selected}
-      accessibilityLabel={`${country.name}, plus ${country.dial}`}
+      accessibilityLabel={UI_MESSAGES.COUNTRY_OPTION_A11Y(country.name, country.dial)}
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,

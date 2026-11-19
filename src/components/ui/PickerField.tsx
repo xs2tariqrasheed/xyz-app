@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { UI_MESSAGES } from '@/constants/messages';
 import { colors, radii, space } from '@/theme';
 
 import { Field } from './Field';
@@ -30,7 +31,7 @@ export type PickerFieldProps = {
 export function PickerField({
   label,
   value,
-  placeholder = 'Select',
+  placeholder = UI_MESSAGES.SELECT,
   caption,
   icon,
   onPress,

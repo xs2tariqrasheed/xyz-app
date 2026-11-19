@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { ROUTE_MAP_MESSAGES } from '@/constants/messages';
 import type { AddressSuggestion } from '@/services/places';
 import { fetchRoute, type RouteSummary } from '@/services/routes';
 
@@ -37,7 +38,7 @@ export function useRoute(
         setResult({
           key,
           route: null,
-          error: error instanceof Error ? error.message : 'Could not load the route',
+          error: error instanceof Error ? error.message : ROUTE_MAP_MESSAGES.ROUTE_FAILED,
         });
       });
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 
+import { UI_MESSAGES } from "@/constants/messages";
 import { colors } from "@/theme";
 import { formatTime, type TimeValue } from "@/utils/datetime";
 
@@ -60,9 +61,9 @@ export function TimeField({
       />
       <Sheet
         visible={open}
-        title="Pick a time"
+        title={UI_MESSAGES.PICK_TIME}
         footerHint={formatTime(draft)}
-        confirmLabel="Set time"
+        confirmLabel={UI_MESSAGES.SET_TIME}
         onClose={() => setOpen(false)}
         onConfirm={() => {
           onChange(draft);

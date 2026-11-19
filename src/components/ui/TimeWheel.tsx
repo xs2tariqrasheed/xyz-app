@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { UI_MESSAGES } from '@/constants/messages';
 import { colors, radii, shadowValues, space } from '@/theme';
 import {
   HOUR_OPTIONS,
@@ -36,12 +37,12 @@ export function TimeWheel({ value, onChange, tone = 'primary' }: TimeWheelProps)
     <View style={styles.root}>
       <View style={[styles.preview, tone === 'accent' ? styles.previewAccent : null]}>
         <Text style={[styles.previewValue, { color: accent }]}>{formatTime(value)}</Text>
-        <Text style={styles.previewCaption}>Selected pickup time</Text>
+        <Text style={styles.previewCaption}>{UI_MESSAGES.SELECTED_PICKUP_TIME}</Text>
       </View>
 
       <View style={styles.columns}>
         <WheelColumn
-          label="Hour"
+          label={UI_MESSAGES.HOUR}
           options={HOUR_OPTIONS}
           selected={value.hour}
           format={pad2}
@@ -49,7 +50,7 @@ export function TimeWheel({ value, onChange, tone = 'primary' }: TimeWheelProps)
           onSelect={(hour) => onChange({ ...value, hour })}
         />
         <WheelColumn
-          label="Minute"
+          label={UI_MESSAGES.MINUTE}
           options={MINUTE_OPTIONS}
           selected={value.minute}
           format={pad2}
@@ -57,7 +58,7 @@ export function TimeWheel({ value, onChange, tone = 'primary' }: TimeWheelProps)
           onSelect={(minute) => onChange({ ...value, minute })}
         />
         <WheelColumn
-          label="AM / PM"
+          label={UI_MESSAGES.AM_PM}
           options={MERIDIEM_OPTIONS}
           selected={value.meridiem}
           format={(meridiem: Meridiem) => meridiem}

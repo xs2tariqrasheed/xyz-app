@@ -5,7 +5,7 @@ import { WEBSITE_MESSAGES } from '@/constants/messages';
 /** The booking site's About menu and legal footer, on the marketing site. */
 export default function AboutScreen() {
   return (
-    <Screen title="About">
+    <Screen title={WEBSITE_MESSAGES.ABOUT_SCREEN_TITLE}>
       <WebsiteLinkList
         title={WEBSITE_MESSAGES.ABOUT_TITLE}
         links={[

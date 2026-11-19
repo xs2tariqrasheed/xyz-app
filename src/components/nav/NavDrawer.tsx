@@ -17,6 +17,7 @@ import { XyzLogo } from '@/components/brand/XyzLogo';
 import { ChevronGlyph } from '@/components/ui/Glyph';
 import { LEGAL_LINKS } from '@/components/website/footerLinks';
 import { WebsiteTextLinks } from '@/components/website/WebsiteTextLinks';
+import { NAV_MESSAGES } from '@/constants/messages';
 import { useAuth } from '@/context/AuthContext';
 import { colors, radii, space } from '@/theme';
 
@@ -78,7 +79,7 @@ export function NavDrawer({ visible, onClose, pathname }: NavDrawerProps) {
         <Animated.View style={[styles.backdrop, { opacity: progress }]}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Close menu"
+            accessibilityLabel={NAV_MESSAGES.CLOSE_MENU}
             style={StyleSheet.absoluteFill}
             onPress={onClose}
           />
@@ -106,7 +107,7 @@ export function NavDrawer({ visible, onClose, pathname }: NavDrawerProps) {
             <XyzLogo size={72} />
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Close menu"
+              accessibilityLabel={NAV_MESSAGES.CLOSE_MENU}
               onPress={onClose}
               style={({ pressed }) => [styles.close, pressed ? styles.closePressed : null]}
             >
@@ -114,7 +115,7 @@ export function NavDrawer({ visible, onClose, pathname }: NavDrawerProps) {
             </Pressable>
           </View>
 
-          <Text style={styles.eyebrow}>Menu</Text>
+          <Text style={styles.eyebrow}>{NAV_MESSAGES.MENU}</Text>
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.items}>
             {NAV_ITEMS.map((item) => {
@@ -159,14 +160,14 @@ export function NavDrawer({ visible, onClose, pathname }: NavDrawerProps) {
                 style={({ pressed }) => [styles.item, pressed ? styles.itemPressed : null]}
               >
                 <View style={styles.itemBar} />
-                <Text style={styles.itemLabel}>Log out</Text>
+                <Text style={styles.itemLabel}>{NAV_MESSAGES.LOG_OUT}</Text>
               </Pressable>
             ) : null}
           </ScrollView>
 
           <WebsiteTextLinks links={LEGAL_LINKS} tone="dark" style={styles.legal} />
 
-          <Text style={styles.footnote}>XYZ Two Way Radio · Book in a few taps</Text>
+          <Text style={styles.footnote}>{NAV_MESSAGES.FOOTNOTE}</Text>
         </Animated.View>
       </View>
     </Modal>
@@ -192,11 +193,11 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: radii.pill,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: colors.headerControlBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  closePressed: { backgroundColor: 'rgba(255,255,255,0.24)' },
+  closePressed: { backgroundColor: colors.drawerClosePressed },
   closeGlyph: { color: colors.headerFg, fontSize: 13, fontWeight: '700', lineHeight: 16 },
 
   eyebrow: {
@@ -218,8 +219,8 @@ const styles = StyleSheet.create({
     paddingRight: space.md,
     paddingVertical: space.md + 2,
   },
-  itemActive: { backgroundColor: 'rgba(255,255,255,0.10)' },
-  itemPressed: { backgroundColor: 'rgba(255,255,255,0.06)' },
+  itemActive: { backgroundColor: colors.drawerItemActive },
+  itemPressed: { backgroundColor: colors.drawerItemPressed },
   itemBar: { width: 3, height: 20, borderRadius: 2, backgroundColor: 'transparent' },
   itemBarActive: { backgroundColor: colors.navActive },
   itemLabel: { flex: 1, color: colors.headerFg, fontSize: 15, fontWeight: '600' },
@@ -231,7 +232,7 @@ const styles = StyleSheet.create({
     color: colors.headerFgMuted,
     fontSize: 12,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.14)',
+    borderTopColor: colors.drawerDivider,
     paddingTop: space.md,
   },
 });

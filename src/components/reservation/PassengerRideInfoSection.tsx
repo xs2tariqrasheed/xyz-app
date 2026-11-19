@@ -74,12 +74,12 @@ export function PassengerRideInfoSection({
       <View style={[styles.row, twoUp ? styles.rowWide : null]}>
         <TextField
           style={styles.field}
-          label="First name"
+          label={RESERVATION_MESSAGES.FIRST_NAME_LABEL}
           error={errors.firstName}
           maxLength={FIELD_LIMITS.FIRST_NAME}
           value={value.firstName}
           onChangeText={(firstName) => patch({ firstName })}
-          placeholder="e.g. Amara"
+          placeholder={RESERVATION_MESSAGES.FIRST_NAME_PLACEHOLDER}
           autoComplete="given-name"
           textContentType="givenName"
           autoCapitalize="words"
@@ -87,13 +87,13 @@ export function PassengerRideInfoSection({
         />
         <TextField
           style={styles.field}
-          label="Last name"
+          label={RESERVATION_MESSAGES.LAST_NAME_LABEL}
           required
           error={errors.lastName}
           maxLength={FIELD_LIMITS.LAST_NAME}
           value={value.lastName}
           onChangeText={(lastName) => patch({ lastName })}
-          placeholder="e.g. Okafor"
+          placeholder={RESERVATION_MESSAGES.LAST_NAME_PLACEHOLDER}
           autoComplete="family-name"
           textContentType="familyName"
           autoCapitalize="words"
@@ -105,7 +105,7 @@ export function PassengerRideInfoSection({
         tone="accent"
         checked={value.isLive}
         onChange={(isLive) => patch({ isLive })}
-        label="I'm ready now"
+        label={RESERVATION_MESSAGES.READY_NOW_LABEL}
         description=""
         badge={<Badge label={RESERVATION_MESSAGES.LIVE_BADGE} tone="accent" pulse={value.isLive} />}
         trailing={
@@ -113,13 +113,13 @@ export function PassengerRideInfoSection({
             <View
               style={styles.eta}
               accessible
-              accessibilityLabel={`Estimated pickup time: ${formatTime(value.estimatedTime)}, today`}
+              accessibilityLabel={RESERVATION_MESSAGES.ETA_A11Y(formatTime(value.estimatedTime))}
             >
               <View style={styles.etaTime}>
                 <ClockGlyph color={colors.accent} />
                 <Text style={styles.etaValue}>{formatTime(value.estimatedTime)}</Text>
               </View>
-              <Text style={styles.etaCaption}>Today · {formatFullDate(today)}</Text>
+              <Text style={styles.etaCaption}>{RESERVATION_MESSAGES.ETA_TODAY(formatFullDate(today))}</Text>
             </View>
           ) : null
         }
@@ -132,7 +132,7 @@ export function PassengerRideInfoSection({
         >
           <DateField
             style={styles.field}
-            label="Pickup date"
+            label={RESERVATION_MESSAGES.PICKUP_DATE_LABEL}
             required
             value={value.date}
             onChange={(date) => patch({ date })}
@@ -142,7 +142,7 @@ export function PassengerRideInfoSection({
           />
           <TimeField
             style={styles.field}
-            label="Pickup time"
+            label={RESERVATION_MESSAGES.PICKUP_TIME_LABEL}
             required
             value={value.time}
             onChange={(time) => patch({ time })}

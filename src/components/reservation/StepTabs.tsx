@@ -1,5 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { RESERVATION_MESSAGES } from '@/constants/messages';
 import { colors, radii, shadowValues, space } from '@/theme';
 
 import { RESERVATION_SECTIONS } from './sections';
@@ -64,7 +65,7 @@ export function StepTabs({
             <View key={section.title} style={styles.item}>
               <Pressable
                 accessibilityRole={reachable ? 'button' : undefined}
-                accessibilityLabel={reachable ? `Go to ${section.title}` : undefined}
+                accessibilityLabel={reachable ? RESERVATION_MESSAGES.GO_TO_SECTION_A11Y(section.title) : undefined}
                 accessibilityState={{ selected: state === 'active' }}
                 disabled={!reachable || !onSelect}
                 onPress={() => onSelect?.(index)}

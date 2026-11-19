@@ -13,6 +13,7 @@ import {
   formatPhone,
   orEmpty,
 } from '@/components/reservation/summaryFormat';
+import { RESERVATION_MESSAGES } from '@/constants/messages';
 import { colors, radii, shadowValues, space } from '@/theme';
 import { formatFullDate, formatTime } from '@/utils/datetime';
 
@@ -58,49 +59,49 @@ export function ReservationSummary({
   // The confirmation step has no answers of its own — it reads these back.
   const groups: { index: number; title: string; rows: Row[] }[] = [
     group('passenger', [
-      { label: 'Passenger', value: name || EMPTY },
+      { label: RESERVATION_MESSAGES.SUMMARY_PASSENGER, value: name || EMPTY },
       ...(info.isLive
         ? [
-            { label: 'Pickup', value: 'Live call — ready now' },
-            { label: 'Est. pickup', value: `Today, ${formatTime(info.estimatedTime)}` },
+            { label: RESERVATION_MESSAGES.SUMMARY_PICKUP, value: RESERVATION_MESSAGES.SUMMARY_LIVE },
+            { label: RESERVATION_MESSAGES.SUMMARY_EST_PICKUP, value: RESERVATION_MESSAGES.SUMMARY_EST_TODAY(formatTime(info.estimatedTime)) },
           ]
         : [
-            { label: 'Date', value: formatFullDate(info.date) },
-            { label: 'Time', value: formatTime(info.time) },
+            { label: RESERVATION_MESSAGES.SUMMARY_DATE, value: formatFullDate(info.date) },
+            { label: RESERVATION_MESSAGES.SUMMARY_TIME, value: formatTime(info.time) },
           ]),
     ]),
     group('address', [
-      { label: 'Pickup from', value: addressLine(addresses.pickup, addresses.pickupNotes) },
+      { label: RESERVATION_MESSAGES.SUMMARY_PICKUP_FROM, value: addressLine(addresses.pickup, addresses.pickupNotes) },
       {
-        label: 'Drop off at',
+        label: RESERVATION_MESSAGES.SUMMARY_DROP_OFF,
         value: addressLine(addresses.destination, addresses.destinationNotes),
       },
     ]),
     group('billing', [
-      { label: 'Method', value: BILLING_LABELS[billing.method] },
+      { label: RESERVATION_MESSAGES.SUMMARY_METHOD, value: BILLING_LABELS[billing.method] },
       ...(billing.method === 'corporate' || billing.method === 'corporate-card'
-        ? [{ label: 'Account', value: orEmpty(billing.accountNumber) }]
+        ? [{ label: RESERVATION_MESSAGES.SUMMARY_ACCOUNT, value: orEmpty(billing.accountNumber) }]
         : []),
       ...(billing.method === 'card' || billing.method === 'corporate-card'
-        ? [{ label: 'Card', value: formatCard(billing.card.number) }]
+        ? [{ label: RESERVATION_MESSAGES.SUMMARY_CARD, value: formatCard(billing.card.number) }]
         : []),
-      ...(billing.vipNumber.trim() ? [{ label: 'VIP', value: billing.vipNumber.trim() }] : []),
+      ...(billing.vipNumber.trim() ? [{ label: RESERVATION_MESSAGES.SUMMARY_VIP, value: billing.vipNumber.trim() }] : []),
     ]),
     group('preferences', [
-      { label: 'Vehicle', value: orEmpty(carLabel) },
-      { label: 'Passengers', value: String(preferences.passengers) },
-      { label: 'Extra stops', value: String(preferences.stops) },
-      { label: 'Email', value: orEmpty(preferences.email) },
+      { label: RESERVATION_MESSAGES.SUMMARY_VEHICLE, value: orEmpty(carLabel) },
+      { label: RESERVATION_MESSAGES.SUMMARY_PASSENGERS, value: String(preferences.passengers) },
+      { label: RESERVATION_MESSAGES.SUMMARY_STOPS, value: String(preferences.stops) },
+      { label: RESERVATION_MESSAGES.SUMMARY_EMAIL, value: orEmpty(preferences.email) },
       ...(preferences.confirmByPhone
-        ? [{ label: 'Confirm by phone', value: formatPhone(preferences.callbackUs) }]
+        ? [{ label: RESERVATION_MESSAGES.SUMMARY_CONFIRM_PHONE, value: formatPhone(preferences.callbackUs) }]
         : []),
     ]),
-    ...(reservationNumber ? [group('receipt', [{ label: 'Reservation #', value: reservationNumber }])] : []),
+    ...(reservationNumber ? [group('receipt', [{ label: RESERVATION_MESSAGES.SUMMARY_RESERVATION_NO, value: reservationNumber }])] : []),
   ];
 
   return (
     <View style={styles.panel}>
-      <Text style={styles.heading}>Summary</Text>
+      <Text style={styles.heading}>{RESERVATION_MESSAGES.SUMMARY_TITLE}</Text>
 
       {groups.map((group) => {
         const active = group.index === activeIndex;
@@ -110,7 +111,7 @@ export function ReservationSummary({
           <View key={group.title} style={[styles.group, active ? styles.groupActive : null]}>
             <Pressable
               accessibilityRole={reachable ? 'button' : undefined}
-              accessibilityLabel={reachable ? `Go to ${group.title}` : undefined}
+              accessibilityLabel={reachable ? RESERVATION_MESSAGES.GO_TO_SECTION_A11Y(group.title) : undefined}
               disabled={!reachable || !onSelect}
               onPress={() => onSelect?.(group.index)}
             >

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 
+import { UI_MESSAGES } from "@/constants/messages";
 import { colors } from "@/theme";
 import { formatDayDistance, formatFullDate } from "@/utils/datetime";
 
@@ -38,7 +39,7 @@ export function DateField({
   minDate,
   maxDate,
   quickPicks,
-  sheetTitle = "Pick a date",
+  sheetTitle = UI_MESSAGES.PICK_DATE,
   sheetSubtitle = "",
   required,
   hint,
@@ -69,7 +70,7 @@ export function DateField({
         title={sheetTitle}
         subtitle={sheetSubtitle}
         footerHint={formatFullDate(draft)}
-        confirmLabel="Set date"
+        confirmLabel={UI_MESSAGES.SET_DATE}
         onClose={() => setOpen(false)}
         onConfirm={() => {
           onChange(draft);

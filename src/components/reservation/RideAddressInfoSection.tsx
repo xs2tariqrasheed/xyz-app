@@ -137,8 +137,8 @@ export function RideAddressInfoSection({
     <View style={styles.root}>
       <AddressGroup active={focusedLeg === "pickup"}>
         <AddressField
-          label="Pickup From"
-          placeholder="Street, place or airport"
+          label={RESERVATION_MESSAGES.PICKUP_FROM_LABEL}
+          placeholder={RESERVATION_MESSAGES.PICKUP_FROM_PLACEHOLDER}
           markerColor={colors.success}
           required
           value={value.pickup}
@@ -166,9 +166,9 @@ export function RideAddressInfoSection({
         ) : null}
 
         <TextArea
-          label="Directions / Special Instructions"
-          accessibilityLabel="Directions or special instructions for the pickup address"
-          placeholder="Gate code, building entrance, floor, or anything the driver should know."
+          label={RESERVATION_MESSAGES.DIRECTIONS_LABEL}
+          accessibilityLabel={RESERVATION_MESSAGES.PICKUP_DIRECTIONS_A11Y}
+          placeholder={RESERVATION_MESSAGES.PICKUP_DIRECTIONS_PLACEHOLDER}
           rows={3}
           maxLength={FIELD_LIMITS.DIRECTIONS}
           value={value.pickupNotes}
@@ -182,7 +182,7 @@ export function RideAddressInfoSection({
         <View style={styles.swapRule} />
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Swap pickup and destination"
+          accessibilityLabel={RESERVATION_MESSAGES.SWAP_ENDS_A11Y}
           accessibilityState={{ disabled: !canSwap }}
           disabled={!canSwap}
           onPress={() =>
@@ -219,8 +219,8 @@ export function RideAddressInfoSection({
 
       <AddressGroup active={focusedLeg === "destination"}>
         <AddressField
-          label="Going To"
-          placeholder="Where is the ride heading?"
+          label={RESERVATION_MESSAGES.GOING_TO_LABEL}
+          placeholder={RESERVATION_MESSAGES.GOING_TO_PLACEHOLDER}
           markerColor={colors.danger}
           required
           value={value.destination}
@@ -250,9 +250,9 @@ export function RideAddressInfoSection({
         ) : null}
 
         <TextArea
-          label="Directions / Special Instructions"
-          accessibilityLabel="Directions or special instructions for the destination address"
-          placeholder="Which entrance, terminal or suite the ride should end at."
+          label={RESERVATION_MESSAGES.DIRECTIONS_LABEL}
+          accessibilityLabel={RESERVATION_MESSAGES.DESTINATION_DIRECTIONS_A11Y}
+          placeholder={RESERVATION_MESSAGES.DESTINATION_DIRECTIONS_PLACEHOLDER}
           rows={3}
           maxLength={FIELD_LIMITS.DIRECTIONS}
           value={value.destinationNotes}

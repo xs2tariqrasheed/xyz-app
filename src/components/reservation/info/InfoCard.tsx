@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
+import { RESERVATION_INFO_MESSAGES } from '@/constants/messages';
 import { breakpoints, colors, radii, shadowValues, space } from '@/theme';
 
 export type InfoCardProps = {
@@ -97,7 +98,7 @@ function EditFooter({ title, onEdit }: { title: string; onEdit?: () => void }) {
 
   return (
     <View style={styles.footer}>
-      <Button label="Edit" size="sm" onPress={onEdit} />
+      <Button label={RESERVATION_INFO_MESSAGES.EDIT_SECTION} size="sm" onPress={onEdit} />
     </View>
   );
 }

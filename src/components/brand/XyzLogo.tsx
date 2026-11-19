@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { NAV_MESSAGES } from '@/constants/messages';
 import { brand } from '@/theme';
 
 /** Below this the "TWO WAY RADIO" strip is illegible, so the mark drops it. */
@@ -24,7 +25,7 @@ export function XyzLogo({ size = 44, style }: XyzLogoProps) {
   return (
     <View
       accessibilityRole="image"
-      accessibilityLabel="XYZ Two Way Radio"
+      accessibilityLabel={NAV_MESSAGES.BRAND_NAME}
       style={[
         {
           width: size,

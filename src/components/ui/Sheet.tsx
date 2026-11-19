@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { UI_MESSAGES } from '@/constants/messages';
 import { breakpoints, colors, radii, shadowValues, space } from '@/theme';
 
 import { Button, type ButtonVariant } from './Button';
@@ -46,10 +47,10 @@ export function Sheet({
   subtitle,
   onClose,
   onConfirm,
-  confirmLabel = 'Confirm',
+  confirmLabel = UI_MESSAGES.CONFIRM,
   confirmVariant = 'primary',
   confirmDisabled,
-  dismissLabel = 'Cancel',
+  dismissLabel = UI_MESSAGES.CANCEL,
   footerHint,
   children,
 }: SheetProps) {
@@ -68,7 +69,7 @@ export function Sheet({
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Close picker"
+          accessibilityLabel={UI_MESSAGES.CLOSE_PICKER}
           style={StyleSheet.absoluteFill}
           onPress={onClose}
         />
@@ -89,7 +90,7 @@ export function Sheet({
               </View>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Close"
+                accessibilityLabel={UI_MESSAGES.CLOSE}
                 onPress={onClose}
                 style={({ pressed }) => [styles.close, pressed ? styles.closePressed : null]}
               >

@@ -10,6 +10,12 @@ export default function AppLayout() {
         headerShown: false,
         contentStyle: { backgroundColor: colors.bg },
       }}
-    />
+    >
+      {/* The design-token showcase is a development tool: release builds
+          send `/theme` back to the first available screen. */}
+      <Stack.Protected guard={__DEV__}>
+        <Stack.Screen name="theme" />
+      </Stack.Protected>
+    </Stack>
   );
 }

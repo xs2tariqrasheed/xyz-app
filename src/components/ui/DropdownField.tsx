@@ -11,6 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { UI_MESSAGES } from '@/constants/messages';
 import { colors, radii, shadows, space } from '@/theme';
 
 import { ChevronGlyph, TickGlyph } from './Glyph';
@@ -60,7 +61,7 @@ export function DropdownField<T extends string>({
   options,
   onChange,
   icon,
-  placeholder = 'Select',
+  placeholder = UI_MESSAGES.SELECT,
   required,
   hint,
   error,

@@ -76,7 +76,7 @@ export function RouteMap({
             endTitle={destination?.primary ?? ''}
             startLabel={ROUTE_MAP_MESSAGES.PICKUP}
             endLabel={ROUTE_MAP_MESSAGES.DROPOFF}
-            accessibilityLabel={`Route from ${origin?.primary ?? ROUTE_MAP_MESSAGES.PICKUP} to ${destination?.primary ?? ROUTE_MAP_MESSAGES.DESTINATION}`}
+            accessibilityLabel={ROUTE_MAP_MESSAGES.ROUTE_A11Y(origin?.primary ?? ROUTE_MAP_MESSAGES.PICKUP, destination?.primary ?? ROUTE_MAP_MESSAGES.DESTINATION)}
             trail={trail}
             car={car}
             carTitle={carTitle}
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.sm,
-    backgroundColor: 'rgba(246,248,250,0.82)',
+    backgroundColor: colors.scrim,
   },
   loadingLabel: { color: colors.textBody, fontSize: 13, fontWeight: '600' },
 

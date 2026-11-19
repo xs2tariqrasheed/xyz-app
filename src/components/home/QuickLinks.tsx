@@ -8,14 +8,14 @@ import { colors, radii, shadowValues, space } from '@/theme';
 type QuickLink = { label: string; href: Href };
 
 /**
- * The pages worth reaching from home that the ride panels do not cover —
- * including `/reservation-info` and `/theme`, which nothing else links to.
+ * The pages worth reaching from home that the ride panels do not cover.
+ * `/theme` is a design-token showcase, offered in development builds only.
  */
 const LINKS: readonly QuickLink[] = [
   { label: HOME_MESSAGES.LINK_REVIEW_RIDE, href: '/rides' },
   { label: HOME_MESSAGES.LINK_RECEIPTS, href: '/receipts' },
   { label: HOME_MESSAGES.LINK_ADDRESSES, href: '/addresses' },
-  { label: HOME_MESSAGES.LINK_THEME, href: '/theme' },
+  ...(__DEV__ ? [{ label: HOME_MESSAGES.LINK_THEME, href: '/theme' } as const] : []),
 ];
 
 export function QuickLinks({ style }: { style?: StyleProp<ViewStyle> }) {

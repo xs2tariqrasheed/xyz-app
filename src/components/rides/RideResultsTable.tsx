@@ -42,15 +42,15 @@ export function RideResultsTable({ rides, onAction }: RideResultsTableProps) {
   return (
     <View style={styles.table}>
       <View style={styles.headerRow}>
-        <HeaderCell label="Ride No." weight={COLUMNS.rideNo} />
-        <HeaderCell label="Passenger" weight={COLUMNS.passenger} />
-        <HeaderCell label="Pickup date" weight={COLUMNS.pickupDate} />
-        <HeaderCell label="Pickup location" weight={COLUMNS.pickupLocation} />
-        <HeaderCell label="Destination" weight={COLUMNS.destination} />
-        <HeaderCell label="Status" weight={COLUMNS.status} />
-        <HeaderCell label="Payment" weight={COLUMNS.payment} />
-        <HeaderCell label="Voucher" weight={COLUMNS.voucher} />
-        <HeaderCell label="Actions" weight={COLUMNS.actions} />
+        <HeaderCell label={RIDES_MESSAGES.COL_RIDE_NO} weight={COLUMNS.rideNo} />
+        <HeaderCell label={RIDES_MESSAGES.COL_PASSENGER} weight={COLUMNS.passenger} />
+        <HeaderCell label={RIDES_MESSAGES.COL_PICKUP_DATE} weight={COLUMNS.pickupDate} />
+        <HeaderCell label={RIDES_MESSAGES.COL_PICKUP_LOCATION} weight={COLUMNS.pickupLocation} />
+        <HeaderCell label={RIDES_MESSAGES.COL_DESTINATION} weight={COLUMNS.destination} />
+        <HeaderCell label={RIDES_MESSAGES.COL_STATUS} weight={COLUMNS.status} />
+        <HeaderCell label={RIDES_MESSAGES.COL_PAYMENT} weight={COLUMNS.payment} />
+        <HeaderCell label={RIDES_MESSAGES.COL_VOUCHER} weight={COLUMNS.voucher} />
+        <HeaderCell label={RIDES_MESSAGES.COL_ACTIONS} weight={COLUMNS.actions} />
         <HeaderCell label={RIDES_MESSAGES.FEEDBACK_COLUMN} weight={COLUMNS.feedback} />
       </View>
 
@@ -99,9 +99,9 @@ export function RideResultsTable({ rides, onAction }: RideResultsTableProps) {
             ) : null}
             {ride.canUpdate || ride.canCancel ? (
               <>
-                {ride.canUpdate ? <RideActionLink label="Modify" onPress={() => onAction('modify', ride)} /> : null}
+                {ride.canUpdate ? <RideActionLink label={RIDES_MESSAGES.MODIFY} onPress={() => onAction('modify', ride)} /> : null}
                 {ride.canCancel ? (
-                  <RideActionLink label="Cancel" tone="danger" onPress={() => onAction('cancel', ride)} />
+                  <RideActionLink label={RIDES_MESSAGES.CANCEL} tone="danger" onPress={() => onAction('cancel', ride)} />
                 ) : null}
                 <RideActionLink label={RIDES_MESSAGES.ASK_SHORT} onPress={() => onAction('ask', ride)} />
               </>

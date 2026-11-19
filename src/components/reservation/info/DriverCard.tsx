@@ -43,16 +43,16 @@ function CarInfo({ record, carNumber, carTypeLabel }: { record: ReservationRecor
     <InfoColumns
       left={
         <InfoList>
-          <RecordRow label="Car Number" value={carNumber} />
-          <RecordRow label="Car Color" value={info?.carColor || driver.carColor} />
-          <RecordRow label="Car Model" value={info?.carModel || driver.carModel} />
+          <RecordRow label={RESERVATION_INFO_MESSAGES.CAR_NUMBER} value={carNumber} />
+          <RecordRow label={RESERVATION_INFO_MESSAGES.CAR_COLOR} value={info?.carColor || driver.carColor} />
+          <RecordRow label={RESERVATION_INFO_MESSAGES.CAR_MODEL} value={info?.carModel || driver.carModel} />
         </InfoList>
       }
       right={
         <InfoList>
-          <RecordRow label="Driver Name" value={info?.driverName || driver.driverName} />
-          <RecordRow label="Driver Number" value={info?.driverNumber || driver.driverNumber} />
-          <RecordRow label="Car Type" value={info?.carType || carTypeLabel} />
+          <RecordRow label={RESERVATION_INFO_MESSAGES.DRIVER_NAME} value={info?.driverName || driver.driverName} />
+          <RecordRow label={RESERVATION_INFO_MESSAGES.DRIVER_NUMBER} value={info?.driverNumber || driver.driverNumber} />
+          <RecordRow label={RESERVATION_INFO_MESSAGES.CAR_TYPE} value={info?.carType || carTypeLabel} />
         </InfoList>
       }
     />

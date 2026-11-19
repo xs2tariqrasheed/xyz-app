@@ -2,6 +2,7 @@ import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from '
 
 import { Button } from '@/components/ui/Button';
 import { SearchGlyph } from '@/components/ui/Glyph';
+import { RIDES_MESSAGES } from '@/constants/messages';
 import type { Ride } from '@/services/rides';
 import { breakpoints, colors, radii, shadowValues, space } from '@/theme';
 import { formatSlashDate } from '@/utils/datetime';
@@ -37,7 +38,7 @@ export type RideResultsProps = {
 export function RideResults({
   rides,
   range,
-  title = 'Ride history',
+  title = RIDES_MESSAGES.RESULTS_TITLE,
   emptyTitle,
   failedTitle,
   onRetry,
@@ -56,8 +57,8 @@ export function RideResults({
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.count}>
             {loading
-              ? 'Searching…'
-              : `${rides.length} ${rides.length === 1 ? 'ride' : 'rides'}${range ? ', newest first' : ''}`}
+              ? RIDES_MESSAGES.SEARCHING
+              : RIDES_MESSAGES.RESULTS_COUNT(rides.length, Boolean(range))}
           </Text>
         </View>
         {range ? (
@@ -70,23 +71,23 @@ export function RideResults({
       {loading ? (
         <Placeholder>
           <ActivityIndicator color={colors.primary[600]} />
-          <Text style={styles.placeholderTitle}>Looking up your rides</Text>
+          <Text style={styles.placeholderTitle}>{RIDES_MESSAGES.RESULTS_LOADING}</Text>
         </Placeholder>
       ) : failed ? (
         <Placeholder>
           <SearchGlyph color={colors.danger} size={26} />
-          <Text style={styles.placeholderTitle}>{failedTitle ?? 'We could not load your rides'}</Text>
+          <Text style={styles.placeholderTitle}>{failedTitle ?? RIDES_MESSAGES.HISTORY_FAILED}</Text>
           {onRetry ? (
-            <Button label="Try again" variant="outline" onPress={onRetry} />
+            <Button label={RIDES_MESSAGES.RETRY} variant="outline" onPress={onRetry} />
           ) : (
-            <Text style={styles.placeholderBody}>Tap Search to try again.</Text>
+            <Text style={styles.placeholderBody}>{RIDES_MESSAGES.RESULTS_RETRY_HINT}</Text>
           )}
         </Placeholder>
       ) : rides.length === 0 ? (
         <Placeholder>
           <SearchGlyph color={colors.textMuted} size={26} />
           <Text style={styles.placeholderTitle}>
-            {emptyTitle ?? (searched ? 'No rides in this range' : 'No search run yet')}
+            {emptyTitle ?? (searched ? RIDES_MESSAGES.RESULTS_EMPTY : RIDES_MESSAGES.RESULTS_NOT_SEARCHED)}
           </Text>
         </Placeholder>
       ) : tabular ? (

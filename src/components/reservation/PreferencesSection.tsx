@@ -119,16 +119,16 @@ export function PreferencesSection({
         <Text style={styles.warning}>{RESERVATION_MESSAGES.PREMIUM_WHEELCHAIR}</Text>
       ) : null}
 
-      <Field label="Confirmation by">
+      <Field label={RESERVATION_MESSAGES.CONFIRMATION_BY_LABEL}>
         <CheckboxCard
           checked={value.confirmByPhone}
           onChange={(confirmByPhone) => patch({ confirmByPhone })}
-          label="Phone"
+          label={RESERVATION_MESSAGES.CONFIRM_BY_PHONE}
         />
       </Field>
 
       <PhoneField
-        label="Callback phone (US)"
+        label={RESERVATION_MESSAGES.CALLBACK_US_LABEL}
         variant="us"
         required={value.confirmByPhone}
         value={value.callbackUs}
@@ -144,7 +144,7 @@ export function PreferencesSection({
       ) : null}
 
       <PhoneField
-        label="Callback phone (international)"
+        label={RESERVATION_MESSAGES.CALLBACK_INTL_LABEL}
         variant="international"
         value={value.callbackIntl}
         onChange={(callbackIntl) => patch({ callbackIntl })}
@@ -152,12 +152,12 @@ export function PreferencesSection({
       />
 
       <TextField
-        label="Email"
+        label={RESERVATION_MESSAGES.EMAIL_LABEL}
         required
         value={value.email}
         onChangeText={(email) => patch({ email })}
         error={errors.email}
-        placeholder="name@example.com"
+        placeholder={RESERVATION_MESSAGES.EMAIL_PLACEHOLDER}
         keyboardType="email-address"
         inputMode="email"
         autoComplete="email"
@@ -191,7 +191,7 @@ export function PreferencesSection({
       <View style={[styles.row, twoUp ? styles.rowWide : null]}>
         <Stepper
           style={styles.field}
-          label="No. of passengers"
+          label={RESERVATION_MESSAGES.PASSENGERS_LABEL}
           required
           value={value.passengers}
           onChange={(passengers) => patch({ passengers })}
@@ -201,7 +201,7 @@ export function PreferencesSection({
         />
         <Stepper
           style={styles.field}
-          label="No. of stops"
+          label={RESERVATION_MESSAGES.STOPS_LABEL}
           value={value.stops}
           onChange={(stops) => patch({ stops })}
           min={0}
@@ -341,7 +341,7 @@ function Summary({ value, car }: { value: PreferencesValue; car: VehicleType | u
           {ride}
         </Text>
         <Text style={styles.summaryDetail} numberOfLines={2}>
-          {contact.length > 0 ? contact : "No contact details yet."}
+          {contact.length > 0 ? contact : RESERVATION_MESSAGES.NO_CONTACT_DETAILS}
         </Text>
       </View>
     </View>

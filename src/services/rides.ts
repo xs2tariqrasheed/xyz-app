@@ -1,5 +1,5 @@
 import { hasRateRideUrl } from '@/config/rateRide';
-import { COMMON_MESSAGES } from '@/constants/messages';
+import { COMMON_MESSAGES, RIDES_MESSAGES } from '@/constants/messages';
 import { type GatewayJData, type GatewayResponse, mapRowsByHeadings } from '@/services/gateway';
 import { parseGatewayDate } from '@/services/gatewayRows';
 import { addDays, endOfDay, pad2, startOfDay } from '@/utils/datetime';
@@ -14,19 +14,19 @@ import { addDays, endOfDay, pad2, startOfDay } from '@/utils/datetime';
 export type RideStatus = 'confirmed' | 'in-progress' | 'completed' | 'canceled';
 
 export const RIDE_STATUS_LABELS: Record<RideStatus, string> = {
-  confirmed: 'Confirmed',
-  'in-progress': 'In progress',
-  completed: 'Completed',
-  canceled: 'Canceled',
+  confirmed: RIDES_MESSAGES.STATUS_CONFIRMED,
+  'in-progress': RIDES_MESSAGES.STATUS_IN_PROGRESS,
+  completed: RIDES_MESSAGES.STATUS_COMPLETED,
+  canceled: RIDES_MESSAGES.STATUS_CANCELED,
 };
 
 export type PaymentMethod = 'voucher' | 'credit-card' | 'cash' | 'account';
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  voucher: 'Voucher',
-  'credit-card': 'Credit card',
-  cash: 'Cash',
-  account: 'Corporate account',
+  voucher: RIDES_MESSAGES.METHOD_VOUCHER,
+  'credit-card': RIDES_MESSAGES.METHOD_CREDIT_CARD,
+  cash: RIDES_MESSAGES.METHOD_CASH,
+  account: RIDES_MESSAGES.METHOD_ACCOUNT,
 };
 
 /** The filter adds an "everything" option on top of the real methods. */
@@ -36,11 +36,11 @@ export const PAYMENT_METHOD_FILTERS: readonly {
   value: PaymentMethodFilter;
   label: string;
 }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'voucher', label: 'Voucher' },
-  { value: 'credit-card', label: 'Credit card' },
-  { value: 'cash', label: 'Cash' },
-  { value: 'account', label: 'Corporate account' },
+  { value: 'all', label: RIDES_MESSAGES.METHOD_ALL },
+  { value: 'voucher', label: RIDES_MESSAGES.METHOD_VOUCHER },
+  { value: 'credit-card', label: RIDES_MESSAGES.METHOD_CREDIT_CARD },
+  { value: 'cash', label: RIDES_MESSAGES.METHOD_CASH },
+  { value: 'account', label: RIDES_MESSAGES.METHOD_ACCOUNT },
 ];
 
 export type Ride = {

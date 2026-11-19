@@ -9,6 +9,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { UI_MESSAGES } from '@/constants/messages';
 import {
   MAX_INTL_DIGITS,
   US_PHONE_DIGITS,
@@ -105,7 +106,7 @@ export function PhoneField({
               setNumberFocused(false);
               onBlur?.();
             }}
-            placeholder={isUs ? '(555) 010-0199' : '20 7946 0958'}
+            placeholder={isUs ? UI_MESSAGES.PHONE_US_PLACEHOLDER : UI_MESSAGES.PHONE_INTL_PLACEHOLDER}
             placeholderTextColor={colors.textDisabled}
             keyboardType="phone-pad"
             inputMode="tel"
@@ -125,18 +126,18 @@ export function PhoneField({
             ]}
           >
             <View style={styles.extLabel}>
-              <Text style={styles.extLabelText}>Ext</Text>
+              <Text style={styles.extLabelText}>{UI_MESSAGES.EXT}</Text>
             </View>
             <TextInput
               value={value.ext}
               onChangeText={(text) => onChange({ ...value, ext: toExtension(text) })}
               onFocus={() => setExtFocused(true)}
               onBlur={() => setExtFocused(false)}
-              placeholder="000"
+              placeholder={UI_MESSAGES.EXT_PLACEHOLDER}
               placeholderTextColor={colors.textDisabled}
               keyboardType="number-pad"
               inputMode="numeric"
-              accessibilityLabel={`${label} extension`}
+              accessibilityLabel={UI_MESSAGES.EXT_A11Y(label)}
               style={styles.input}
             />
           </View>

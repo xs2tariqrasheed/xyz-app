@@ -52,39 +52,39 @@ export function RideSearchForm({
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>Find a ride</Text>
+      <Text style={styles.title}>{RIDES_MESSAGES.SEARCH_TITLE}</Text>
 
       <View style={[styles.fields, twoUp ? styles.fieldsRow : null]}>
         <DateField
           style={fieldStyle}
-          label="From date"
+          label={RIDES_MESSAGES.FROM_DATE}
           value={value.from}
           onChange={(from) => patch({ from })}
           today={today}
           minDate={earliest}
           maxDate={today}
           quickPicks={HISTORY_QUICK_PICKS}
-          sheetTitle="From date"
+          sheetTitle={RIDES_MESSAGES.FROM_DATE}
         />
         <DateField
           style={fieldStyle}
-          label="To date"
+          label={RIDES_MESSAGES.TO_DATE}
           value={value.to}
           onChange={(to) => patch({ to })}
           today={today}
           minDate={value.from}
           maxDate={latest}
           quickPicks={HISTORY_QUICK_PICKS}
-          sheetTitle="To date"
+          sheetTitle={RIDES_MESSAGES.TO_DATE}
         />
         <SelectField
           style={fieldStyle}
-          label="Payment method"
+          label={RIDES_MESSAGES.PAYMENT_METHOD}
           value={value.paymentMethod}
           options={PAYMENT_METHOD_FILTERS}
           onChange={(paymentMethod) => patch({ paymentMethod })}
           icon={<CardGlyph />}
-          sheetTitle="Payment method"
+          sheetTitle={RIDES_MESSAGES.PAYMENT_METHOD}
         />
       </View>
 
@@ -94,7 +94,7 @@ export function RideSearchForm({
 
       <View style={[styles.actions, wide ? styles.actionsWide : null]}>
         <Button
-          label={searching ? 'Searching…' : 'Search'}
+          label={searching ? RIDES_MESSAGES.SEARCHING : RIDES_MESSAGES.SEARCH}
           size="lg"
           disabled={invalidRange || searching}
           onPress={onSubmit}

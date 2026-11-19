@@ -5,7 +5,7 @@ import { WEBSITE_MESSAGES } from '@/constants/messages';
 /** The booking site's Rates menu, on the marketing site. */
 export default function RatesScreen() {
   return (
-    <Screen title="Rates">
+    <Screen title={WEBSITE_MESSAGES.RATES_SCREEN_TITLE}>
       <WebsiteLinkList
         title={WEBSITE_MESSAGES.RATES_TITLE}
         links={[

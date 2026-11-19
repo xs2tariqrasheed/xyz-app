@@ -120,31 +120,31 @@ function LoadedReservation({ reservationNumber, onBack }: { reservationNumber: s
   return (
     <>
       <View style={[styles.refs, roomy ? styles.refsWide : null]}>
-        <Reference label="Reservation#" value={record.reservationNumber} />
-        <Reference label="Voucher#" value={record.voucherNumber} />
+        <Reference label={RESERVATION_INFO_MESSAGES.REF_RESERVATION} value={record.reservationNumber} />
+        <Reference label={RESERVATION_INFO_MESSAGES.REF_VOUCHER} value={record.voucherNumber} />
         <RideStatusBadge status={record.status} />
       </View>
 
       {notice ? <Alert tone={notice.tone} message={notice.message} /> : null}
       {opener.error ? <Alert tone="danger" message={opener.error} /> : null}
 
-      <InfoCard title="Passenger Name & Ride Info" onEdit={editSection}>
+      <InfoCard title={RESERVATION_INFO_MESSAGES.PASSENGER_TITLE} onEdit={editSection}>
         <InfoColumns
           left={
             <InfoList>
-              <RecordRow label="First Name" value={record.firstName} />
-              <RecordRow label="Last Name" value={record.lastName} />
-              <RecordRow label="Ride Date" value={record.rideAt ? formatSlashDate(record.rideAt) : ''} />
-              <RecordRow label="Ride Time" value={record.rideAt ? formatClockTime(record.rideAt) : ''} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.FIRST_NAME} value={record.firstName} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.LAST_NAME} value={record.lastName} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.RIDE_DATE} value={record.rideAt ? formatSlashDate(record.rideAt) : ''} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.RIDE_TIME} value={record.rideAt ? formatClockTime(record.rideAt) : ''} />
             </InfoList>
           }
           right={
             <InfoList>
-              <RecordRow label="Originate Date" value={record.originateOn ? formatSlashDate(record.originateOn) : ''} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.ORIGINATE_DATE} value={record.originateOn ? formatSlashDate(record.originateOn) : ''} />
               {/* The record stores the day only (`oeoriginatedatetime`, DD-MON-YY). */}
-              <RecordRow label="Originate Time" value="" />
-              <RecordRow label="Operator Name" value={record.operatorName} />
-              <RecordRow label="Status" value={record.statusLabel} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.ORIGINATE_TIME} value="" />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.OPERATOR_NAME} value={record.operatorName} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.STATUS} value={record.statusLabel} />
             </InfoList>
           }
         />
@@ -152,38 +152,38 @@ function LoadedReservation({ reservationNumber, onBack }: { reservationNumber: s
 
       <SplitInfoCard
         onEdit={editSection}
-        left={{ title: 'Pickup Address', content: <StopPane stop={record.pickup} pickup /> }}
+        left={{ title: RESERVATION_INFO_MESSAGES.PICKUP_ADDRESS_TITLE, content: <StopPane stop={record.pickup} pickup /> }}
         right={{
-          title: 'Destination Address',
+          title: RESERVATION_INFO_MESSAGES.DESTINATION_ADDRESS_TITLE,
           content: record.destination ? <StopPane stop={record.destination} /> : <AsDirected />,
         }}
       />
 
-      <InfoCard title="Billing Info" onEdit={editSection}>
+      <InfoCard title={RESERVATION_INFO_MESSAGES.BILLING_TITLE} onEdit={editSection}>
         <InfoColumns
           divider
           left={
             <InfoList>
-              <RecordRow label="Voucher Number" value={billing.voucherNumber} />
-              <RecordRow label="Invoice Number" value={billing.invoiceNumber} />
-              <RecordRow label="Approval Date" value={billing.approvalDate} />
-              <RecordRow label="Transaction Date" value={billing.transactionDate} />
-              <RecordRow label="Transaction Amt" value={billing.transactionAmount} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.VOUCHER_NUMBER} value={billing.voucherNumber} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.INVOICE_NUMBER} value={billing.invoiceNumber} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.APPROVAL_DATE} value={billing.approvalDate} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.TRANSACTION_DATE} value={billing.transactionDate} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.TRANSACTION_AMOUNT} value={billing.transactionAmount} />
             </InfoList>
           }
           right={
             <InfoList>
-              <RecordRow label="Payment Method" value={billing.paymentLabel} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.PAYMENT_METHOD} value={billing.paymentLabel} />
               {billing.accountNumber ? (
-                <RecordRow label="Account #">
+                <RecordRow label={RESERVATION_INFO_MESSAGES.ACCOUNT_NUMBER}>
                   <View style={styles.account}>
                     <Text style={styles.accountValue}>{billing.accountNumber}</Text>
-                    {billing.vipNumber ? <Text style={styles.accountVip}>VIP # : {billing.vipNumber}</Text> : null}
+                    {billing.vipNumber ? <Text style={styles.accountVip}>{RESERVATION_INFO_MESSAGES.VIP_NUMBER(billing.vipNumber)}</Text> : null}
                   </View>
                 </RecordRow>
               ) : null}
               {billing.cardMasked ? (
-                <RecordRow label="Card" value={[billing.cardType, `•••• ${billing.cardMasked.slice(-4)}`].filter(Boolean).join(' ')} />
+                <RecordRow label={RESERVATION_INFO_MESSAGES.CARD} value={[billing.cardType, RESERVATION_INFO_MESSAGES.CARD_LAST4(billing.cardMasked.slice(-4))].filter(Boolean).join(' ')} />
               ) : null}
             </InfoList>
           }
@@ -192,20 +192,20 @@ function LoadedReservation({ reservationNumber, onBack }: { reservationNumber: s
 
       <DriverCard record={record} carTypeLabel={carTypeLabel} />
 
-      <InfoCard title="Preferences" onEdit={editSection}>
+      <InfoCard title={RESERVATION_INFO_MESSAGES.PREFERENCES_TITLE} onEdit={editSection}>
         <InfoColumns
           left={
             <InfoList>
-              <RecordRow label="Car Type" value={carTypeLabel} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.CAR_TYPE} value={carTypeLabel} />
               <RecordRow
-                label="Callback Phone (US)"
+                label={RESERVATION_INFO_MESSAGES.CALLBACK_US}
                 value={preferences.phoneUs ? withExt(formatUsPhone(preferences.phoneUs), preferences.phoneUsExt) : ''}
               />
               <RecordRow
-                label="International Phone"
+                label={RESERVATION_INFO_MESSAGES.INTL_PHONE}
                 value={preferences.phoneIntl ? withExt(formatIntlPhone(preferences.phoneIntl), preferences.phoneIntlExt) : ''}
               />
-              <RecordRow label="Email">
+              <RecordRow label={RESERVATION_INFO_MESSAGES.EMAIL}>
                 <EmailLink address={preferences.email} />
               </RecordRow>
               <ExtraContact reservationNumber={record.reservationNumber} />
@@ -213,9 +213,9 @@ function LoadedReservation({ reservationNumber, onBack }: { reservationNumber: s
           }
           right={
             <InfoList>
-              <RecordRow label="Confirmation By" value={preferences.confirmByPhone ? 'Phone' : 'Email'} />
-              <RecordRow label="No. of Passengers" value={preferences.passengers} />
-              <RecordRow label="No. of Stops" value={preferences.stops} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.CONFIRMATION_BY} value={preferences.confirmByPhone ? RESERVATION_INFO_MESSAGES.CONFIRM_PHONE : RESERVATION_INFO_MESSAGES.CONFIRM_EMAIL} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.PASSENGERS} value={preferences.passengers} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.STOPS} value={preferences.stops} />
               {preferences.ridePurpose ? (
                 <RecordRow label={RESERVATION_MESSAGES.RIDE_PURPOSE_LABEL} value={preferences.ridePurpose} />
               ) : null}
@@ -356,23 +356,23 @@ function StopPane({ stop, pickup }: { stop: RecordStop; pickup?: boolean }) {
   const option = AIRPORT_PICKUP_OPTIONS.find((item) => item.value === airport.pickupOption)?.label;
   return (
     <InfoList>
-      <RecordRow label="City, State" value={placeLocalityLine(place)} />
+      <RecordRow label={RESERVATION_INFO_MESSAGES.CITY_STATE} value={placeLocalityLine(place)} />
       {place.kind === 'airport' ? (
         <>
-          <RecordRow label="Airport" value={place.airportName} />
+          <RecordRow label={RESERVATION_INFO_MESSAGES.AIRPORT} value={place.airportName} />
           <RecordRow label={RESERVATION_MESSAGES.AIRLINE_LABEL} value={airport.airline} />
           <RecordRow label={RESERVATION_MESSAGES.FLIGHT_LABEL} value={airport.flightNumber} />
           {pickup ? <RecordRow label={RESERVATION_MESSAGES.PICKUP_OPTION_LABEL} value={option ?? ''} /> : null}
         </>
       ) : place.kind === 'landmark' ? (
-        <RecordRow label="Landmark" value={place.landmarkName} />
+        <RecordRow label={RESERVATION_INFO_MESSAGES.LANDMARK} value={place.landmarkName} />
       ) : (
-        <RecordRow label="St.# and Name" value={[place.streetNumber, place.streetName].filter(Boolean).join(' ')} />
+        <RecordRow label={RESERVATION_INFO_MESSAGES.STREET} value={[place.streetNumber, place.streetName].filter(Boolean).join(' ')} />
       )}
-      <RecordRow label="Cross Street1" value={place.crossStreet} />
-      <RecordRow label="Cross Street2" value={stop.crossStreet2} />
-      <RecordRow label="Pickup Point" value={place.pickupPoint || (pickup ? RESERVATION_INFO_MESSAGES.AS_DIRECTED : '')} />
-      {stop.directions ? <RecordRow label="Directions" value={stop.directions} /> : null}
+      <RecordRow label={RESERVATION_INFO_MESSAGES.CROSS_STREET_1} value={place.crossStreet} />
+      <RecordRow label={RESERVATION_INFO_MESSAGES.CROSS_STREET_2} value={stop.crossStreet2} />
+      <RecordRow label={RESERVATION_INFO_MESSAGES.PICKUP_POINT} value={place.pickupPoint || (pickup ? RESERVATION_INFO_MESSAGES.AS_DIRECTED : '')} />
+      {stop.directions ? <RecordRow label={RESERVATION_INFO_MESSAGES.DIRECTIONS} value={stop.directions} /> : null}
     </InfoList>
   );
 }

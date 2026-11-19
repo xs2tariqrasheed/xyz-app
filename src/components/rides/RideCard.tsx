@@ -42,9 +42,9 @@ export function RideCard({ ride, onAction }: RideCardProps) {
       <RideRoute pickup={ride.pickupLocation} destination={ride.destination} />
 
       <View style={styles.meta}>
-        <Meta label="Payment" value={paymentLabel(ride)} />
+        <Meta label={RIDES_MESSAGES.PAYMENT} value={paymentLabel(ride)} />
         <View style={styles.metaItem}>
-          <Text style={styles.metaLabel}>Voucher</Text>
+          <Text style={styles.metaLabel}>{RIDES_MESSAGES.VOUCHER}</Text>
           {ride.canPrintVoucher ? (
             <RideActionLink label={RESERVATION_INFO_MESSAGES.VOUCHER} onPress={() => onAction('voucher', ride)} />
           ) : (
@@ -56,9 +56,9 @@ export function RideCard({ ride, onAction }: RideCardProps) {
       {live || modifiable || cancelable || askable || receipt || feedback ? (
         <View style={styles.actions}>
           {track ? <RideActionLink label={RIDES_MESSAGES.TRACK} onPress={track} /> : null}
-          {modifiable ? <RideActionLink label="Modify ride" onPress={() => onAction('modify', ride)} /> : null}
+          {modifiable ? <RideActionLink label={RIDES_MESSAGES.MODIFY_RIDE} onPress={() => onAction('modify', ride)} /> : null}
           {cancelable ? (
-            <RideActionLink label="Cancel ride" tone="danger" onPress={() => onAction('cancel', ride)} />
+            <RideActionLink label={RIDES_MESSAGES.CANCEL_RIDE} tone="danger" onPress={() => onAction('cancel', ride)} />
           ) : null}
           {receipt ? (
             <RideActionLink label={RECEIPTS_MESSAGES.VIEW} onPress={() => onAction('receipt', ride)} />

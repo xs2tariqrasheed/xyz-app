@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { ADDRESS_FIELD_MESSAGES } from '@/constants/messages';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import {
   fetchAddressSuggestions,
@@ -45,7 +46,7 @@ export function useAddressSuggestions(query: string, enabled: boolean): AddressS
         setResult({
           query: debounced,
           items: [],
-          error: error instanceof Error ? error.message : 'Could not load addresses',
+          error: error instanceof Error ? error.message : ADDRESS_FIELD_MESSAGES.SUGGESTIONS_FAILED,
         });
       });
 

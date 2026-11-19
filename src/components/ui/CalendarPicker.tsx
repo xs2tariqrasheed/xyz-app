@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { UI_MESSAGES } from '@/constants/messages';
 import { colors, radii, shadowValues, space } from '@/theme';
 import {
   addDays,
@@ -32,16 +33,16 @@ export type CalendarPickerProps = {
 
 /** Booking default: forwards only. */
 export const BOOKING_QUICK_PICKS: readonly QuickPick[] = [
-  { label: 'Today', offset: 0 },
-  { label: 'Tomorrow', offset: 1 },
-  { label: 'In a week', offset: 7 },
+  { label: UI_MESSAGES.TODAY, offset: 0 },
+  { label: UI_MESSAGES.TOMORROW, offset: 1 },
+  { label: UI_MESSAGES.IN_A_WEEK, offset: 7 },
 ];
 
 /** Searching history: the same shortcuts, pointed the other way. */
 export const HISTORY_QUICK_PICKS: readonly QuickPick[] = [
-  { label: 'Today', offset: 0 },
-  { label: 'A week ago', offset: -7 },
-  { label: 'A month ago', offset: -30 },
+  { label: UI_MESSAGES.TODAY, offset: 0 },
+  { label: UI_MESSAGES.A_WEEK_AGO, offset: -7 },
+  { label: UI_MESSAGES.A_MONTH_AGO, offset: -30 },
 ];
 
 /** Month grid with quick-pick shortcuts. Days outside the floor and ceiling are inert. */
@@ -91,14 +92,14 @@ export function CalendarPicker({
       <View style={styles.monthRow}>
         <NavButton
           direction="left"
-          label="Previous month"
+          label={UI_MESSAGES.PREVIOUS_MONTH}
           disabled={atFloorMonth}
           onPress={() => setMonth(addMonths(month, -1))}
         />
         <Text style={styles.monthTitle}>{formatMonthTitle(month)}</Text>
         <NavButton
           direction="right"
-          label="Next month"
+          label={UI_MESSAGES.NEXT_MONTH}
           disabled={atCeilingMonth}
           onPress={() => setMonth(addMonths(month, 1))}
         />

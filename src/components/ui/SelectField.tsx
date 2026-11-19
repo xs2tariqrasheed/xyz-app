@@ -11,6 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { UI_MESSAGES } from '@/constants/messages';
 import { colors, focusedFieldStyle, nativeFocusRingReset, radii, space } from '@/theme';
 
 import { ChevronGlyph, TickGlyph } from './Glyph';
@@ -59,11 +60,11 @@ export function SelectField<T extends string>({
   options,
   onChange,
   icon,
-  placeholder = 'Select',
+  placeholder = UI_MESSAGES.SELECT,
   sheetTitle,
   sheetSubtitle,
-  confirmLabel = 'Apply',
-  searchPlaceholder = 'Search',
+  confirmLabel = UI_MESSAGES.APPLY,
+  searchPlaceholder = UI_MESSAGES.SEARCH,
   required,
   hint,
   error,
@@ -133,7 +134,7 @@ export function SelectField<T extends string>({
         visible={open}
         title={sheetTitle ?? label}
         subtitle={sheetSubtitle}
-        footerHint={draftOption?.label ?? 'Nothing selected'}
+        footerHint={draftOption?.label ?? UI_MESSAGES.NOTHING_SELECTED}
         confirmLabel={confirmLabel}
         onClose={() => setOpen(false)}
         onConfirm={() => {
@@ -150,7 +151,7 @@ export function SelectField<T extends string>({
             autoCorrect={false}
             autoCapitalize="none"
             returnKeyType="search"
-            accessibilityLabel={`Search ${label}`}
+            accessibilityLabel={UI_MESSAGES.SEARCH_FIELD_A11Y(label)}
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setSearchFocused(false)}
             style={[styles.search, searchFocused ? styles.searchFocused : null]}
@@ -165,7 +166,7 @@ export function SelectField<T extends string>({
           showsVerticalScrollIndicator={false}
         >
           {matches.length === 0 ? (
-            <Text style={styles.empty}>No matches for “{query.trim()}”.</Text>
+            <Text style={styles.empty}>{UI_MESSAGES.NO_MATCHES_FOR(query.trim())}</Text>
           ) : null}
 
           {matches.map((option, index) => {

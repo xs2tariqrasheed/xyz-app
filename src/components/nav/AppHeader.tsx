@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { XyzLogo } from '@/components/brand/XyzLogo';
+import { NAV_MESSAGES } from '@/constants/messages';
 import { useAuth } from '@/context/AuthContext';
 import { breakpoints, colors, contentMaxWidth, radii, space } from '@/theme';
 
@@ -42,13 +43,13 @@ export function AppHeader({ title, subtitle, trailing }: AppHeaderProps) {
       <View style={styles.inner}>
         <View style={styles.brandRow}>
           <Link href="/" asChild>
-            <Pressable accessibilityRole="link" accessibilityLabel="XYZ Two Way Radio — home">
+            <Pressable accessibilityRole="link" accessibilityLabel={NAV_MESSAGES.HOME_LINK_A11Y}>
               {({ pressed }) => (
                 <View style={[styles.brand, pressed ? styles.brandPressed : null]}>
                   <XyzLogo size={44} />
                   <View>
-                    <Text style={styles.wordmark}>XYZ</Text>
-                    <Text style={styles.wordmarkSub}>TWO WAY RADIO</Text>
+                    <Text style={styles.wordmark}>{NAV_MESSAGES.WORDMARK}</Text>
+                    <Text style={styles.wordmarkSub}>{NAV_MESSAGES.WORDMARK_SUB}</Text>
                   </View>
                 </View>
               )}
@@ -84,7 +85,7 @@ export function AppHeader({ title, subtitle, trailing }: AppHeaderProps) {
                 <Pressable accessibilityRole="button" onPress={() => void signOut()}>
                   {({ pressed }) => (
                     <View style={[styles.navItem, pressed ? styles.navItemPressed : null]}>
-                      <Text style={styles.navLabel}>Log out</Text>
+                      <Text style={styles.navLabel}>{NAV_MESSAGES.LOG_OUT}</Text>
                       <View style={styles.navRule} />
                     </View>
                   )}
