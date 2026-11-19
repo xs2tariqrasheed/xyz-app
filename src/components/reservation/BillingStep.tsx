@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import {
   BillingMethodSection,
@@ -10,6 +10,7 @@ import {
 } from '@/components/reservation/BillingMethodSection';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
+import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 import { ACTION_CODES, GATEWAY_VIEW_NAME } from '@/constants/actionCodes';
 import { RESERVATION_MESSAGES } from '@/constants/messages';
 import { useFetchData } from '@/hooks/useFetchData';
@@ -29,7 +30,6 @@ import {
 } from '@/services/billing';
 import type { GatewayResponse } from '@/services/gateway';
 import { vipJData } from '@/services/registration';
-import { colors, space } from '@/theme';
 
 /**
  * Step 3 with the account's own rules (reverse-engineer-implemented/guide/16):
@@ -196,11 +196,7 @@ function Billing({
   if (loading || status === 'loading') {
     return (
       <Field label={RESERVATION_MESSAGES.BILLING_METHOD_LABEL} required>
-        <ActivityIndicator
-          color={colors.primary[600]}
-          accessibilityLabel={RESERVATION_MESSAGES.BILLING_LOADING}
-          style={styles.loading}
-        />
+        <LoadingIndicator label={RESERVATION_MESSAGES.BILLING_LOADING} />
       </Field>
     );
   }
@@ -230,6 +226,5 @@ function Billing({
 }
 
 const styles = StyleSheet.create({
-  loading: { alignSelf: 'flex-start', paddingVertical: space.md },
   retry: { alignSelf: 'flex-start' },
 });

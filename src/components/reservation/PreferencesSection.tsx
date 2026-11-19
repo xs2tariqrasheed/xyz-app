@@ -1,10 +1,11 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { carGlyphFor } from "@/components/reservation/carTypes";
 import { Button } from "@/components/ui/Button";
 import { CarGlyph } from "@/components/ui/CarGlyph";
 import { CheckboxCard } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
+import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { OptionCards } from "@/components/ui/OptionCards";
 import { PhoneField, type PhoneValue } from "@/components/ui/PhoneField";
 import { Stepper } from "@/components/ui/Stepper";
@@ -241,7 +242,7 @@ function CarTypePicker({
   if (lookup.loading && lookup.items.length === 0) {
     return (
       <Field label={RESERVATION_MESSAGES.CAR_TYPE_LABEL} required>
-        <ActivityIndicator color={colors.primary[600]} style={styles.loading} />
+        <LoadingIndicator label={RESERVATION_MESSAGES.CAR_TYPES_LOADING} />
       </Field>
     );
   }
@@ -367,7 +368,6 @@ const styles = StyleSheet.create({
   row: { gap: space.lg },
   rowWide: { flexDirection: "row" },
   field: { flex: 1 },
-  loading: { alignSelf: "flex-start", paddingVertical: space.md },
   retry: { alignSelf: "flex-start" },
   warning: { color: colors.warning, fontSize: 13, fontWeight: "600", marginTop: -space.sm },
   error: { color: colors.danger, fontSize: 13, fontWeight: "500", marginTop: -space.sm },

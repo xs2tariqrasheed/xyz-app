@@ -676,6 +676,7 @@ export const RESERVATION_MESSAGES = {
   // Step 3 — billing (guide 16)
   BILLING_METHOD_LABEL: 'Billing method',
   BILLING_LOADING: 'Loading billing options',
+  PASSENGER_LOADING: 'Loading your details',
   BILLING_RULES_FAILED: "Billing options couldn't be loaded.",
   ACCOUNT_REQUIRED: 'Enter the account number this ride is billed to.',
   ACCOUNT_INVALID: 'Use letters, digits, spaces and hyphens only (16 at most).',
@@ -700,6 +701,7 @@ export const RESERVATION_MESSAGES = {
   CAR_TYPE_LABEL: 'Car type',
   CAR_TYPE_REQUIRED: 'Choose a car type.',
   CAR_TYPES_EMPTY: 'No car types are available right now.',
+  CAR_TYPES_LOADING: 'Loading car types',
   CAR_TYPES_FAILED: 'Car types could not be loaded.',
   RETRY: 'Try again',
   EMAIL_REQUIRED: 'Enter the e-mail address for the confirmation.',

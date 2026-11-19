@@ -31,8 +31,10 @@ import { StepTabs } from '@/components/reservation/StepTabs';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 import { RESERVATION_MESSAGES } from '@/constants/messages';
 import { useAuth } from '@/context/AuthContext';
+import { useProfile } from '@/context/ProfileContext';
 import { useReservation } from '@/context/ReservationContext';
 import {
   CONTACT_COLUMN_IDS,
@@ -107,6 +109,7 @@ export default function MakeReservationTopStepsScreen() {
 
   const vehicleTypes = useVehicleTypes();
   const granted = useGrantedProfiles(loginId);
+  const { profile, isLoading: profileLoading } = useProfile();
   const emailContacts = useContactValues(loginId, CONTACT_COLUMN_IDS.email);
   const cellContacts = useContactValues(loginId, CONTACT_COLUMN_IDS.cell);
   const accountOnFile = useAccountOnFile(loginId);
@@ -145,6 +148,10 @@ export default function MakeReservationTopStepsScreen() {
   const billingPending =
     mode === 'new' && !draft.billing.accountNumber && (accountOnFile.loading || !!onFile?.accountNumber);
 
+  // A new booking's step 1 waits for the profile that pre-fills its names, so
+  // they never pop in. First load only: a refresh keeps the profile on screen.
+  const passengerPending = mode === 'new' && profileLoading && !profile;
+
   const onRules = useCallback((next: AccountRules) => setRules(next), []);
 
   const section = RESERVATION_SECTIONS[stepIndex];
@@ -157,7 +164,7 @@ export default function MakeReservationTopStepsScreen() {
   // Book re-checks every step itself and sends the customer to the first gap.
   const stepReady =
     stepIndex === PASSENGER
-      ? passengerReady(draft.info)
+      ? !passengerPending && passengerReady(draft.info)
       : stepIndex === ADDRESS
         ? addressesReady(draft.addresses)
         : stepIndex === BILLING
@@ -380,13 +387,17 @@ export default function MakeReservationTopStepsScreen() {
 
                 <SectionCard step={stepIndex + 1} title={section.title} state="active">
                   {section.id === 'passenger' ? (
-                    <PassengerRideInfoSection
-                      value={draft.info}
-                      onChange={reservation.setInfo}
-                      today={today}
-                      bookingForOptions={granted.items}
-                      errors={errors.passenger}
-                    />
+                    passengerPending ? (
+                      <LoadingIndicator label={RESERVATION_MESSAGES.PASSENGER_LOADING} />
+                    ) : (
+                      <PassengerRideInfoSection
+                        value={draft.info}
+                        onChange={reservation.setInfo}
+                        today={today}
+                        bookingForOptions={granted.items}
+                        errors={errors.passenger}
+                      />
+                    )
                   ) : section.id === 'address' ? (
                     <AddressStep
                       loginId={loginId}
