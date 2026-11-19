@@ -130,15 +130,20 @@ export default function MakeReservationTopStepsScreen() {
   }, [carTypeKnown, firstCarType, draft.preferences, setPreferences]);
 
   // The account and VIP on file fill a new booking's billing when the profile had none.
+  const onFile = accountOnFile.account;
   useEffect(() => {
-    if (mode !== 'new' || !accountOnFile) return;
+    if (mode !== 'new' || !onFile) return;
     const { billing } = draft;
-    const account = billing.accountNumber || accountOnFile.accountNumber;
-    const vip = billing.vipNumber || accountOnFile.vipNumber;
+    const account = billing.accountNumber || onFile.accountNumber;
+    const vip = billing.vipNumber || onFile.vipNumber;
     if (account !== billing.accountNumber || vip !== billing.vipNumber) {
       setBilling({ ...billing, accountNumber: account, vipNumber: vip });
     }
-  }, [mode, accountOnFile, draft, setBilling]);
+  }, [mode, onFile, draft, setBilling]);
+  // A new booking's billing waits for the account on file — also for the one
+  // render between that answer landing and the effect above filling it in.
+  const billingPending =
+    mode === 'new' && !draft.billing.accountNumber && (accountOnFile.loading || !!onFile?.accountNumber);
 
   const onRules = useCallback((next: AccountRules) => setRules(next), []);
 
@@ -156,7 +161,7 @@ export default function MakeReservationTopStepsScreen() {
       : stepIndex === ADDRESS
         ? addressesReady(draft.addresses)
         : stepIndex === BILLING
-          ? billingReady(draft.billing, rules.requirementFields)
+          ? !billingPending && rules.ready && billingReady(draft.billing, rules.requirementFields)
           : stepIndex === PREFERENCES
             ? preferencesReady(draft.preferences, vehicleTypes.items)
             : true;
@@ -399,6 +404,7 @@ export default function MakeReservationTopStepsScreen() {
                       authorising={authorising}
                       errors={errors.billing}
                       onRules={onRules}
+                      loading={billingPending}
                     />
                   ) : section.id === 'preferences' ? (
                     <PreferencesSection

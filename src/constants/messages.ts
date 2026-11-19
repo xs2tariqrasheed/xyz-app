@@ -675,6 +675,8 @@ export const RESERVATION_MESSAGES = {
 
   // Step 3 — billing (guide 16)
   BILLING_METHOD_LABEL: 'Billing method',
+  BILLING_LOADING: 'Loading billing options',
+  BILLING_RULES_FAILED: "Billing options couldn't be loaded.",
   ACCOUNT_REQUIRED: 'Enter the account number this ride is billed to.',
   ACCOUNT_INVALID: 'Use letters, digits, spaces and hyphens only (16 at most).',
   ACCOUNT_REJECTED: 'This account number was not accepted.',

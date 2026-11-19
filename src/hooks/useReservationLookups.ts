@@ -105,8 +105,11 @@ const toAccountList = (response: GatewayResponse): AccountOnFile[] => {
   return account ? [account] : [];
 };
 
-/** `PROF.S.ACCOUNT_VIP_NUM` with blanks — the account and VIP number on file. */
-export function useAccountOnFile(loginId: string): AccountOnFile | null {
+/**
+ * `PROF.S.ACCOUNT_VIP_NUM` with blanks — the account and VIP number on file,
+ * and whether that read is still in flight.
+ */
+export function useAccountOnFile(loginId: string): { account: AccountOnFile | null; loading: boolean } {
   const lookup = useLookup(ACTION_CODES.ACCOUNT_VIP_NUM, accountVipJData(loginId), toAccountList);
-  return lookup.items[0] ?? null;
+  return { account: lookup.items[0] ?? null, loading: lookup.loading };
 }

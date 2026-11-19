@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, StyleSheet } from 'react-native';
 
 import {
   BillingMethodSection,
@@ -7,6 +8,8 @@ import {
   type BillingMethodValue,
   needsAccount,
 } from '@/components/reservation/BillingMethodSection';
+import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
 import { ACTION_CODES, GATEWAY_VIEW_NAME } from '@/constants/actionCodes';
 import { RESERVATION_MESSAGES } from '@/constants/messages';
 import { useFetchData } from '@/hooks/useFetchData';
@@ -26,6 +29,7 @@ import {
 } from '@/services/billing';
 import type { GatewayResponse } from '@/services/gateway';
 import { vipJData } from '@/services/registration';
+import { colors, space } from '@/theme';
 
 /**
  * Step 3 with the account's own rules (reverse-engineer-implemented/guide/16):
@@ -36,8 +40,11 @@ import { vipJData } from '@/services/registration';
  * - `PROF.S.IS_VALID_VIP` — when the VIP field is left.
  *
  * The account-keyed reads only mount once there is an account number, as the
- * fetch hook has no off switch. The rules are reported up so the screen's
- * Continue can validate against them.
+ * fetch hook has no off switch. They are keyed on the account alone, not on the
+ * method picked, so switching tiles neither refetches nor resets the rules.
+ * Until every read has answered once the section shows a spinner instead of
+ * guessing at the tiles; a read that fails shows an error with a retry. The
+ * rules are reported up so the screen's Continue can validate against them.
  */
 
 export type AccountRules = {
@@ -45,13 +52,19 @@ export type AccountRules = {
   requirementFields: readonly RequirementField[];
   /** Server refusals to show on the account / VIP fields. */
   errors: BillingErrors;
+  /** `false` until the account's reads have all answered. */
+  ready: boolean;
 };
 
 export const DEFAULT_ACCOUNT_RULES: AccountRules = {
   allowedMethods: ALL_BILLING_METHODS,
   requirementFields: [],
   errors: {},
+  ready: true,
 };
+
+/** Where the account's first load stands. */
+type RulesStatus = 'loading' | 'failed' | 'ready';
 
 export type BillingStepProps = {
   value: BillingMethodValue;
@@ -60,11 +73,17 @@ export type BillingStepProps = {
   authorising: boolean;
   errors: BillingErrors;
   onRules: (rules: AccountRules) => void;
+  /** The screen is still filling in the account on file — show the spinner. */
+  loading?: boolean;
 };
 
 export function BillingStep(props: BillingStepProps) {
-  const account = needsAccount(props.value.method) ? props.value.accountNumber.trim() : '';
-  return account ? <AccountBillingStep {...props} account={account} /> : <Billing {...props} rules={DEFAULT_ACCOUNT_RULES} />;
+  const account = props.value.accountNumber.trim();
+  return account ? (
+    <AccountBillingStep {...props} account={account} />
+  ) : (
+    <Billing {...props} rules={DEFAULT_ACCOUNT_RULES} status="ready" />
+  );
 }
 
 /**
@@ -89,6 +108,22 @@ function AccountBillingStep({ account, ...props }: BillingStepProps & { account:
   const req3 = useFetchData(ACTION_CODES.ACCOUNT_REQUIREMENTS_LIST, GATEWAY_VIEW_NAME, requirementListJData(account, 3));
   const req4 = useFetchData(ACTION_CODES.ACCOUNT_REQUIREMENTS_LIST, GATEWAY_VIEW_NAME, requirementListJData(account, 4));
 
+  // First load only: a refresh keeps the last answer on screen, so it never
+  // brings the spinner back.
+  const reads = [method, specific, req1, req2, req3, req4];
+  const status: RulesStatus = reads.some((read) => read.isLoading && !read.data)
+    ? 'loading'
+    : reads.some((read) => read.isError && !read.data)
+      ? 'failed'
+      : 'ready';
+  const retry = () => {
+    reads.forEach((read) => {
+      if (read.isError && !read.data) void read.refetch();
+    });
+  };
+  // The account's refusal only matters when the ride is billed to it.
+  const accountBilled = needsAccount(props.value.method);
+
   const rules = useMemo<AccountRules>(() => {
     const allowed = readAccount(method.data, toAllowedMethods);
     const cardSpecific = readAccount(specific.data, toCardSpecific);
@@ -96,15 +131,16 @@ function AccountBillingStep({ account, ...props }: BillingStepProps & { account:
       const field = readAccount(data, (response) => toRequirementField(REQUIREMENT_INDEXES[position], response));
       return field.value ? [field.value] : [];
     });
-    const accountError = allowed.error ?? cardSpecific.error;
+    const accountError = accountBilled ? (allowed.error ?? cardSpecific.error) : undefined;
     return {
       allowedMethods: accountMethods(allowed.value ?? ALL_BILLING_METHODS, cardSpecific.value ?? false),
       requirementFields,
       errors: accountError ? { account: accountError } : {},
+      ready: status === 'ready',
     };
-  }, [method.data, specific.data, req1.data, req2.data, req3.data, req4.data]);
+  }, [method.data, specific.data, req1.data, req2.data, req3.data, req4.data, accountBilled, status]);
 
-  return <Billing {...props} rules={rules} />;
+  return <Billing {...props} rules={rules} status={status} onRetry={retry} />;
 }
 
 function Billing({
@@ -114,8 +150,11 @@ function Billing({
   authorising,
   errors,
   onRules,
+  loading,
   rules,
-}: BillingStepProps & { rules: AccountRules }) {
+  status,
+  onRetry,
+}: BillingStepProps & { rules: AccountRules; status: RulesStatus; onRetry?: () => void }) {
   const vipCheck = usePostData();
   const [vipError, setVipError] = useState<{ vip: string; message: string } | null>(null);
 
@@ -154,6 +193,28 @@ function Billing({
       });
   };
 
+  if (loading || status === 'loading') {
+    return (
+      <Field label={RESERVATION_MESSAGES.BILLING_METHOD_LABEL} required>
+        <ActivityIndicator
+          color={colors.primary[600]}
+          accessibilityLabel={RESERVATION_MESSAGES.BILLING_LOADING}
+          style={styles.loading}
+        />
+      </Field>
+    );
+  }
+
+  if (status === 'failed') {
+    return (
+      <Field label={RESERVATION_MESSAGES.BILLING_METHOD_LABEL} required error={RESERVATION_MESSAGES.BILLING_RULES_FAILED}>
+        {onRetry ? (
+          <Button label={RESERVATION_MESSAGES.RETRY} variant="outline" onPress={onRetry} style={styles.retry} />
+        ) : null}
+      </Field>
+    );
+  }
+
   return (
     <BillingMethodSection
       value={value}
@@ -167,3 +228,8 @@ function Billing({
     />
   );
 }
+
+const styles = StyleSheet.create({
+  loading: { alignSelf: 'flex-start', paddingVertical: space.md },
+  retry: { alignSelf: 'flex-start' },
+});
