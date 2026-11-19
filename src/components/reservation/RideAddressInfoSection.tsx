@@ -139,7 +139,7 @@ export function RideAddressInfoSection({
         <AddressField
           label={RESERVATION_MESSAGES.PICKUP_FROM_LABEL}
           placeholder={RESERVATION_MESSAGES.PICKUP_FROM_PLACEHOLDER}
-          markerColor={colors.success}
+          stop="pickup"
           required
           value={value.pickup}
           onChange={(pickup) => onSelectPlace("pickup", pickup)}
@@ -221,7 +221,7 @@ export function RideAddressInfoSection({
         <AddressField
           label={RESERVATION_MESSAGES.GOING_TO_LABEL}
           placeholder={RESERVATION_MESSAGES.GOING_TO_PLACEHOLDER}
-          markerColor={colors.danger}
+          stop="dropoff"
           required
           value={value.destination}
           onChange={(destination) => onSelectPlace("destination", destination)}

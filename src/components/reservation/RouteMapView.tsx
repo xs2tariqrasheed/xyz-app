@@ -5,7 +5,7 @@ import MapView, { Marker, Polyline, type Region } from 'react-native-maps';
 import { MapPinLabel } from '@/components/reservation/MapPinLabel';
 import { MapZoomControls } from '@/components/reservation/MapZoomControls';
 import { framedPoints, isSinglePoint } from '@/components/reservation/routeMapPoints';
-import { colors } from '@/theme';
+import { colors, type RouteStop } from '@/theme';
 import type { LatLngPoint } from '@/utils/polyline';
 
 export type RouteMapViewProps = {
@@ -118,9 +118,9 @@ export function RouteMapView({
           <Polyline coordinates={[...path]} strokeColor={colors.primary[600]} strokeWidth={4} />
         ) : null}
         {start ? (
-          <LabelledMarker coordinate={start} title={startTitle} label={startLabel} color={colors.success} />
+          <LabelledMarker coordinate={start} title={startTitle} label={startLabel} stop="pickup" />
         ) : null}
-        {end ? <LabelledMarker coordinate={end} title={endTitle} label={endLabel} color={colors.danger} /> : null}
+        {end ? <LabelledMarker coordinate={end} title={endTitle} label={endLabel} stop="dropoff" /> : null}
         {trail.length > 1 ? (
           <Polyline coordinates={[...trail]} strokeColor={colors.accent} strokeWidth={4} />
         ) : null}
@@ -148,19 +148,19 @@ function LabelledMarker({
   coordinate,
   title,
   label,
-  color,
+  stop,
 }: {
   coordinate: LatLngPoint;
   title: string;
   label: string;
-  color: string;
+  stop: RouteStop;
 }) {
   const [tracking, setTracking] = useState(true);
 
   return (
     <Marker coordinate={coordinate} title={title} anchor={PIN_TIP} tracksViewChanges={tracking}>
       <View onLayout={() => requestAnimationFrame(() => setTracking(false))}>
-        <MapPinLabel label={label} color={color} />
+        <MapPinLabel label={label} stop={stop} />
       </View>
     </Marker>
   );

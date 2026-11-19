@@ -127,3 +127,11 @@ export const status = {
 } as const;
 
 export type StatusName = keyof typeof status;
+
+/** The two ends of a ride, coloured the same on every screen: pickup green, drop-off red. */
+export const routeStop = {
+  pickup: { fg: colors.success, bg: colors.successBg },
+  dropoff: { fg: colors.danger, bg: colors.dangerBg },
+} as const;
+
+export type RouteStop = keyof typeof routeStop;

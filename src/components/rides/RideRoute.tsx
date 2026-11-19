@@ -1,8 +1,8 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { PinGlyph } from '@/components/ui/Glyph';
+import { RouteStopGlyph } from '@/components/ui/RouteStopGlyph';
 import { RIDES_MESSAGES } from '@/constants/messages';
-import { colors, radii, space } from '@/theme';
+import { colors, radii, routeStop, space, type RouteStop } from '@/theme';
 
 export type RideRouteProps = {
   pickup: string;
@@ -10,22 +10,22 @@ export type RideRouteProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** Pickup over destination, joined by the pin rail — one ride's route. */
+/** Pickup over destination, joined by the rail — one ride's route. */
 export function RideRoute({ pickup, destination, style }: RideRouteProps) {
   return (
     <View style={[styles.route, style]}>
-      <Leg label={RIDES_MESSAGES.PICKUP} value={pickup} tone="primary" />
+      <Leg label={RIDES_MESSAGES.PICKUP} value={pickup} stop="pickup" />
       <View style={styles.legLine} />
-      <Leg label={RIDES_MESSAGES.DESTINATION} value={destination} tone="accent" />
+      <Leg label={RIDES_MESSAGES.DESTINATION} value={destination} stop="dropoff" />
     </View>
   );
 }
 
-function Leg({ label, value, tone }: { label: string; value: string; tone: 'primary' | 'accent' }) {
+function Leg({ label, value, stop }: { label: string; value: string; stop: RouteStop }) {
   return (
     <View style={styles.leg}>
-      <View style={[styles.legPin, tone === 'accent' ? styles.legPinAccent : null]}>
-        <PinGlyph color={tone === 'accent' ? colors.accent : colors.primary[600]} size={14} />
+      <View style={[styles.legPin, { backgroundColor: routeStop[stop].bg }]}>
+        <RouteStopGlyph stop={stop} size={14} />
       </View>
       <View style={styles.legText}>
         <Text style={styles.legLabel}>{label}</Text>
@@ -42,11 +42,9 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: radii.sm,
-    backgroundColor: colors.surfaceSelected,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  legPinAccent: { backgroundColor: colors.accentSubtle },
   legText: { flex: 1, gap: 1 },
   legLabel: {
     color: colors.textMuted,

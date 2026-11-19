@@ -10,7 +10,7 @@ import { CalendarGlyph, ClockGlyph } from '@/components/ui/Glyph';
 import { PREVIEW_MESSAGES, RESERVATION_MESSAGES, ROUTE_MAP_MESSAGES } from '@/constants/messages';
 import { useRoute } from '@/hooks/useRoute';
 import { AIRPORT_PICKUP_OPTIONS } from '@/services/reservation';
-import { breakpoints, colors, space } from '@/theme';
+import { breakpoints, colors, space, type RouteStop } from '@/theme';
 import { formatFullDate, formatTime } from '@/utils/datetime';
 
 export type TripCardProps = {
@@ -66,7 +66,7 @@ export function TripCard({ info, addresses, onEditWhen, onEditRoute }: TripCardP
         <View style={[styles.stops, sideBySide ? styles.half : null]}>
           <Stop
             tag={ROUTE_MAP_MESSAGES.PICKUP}
-            tagColor={colors.success}
+            stop="pickup"
             place={addresses.pickup}
             notes={addresses.pickupNotes}
             leg={addresses.pickupLeg}
@@ -75,7 +75,7 @@ export function TripCard({ info, addresses, onEditWhen, onEditRoute }: TripCardP
           />
           <Stop
             tag={ROUTE_MAP_MESSAGES.DROPOFF}
-            tagColor={colors.danger}
+            stop="dropoff"
             place={addresses.destination}
             notes={addresses.destinationNotes}
             leg={addresses.destinationLeg}
@@ -104,7 +104,7 @@ export function TripCard({ info, addresses, onEditWhen, onEditRoute }: TripCardP
 /** One end of the ride: its tag, the address, and anything the driver needs to know there. */
 function Stop({
   tag,
-  tagColor,
+  stop,
   place,
   notes,
   leg,
@@ -112,7 +112,7 @@ function Stop({
   connector,
 }: {
   tag: string;
-  tagColor: string;
+  stop: RouteStop;
   place: RideAddressInfoValue['pickup'];
   notes: string;
   leg: LegDetails;
@@ -125,7 +125,7 @@ function Stop({
   return (
     <View style={styles.stop}>
       <View style={styles.rail}>
-        <MapPinLabel label={tag} color={tagColor} />
+        <MapPinLabel label={tag} stop={stop} />
         {connector ? <View style={styles.connector} /> : null}
       </View>
       <View style={[styles.stopText, connector ? styles.stopTextSpaced : null]}>

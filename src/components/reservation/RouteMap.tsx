@@ -138,9 +138,9 @@ function Schematic({
   return (
     <View style={styles.schematic}>
       <View style={styles.leg}>
-        <MapPinLabel label={ROUTE_MAP_MESSAGES.PICKUP} color={colors.success} />
+        <MapPinLabel label={ROUTE_MAP_MESSAGES.PICKUP} stop="pickup" />
         <View style={styles.dashes} />
-        <MapPinLabel label={ROUTE_MAP_MESSAGES.DROPOFF} color={colors.danger} />
+        <MapPinLabel label={ROUTE_MAP_MESSAGES.DROPOFF} stop="dropoff" />
       </View>
 
       <View style={styles.legLabels}>

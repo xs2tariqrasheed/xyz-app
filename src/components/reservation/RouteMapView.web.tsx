@@ -5,7 +5,8 @@ import { MapZoomControls } from '@/components/reservation/MapZoomControls';
 import { framedPoints, isSinglePoint } from '@/components/reservation/routeMapPoints';
 import { ADDRESS_FIELD_MESSAGES } from '@/constants/messages';
 import { googleLibrary } from '@/services/googleMapsLoader';
-import { colors } from '@/theme';
+import { ROUTE_STOP_PATHS, ROUTE_STOP_VIEW_BOX } from '@/components/ui/RouteStopGlyph';
+import { colors, routeStop, type RouteStop } from '@/theme';
 import type { LatLngPoint } from '@/utils/polyline';
 
 import type { RouteMapViewProps } from './RouteMapView';
@@ -73,13 +74,16 @@ const STEM_HEIGHT = 8;
 const CHAR_WIDTH = 7.5;
 const PILL_PADDING = 12;
 const PILL_BORDER = 2;
+/** The pickup / drop-off icon before the label, and the space after it. */
+const ICON_SIZE = 12;
+const ICON_GAP = 4;
 
 const escapeXml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
- * A pin that says what it marks ("Pickup", "Drop-off"): the same pill and
- * stem as `MapPinLabel` on iOS / Android, drawn as an SVG icon whose tip
+ * A pin that says what it marks ("Pickup", "Drop-off"): the same pill, icon
+ * and stem as `MapPinLabel` on iOS / Android, drawn as an SVG icon whose tip
  * (bottom centre) sits on the point.
  */
 function drawLabelPin(
@@ -87,16 +91,21 @@ function drawLabelPin(
   point: LatLngPoint,
   title: string,
   label: string,
-  color: string,
+  stop: RouteStop,
 ): Overlay {
-  const width = Math.ceil(label.length * CHAR_WIDTH + PILL_PADDING * 2);
+  const color = routeStop[stop].fg;
+  const textWidth = label.length * CHAR_WIDTH;
+  const width = Math.ceil(textWidth + ICON_SIZE + ICON_GAP + PILL_PADDING * 2);
+  const iconScale = ICON_SIZE / ROUTE_STOP_VIEW_BOX;
+  const iconTop = (PILL_HEIGHT - ICON_SIZE) / 2;
   const height = PILL_HEIGHT + STEM_HEIGHT;
   const inset = PILL_BORDER / 2;
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
     `<rect x="${width / 2 - 1.5}" y="${PILL_HEIGHT - 2}" width="3" height="${STEM_HEIGHT + 2}" rx="1.5" fill="${color}"/>`,
     `<rect x="${inset}" y="${inset}" width="${width - PILL_BORDER}" height="${PILL_HEIGHT - PILL_BORDER}" rx="${(PILL_HEIGHT - PILL_BORDER) / 2}" fill="${color}" stroke="${colors.textOnPrimary}" stroke-width="${PILL_BORDER}"/>`,
-    `<text x="50%" y="${PILL_HEIGHT / 2}" dominant-baseline="central" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif" font-size="12" font-weight="800" fill="${colors.textOnPrimary}">${escapeXml(label)}</text>`,
+    `<path transform="translate(${PILL_PADDING} ${iconTop}) scale(${iconScale})" d="${ROUTE_STOP_PATHS[stop]}" fill="${colors.textOnPrimary}" fill-rule="evenodd"/>`,
+    `<text x="${PILL_PADDING + ICON_SIZE + ICON_GAP + textWidth / 2}" y="${PILL_HEIGHT / 2}" dominant-baseline="central" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif" font-size="12" font-weight="800" fill="${colors.textOnPrimary}">${escapeXml(label)}</text>`,
     '</svg>',
   ].join('');
 
@@ -213,8 +222,8 @@ export function RouteMapView({
             }),
           );
         }
-        if (start) overlays.push(drawLabelPin(built, start, startTitle, startLabel, colors.success));
-        if (end) overlays.push(drawLabelPin(built, end, endTitle, endLabel, colors.danger));
+        if (start) overlays.push(drawLabelPin(built, start, startTitle, startLabel, 'pickup'));
+        if (end) overlays.push(drawLabelPin(built, end, endTitle, endLabel, 'dropoff'));
         fitTo(map, framedPoints(routeRef.current));
         builtRef.current = built;
         setMapVersion((version) => version + 1);

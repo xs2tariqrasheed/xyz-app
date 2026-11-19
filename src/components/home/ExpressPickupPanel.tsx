@@ -61,7 +61,7 @@ export function ExpressPickupPanel({ style }: ExpressPickupPanelProps) {
             options={places}
             value={pickup}
             onChange={setPickup}
-            markerColor={colors.primary[600]}
+            stop="pickup"
           />
 
           <LocationSelect
@@ -69,7 +69,7 @@ export function ExpressPickupPanel({ style }: ExpressPickupPanelProps) {
             options={places}
             value={dropoff}
             onChange={setDropoff}
-            markerColor={colors.accent}
+            stop="dropoff"
             hint={sameEnds ? RESERVATION_MESSAGES.EXPRESS_SAME_ENDS : undefined}
           />
 

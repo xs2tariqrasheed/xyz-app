@@ -1,17 +1,18 @@
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Field } from '@/components/ui/Field';
-import { PinGlyph, TickGlyph } from '@/components/ui/Glyph';
+import { TickGlyph } from '@/components/ui/Glyph';
+import { RouteStopGlyph } from '@/components/ui/RouteStopGlyph';
 import type { AddressSuggestion } from '@/services/places';
-import { colors, radii, space } from '@/theme';
+import { colors, radii, space, type RouteStop } from '@/theme';
 
 export type LocationSelectProps = {
   label: string;
   options: readonly AddressSuggestion[];
   value: AddressSuggestion | null;
   onChange: (option: AddressSuggestion) => void;
-  /** Pin colour, matching the marker this end of the ride uses on the map. */
-  markerColor?: string;
+  /** Which end of the ride this picks — sets the row icon, matching the map's marker. */
+  stop: RouteStop;
   hint?: string;
   style?: StyleProp<ViewStyle>;
 };
@@ -28,7 +29,7 @@ export function LocationSelect({
   options,
   value,
   onChange,
-  markerColor = colors.primary[600],
+  stop,
   hint,
   style,
 }: LocationSelectProps) {
@@ -60,7 +61,7 @@ export function LocationSelect({
                   pressed && !selected ? styles.rowPressed : null,
                 ]}
               >
-                <PinGlyph color={selected ? markerColor : colors.textDisabled} size={16} />
+                <RouteStopGlyph stop={stop} color={selected ? undefined : colors.textDisabled} size={16} />
 
                 <View style={styles.rowText}>
                   <Text style={[styles.primary, selected ? styles.primarySelected : null]} numberOfLines={1}>

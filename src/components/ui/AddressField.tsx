@@ -15,18 +15,19 @@ import {
 } from 'react-native';
 
 import { Field } from '@/components/ui/Field';
+import { RouteStopGlyph } from '@/components/ui/RouteStopGlyph';
 import { ADDRESS_FIELD_MESSAGES } from '@/constants/messages';
 import { useAddressSuggestions } from '@/hooks/useAddressSuggestions';
 import { formatAddress, MIN_QUERY_LENGTH, type AddressSuggestion } from '@/services/places';
-import { colors, focusedFieldStyle, nativeFocusRingReset, radii, shadowValues, space } from '@/theme';
+import { colors, focusedFieldStyle, nativeFocusRingReset, radii, shadowValues, space, type RouteStop } from '@/theme';
 
 export type AddressFieldProps = {
   label: string;
   placeholder: string;
   value: AddressSuggestion | null;
   onChange: (address: AddressSuggestion | null) => void;
-  /** Colour of the dot in the leading well; matches the pin on the map. */
-  markerColor: string;
+  /** Which end of the ride this field sets — picks the icon in the leading well, matching the map's pin. */
+  stop: RouteStop;
   required?: boolean;
   hint?: string;
   /** Fired when the text input takes focus — lets a parent highlight a group. */
@@ -84,7 +85,7 @@ export function AddressField({
   placeholder,
   value,
   onChange,
-  markerColor,
+  stop,
   required,
   hint,
   onFocus,
@@ -188,7 +189,7 @@ export function AddressField({
       <Field label={label} required={required} hint={hint} error={fieldError}>
         <View style={[styles.control, focused ? styles.controlFocused : null]}>
           <View style={styles.marker}>
-            <View style={[styles.markerDot, { backgroundColor: markerColor }]} />
+            <RouteStopGlyph stop={stop} size={18} />
           </View>
 
           <TextInput
@@ -335,7 +336,6 @@ const styles = StyleSheet.create({
   },
   controlFocused: focusedFieldStyle,
   marker: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
-  markerDot: { width: 12, height: 12, borderRadius: radii.pill },
   input: { ...nativeFocusRingReset, flex: 1, fontSize: 15, color: colors.textStrong },
   clear: {
     width: 24,
