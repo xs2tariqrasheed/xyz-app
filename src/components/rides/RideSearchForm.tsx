@@ -106,7 +106,7 @@ export function RideSearchForm({
             size="lg"
             disabled={!canReset || searching}
             onPress={onReset}
-            style={wide ? null : styles.actionFull}
+            style={wide ? null : styles.actionReset}
           />
         ) : null}
         <Button
@@ -114,7 +114,7 @@ export function RideSearchForm({
           size="lg"
           disabled={invalidRange || searching}
           onPress={onSubmit}
-          style={wide ? null : styles.actionFull}
+          style={wide ? null : onReset ? styles.actionSearch : styles.actionFull}
         />
       </View>
     </View>
@@ -144,4 +144,8 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: space.md },
   actionsWide: { justifyContent: 'flex-end' },
   actionFull: { flex: 1 },
+  // Phones and small tablets: Reset takes a quarter of the row, Search the rest.
+  // Reset's padding is trimmed so its label still fits that narrow quarter.
+  actionReset: { flex: 1, paddingHorizontal: space.sm },
+  actionSearch: { flex: 3 },
 });
