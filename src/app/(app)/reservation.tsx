@@ -97,7 +97,7 @@ export default function MakeReservationTopStepsScreen() {
   const { session } = useAuth();
   const loginId = session?.loginId ?? '';
   const reservation = useReservation();
-  const { draft, mode, editing, stepIndex, receipt, submitting, authorising } = reservation;
+  const { draft, mode, editing, stepIndex, focusSection, receipt, submitting, authorising } = reservation;
 
   // A single "now" for the screen, so the calendar floor and the expiry check agree.
   const [today] = useState(() => new Date());
@@ -159,6 +159,9 @@ export default function MakeReservationTopStepsScreen() {
   const onReceipt = stepIndex === RECEIPT;
   const onPreview = stepIndex === PREVIEW;
   const editMode = mode === 'edit';
+  // An edit opened from one section's Edit on Reservation Info shows that
+  // section alone and saves straight from it.
+  const focused = editMode && focusSection !== null;
   const busy = checking || submitting || authorising;
   // Continue waits until the step's required fields are filled; Preview's
   // Book re-checks every step itself and sends the customer to the first gap.
@@ -182,7 +185,7 @@ export default function MakeReservationTopStepsScreen() {
   // The browser's (and Android's) Back returns to the previous section rather
   // than leaving the form. Once booked, the receipt has nothing to go back to.
   useSectionBackNavigation({
-    canGoBack: stepIndex > 0 && !onReceipt,
+    canGoBack: stepIndex > 0 && !onReceipt && !focused,
     onBack: () => {
       if (!busy) goTo(stepIndex - 1);
     },
@@ -287,6 +290,54 @@ export default function MakeReservationTopStepsScreen() {
     goTo(stepIndex + 1);
   };
 
+  /** A one-section edit: check it, then save the whole reservation and go back to its details. */
+  const saveSection = async () => {
+    if (!editing) return;
+    setBanner(null);
+
+    // As on Continue: a stop whose lookup failed is looked up again first.
+    if (stepIndex === ADDRESS) {
+      const { addresses } = draft;
+      const retry = (
+        [
+          ['pickup', addresses.pickup, addresses.pickupLeg],
+          ['destination', addresses.destination, addresses.destinationLeg],
+        ] as const
+      ).filter(([, suggestion, leg]) => suggestion && leg.lookup === 'failed');
+      if (retry.length > 0) {
+        for (const [leg, suggestion] of retry) reservation.selectPlace(leg, suggestion);
+        return;
+      }
+    }
+
+    const { errors: next, firstBad } = checkAll();
+    if (firstBad !== null) {
+      setErrors(next);
+      // The stored reservation fails a check in another section: open that one
+      // rather than saving something known to be invalid.
+      if (firstBad !== stepIndex) {
+        reservation.setFocusSection(RESERVATION_SECTIONS[firstBad].id);
+        scrollRef.current?.scrollTo({ y: 0, animated: true });
+        setBanner({ title: RESERVATION_MESSAGES.SAVE_FAILED_TITLE, message: RESERVATION_MESSAGES.FIX_SECTION_BEFORE_SAVE });
+      }
+      return;
+    }
+    setErrors(NO_ERRORS);
+
+    try {
+      await reservation.submit();
+    } catch (error) {
+      showError(error, RESERVATION_MESSAGES.SAVE_FAILED_TITLE);
+      scrollRef.current?.scrollTo({ y: 0, animated: true });
+      return;
+    }
+    // Back to the details it was opened from (or onto them, if they are not in the stack).
+    router.dismissTo({
+      pathname: '/reservation-info',
+      params: { rideno: editing.reservationNumber, updated: '1' },
+    });
+  };
+
   const continueLabel = onPreview
     ? submitting
       ? editMode
@@ -327,7 +378,7 @@ export default function MakeReservationTopStepsScreen() {
       <AppHeader
         // On a later step, back is the step before; on the first it leaves the form.
         back={
-          stepIndex > 0 && !onReceipt
+          stepIndex > 0 && !onReceipt && !focused
             ? {
                 label: RESERVATION_SECTIONS[stepIndex - 1].short,
                 onPress: () => {
@@ -337,7 +388,13 @@ export default function MakeReservationTopStepsScreen() {
             : undefined
         }
         title={editMode ? RESERVATION_MESSAGES.EDIT_SCREEN_TITLE : RESERVATION_MESSAGES.SCREEN_TITLE}
-        subtitle={editMode ? RESERVATION_MESSAGES.EDIT_SCREEN_SUBTITLE : RESERVATION_MESSAGES.SCREEN_SUBTITLE}
+        subtitle={
+          focused
+            ? undefined
+            : editMode
+              ? RESERVATION_MESSAGES.EDIT_SCREEN_SUBTITLE
+              : RESERVATION_MESSAGES.SCREEN_SUBTITLE
+        }
         trailing={
           draft.info.isLive && !onReceipt ? (
             <Badge label={RESERVATION_MESSAGES.LIVE_BADGE} tone="accent" pulse />
@@ -357,11 +414,13 @@ export default function MakeReservationTopStepsScreen() {
         >
           <View style={styles.page}>
             <RefreshFailedNotice />
-            <StepTabs
-              activeIndex={stepIndex}
-              onSelect={onReceipt || busy ? undefined : goTo}
-              compact={!roomy}
-            />
+            {focused ? null : (
+              <StepTabs
+                activeIndex={stepIndex}
+                onSelect={onReceipt || busy ? undefined : goTo}
+                compact={!roomy}
+              />
+            )}
 
             <View style={[styles.columns, wide ? styles.columnsWide : null]}>
               <View style={styles.formColumn}>
@@ -385,7 +444,7 @@ export default function MakeReservationTopStepsScreen() {
                   </View>
                 ) : null}
 
-                <SectionCard step={stepIndex + 1} title={section.title} state="active">
+                <SectionCard step={focused ? undefined : stepIndex + 1} title={section.title} state="active">
                   {section.id === 'passenger' ? (
                     passengerPending ? (
                       <LoadingIndicator label={RESERVATION_MESSAGES.PASSENGER_LOADING} />
@@ -459,14 +518,30 @@ export default function MakeReservationTopStepsScreen() {
               {/* Narrow screens keep the same panel, stacked under the form.
                   The preview is itself the summary, so it drops the column
                   rather than saying everything twice. */}
-              {onPreview ? null : <View style={wide ? styles.summaryColumn : null}>{summary}</View>}
+              {onPreview || focused ? null : <View style={wide ? styles.summaryColumn : null}>{summary}</View>}
             </View>
           </View>
         </ScreenScrollView>
 
         <View style={[styles.actionBar, { paddingBottom: insets.bottom + space.md }]}>
           <View style={[styles.actionInner, roomy ? styles.actionInnerWide : null]}>
-            {onReceipt ? (
+            {focused ? (
+              <>
+                <Button
+                  label={RESERVATION_MESSAGES.CANCEL_EDIT}
+                  variant="outline"
+                  disabled={busy}
+                  onPress={() => router.back()}
+                />
+                <Button
+                  label={submitting ? RESERVATION_MESSAGES.SAVING : busy ? RESERVATION_MESSAGES.CHECKING : RESERVATION_MESSAGES.SAVE_CHANGES}
+                  size="lg"
+                  disabled={busy || !stepReady}
+                  onPress={() => void saveSection()}
+                  style={roomy ? null : styles.continue}
+                />
+              </>
+            ) : onReceipt ? (
               <Button
                 label={RESERVATION_MESSAGES.NEW_RESERVATION}
                 size="lg"

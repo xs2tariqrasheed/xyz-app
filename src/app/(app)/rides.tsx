@@ -158,13 +158,11 @@ function RideHistory({
   earliest: Date;
   onAction: (action: RideAction, ride: Ride) => void;
 }) {
-  const [filters, setFilters] = useState<RideSearchFormValue>(() => ({
-    from: addDays(startOfDay(today), -HISTORY_DEFAULT_DAYS),
-    to: startOfDay(today),
-    paymentMethod: 'all',
-  }));
+  const [defaults] = useState(() => defaultFilters(today));
+  const [filters, setFilters] = useState<RideSearchFormValue>(defaults);
   // The search that ran — the list and its header only follow the form on Search.
   const [searched, setSearched] = useState(filters);
+  const sameFilters = (a: RideSearchFormValue, b: RideSearchFormValue) => JSON.stringify(a) === JSON.stringify(b);
 
   const { data, isLoading, isError, refetch } = useFetchData(
     ACTION_CODES.ALL_ORDERS,
@@ -182,9 +180,15 @@ function RideHistory({
         onChange={setFilters}
         onSubmit={() => {
           // Same inputs → same request key, so an unchanged search refetches explicitly.
-          if (JSON.stringify(filters) === JSON.stringify(searched)) refetch();
+          if (sameFilters(filters, searched)) refetch();
           setSearched(filters);
         }}
+        onReset={() => {
+          setFilters(defaults);
+          if (sameFilters(searched, defaults)) refetch();
+          else setSearched(defaults);
+        }}
+        canReset={!sameFilters(filters, defaults) || !sameFilters(searched, defaults)}
         today={today}
         earliest={earliest}
         searching={isLoading}
@@ -201,6 +205,15 @@ function RideHistory({
       />
     </>
   );
+}
+
+/** The history search a visit starts with: the last few weeks, every payment method. */
+function defaultFilters(today: Date): RideSearchFormValue {
+  return {
+    from: addDays(startOfDay(today), -HISTORY_DEFAULT_DAYS),
+    to: startOfDay(today),
+    paymentMethod: 'all',
+  };
 }
 
 /** Upcoming | History — a two-way switch, the same on every platform. */

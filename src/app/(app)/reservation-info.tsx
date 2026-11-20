@@ -16,6 +16,7 @@ import {
 } from '@/components/reservation/info/ReservationActions';
 import { CancelReservationSheet } from '@/components/rides/CancelReservationSheet';
 import { RideQuestionSheet } from '@/components/rides/RideQuestionSheet';
+import type { ReservationSectionId } from '@/components/reservation/sections';
 import { RideStatusBadge } from '@/components/rides/RideStatusBadge';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -53,11 +54,11 @@ type Notice = { tone: 'success' | 'danger'; message: string } | null;
  * stored on it (`RES.S.LOAD_RESERVATION_COLUMN_SINGLE_VALUE`).
  */
 export default function ReservationInfoScreen() {
-  const { rideno } = useLocalSearchParams<{ rideno?: string }>();
+  const { rideno, updated } = useLocalSearchParams<{ rideno?: string; updated?: string }>();
   const reservationNumber = typeof rideno === 'string' ? rideno.trim() : '';
 
   if (reservationNumber) {
-    return <LoadedReservation key={reservationNumber} reservationNumber={reservationNumber} />;
+    return <LoadedReservation key={reservationNumber} reservationNumber={reservationNumber} updated={updated === '1'} />;
   }
 
   return (
@@ -85,7 +86,7 @@ function InfoScreen({
   );
 }
 
-function LoadedReservation({ reservationNumber }: { reservationNumber: string }) {
+function LoadedReservation({ reservationNumber, updated }: { reservationNumber: string; updated: boolean }) {
   const { session } = useAuth();
   const loginId = session?.loginId ?? '';
   const router = useRouter();
@@ -102,6 +103,20 @@ function LoadedReservation({ reservationNumber }: { reservationNumber: string })
 
   const { record, failureMessage, isLoading, refetch } = useReservationRecord(reservationNumber);
   const vehicleTypes = useVehicleTypes();
+
+  // Back from a one-section edit that saved: say so (adjusted during render,
+  // so the notice is in the next paint), then reload the record and drop the
+  // flag so a refresh does not say it again.
+  const [seenUpdated, setSeenUpdated] = useState(false);
+  if (updated !== seenUpdated) {
+    setSeenUpdated(updated);
+    if (updated) setNotice({ tone: 'success', message: RESERVATION_MESSAGES.RECEIPT_UPDATED });
+  }
+  useEffect(() => {
+    if (!updated) return;
+    void refetch();
+    router.setParams({ updated: undefined });
+  }, [updated, refetch, router]);
 
   // The notice heads the page; the customer may have acted from the bottom of it.
   useEffect(() => {
@@ -136,7 +151,9 @@ function LoadedReservation({ reservationNumber }: { reservationNumber: string })
   const trackable = !cancelled;
   const hasVoucher = hasVoucherNumber(record);
   const hasReceipt = hasRideReceipt(record);
-  const editSection = upcoming ? () => void opener.open(record.reservationNumber, 'edit') : undefined;
+  // Each card's Edit opens that section on its own; the action bar's Edit opens the full wizard.
+  const editSection = (section: ReservationSectionId) =>
+    upcoming ? () => void opener.open(record.reservationNumber, 'edit', section) : undefined;
   const { preferences, billing } = record;
   const carTypeLabel = findVehicleType(vehicleTypes.items, preferences.carType)?.label ?? '';
   const opening = opener.openingId !== null;
@@ -180,7 +197,7 @@ function LoadedReservation({ reservationNumber }: { reservationNumber: string })
       {notice ? <Alert tone={notice.tone} message={notice.message} /> : null}
       {opener.error ? <Alert tone="danger" message={opener.error} /> : null}
 
-      <InfoCard title={RESERVATION_INFO_MESSAGES.PASSENGER_TITLE} onEdit={editSection}>
+      <InfoCard title={RESERVATION_INFO_MESSAGES.PASSENGER_TITLE} onEdit={editSection('passenger')}>
         <InfoColumns
           left={
             <InfoList>
@@ -203,7 +220,7 @@ function LoadedReservation({ reservationNumber }: { reservationNumber: string })
       </InfoCard>
 
       <SplitInfoCard
-        onEdit={editSection}
+        onEdit={editSection('address')}
         left={{ title: RESERVATION_INFO_MESSAGES.PICKUP_ADDRESS_TITLE, content: <StopPane stop={record.pickup} pickup /> }}
         right={{
           title: RESERVATION_INFO_MESSAGES.DESTINATION_ADDRESS_TITLE,
@@ -211,7 +228,7 @@ function LoadedReservation({ reservationNumber }: { reservationNumber: string })
         }}
       />
 
-      <InfoCard title={RESERVATION_INFO_MESSAGES.BILLING_TITLE} onEdit={editSection}>
+      <InfoCard title={RESERVATION_INFO_MESSAGES.BILLING_TITLE} onEdit={editSection('billing')}>
         <InfoColumns
           divider
           left={
@@ -244,7 +261,7 @@ function LoadedReservation({ reservationNumber }: { reservationNumber: string })
 
       <DriverCard record={record} carTypeLabel={carTypeLabel} />
 
-      <InfoCard title={RESERVATION_INFO_MESSAGES.PREFERENCES_TITLE} onEdit={editSection}>
+      <InfoCard title={RESERVATION_INFO_MESSAGES.PREFERENCES_TITLE} onEdit={editSection('preferences')}>
         <InfoColumns
           left={
             <InfoList>

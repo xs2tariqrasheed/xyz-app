@@ -20,6 +20,10 @@ export type RideSearchFormProps = {
   value: RideSearchFormValue;
   onChange: (next: RideSearchFormValue) => void;
   onSubmit: () => void;
+  /** Puts the filters back to their defaults and runs that search. Omit to hide Reset. */
+  onReset?: () => void;
+  /** False while the filters and the last search are already the defaults. */
+  canReset?: boolean;
   /** "Now" — the calendar's today marker and the ceiling on the from date. */
   today: Date;
   /** Earliest bookable history. Rides older than this are not kept. */
@@ -27,11 +31,13 @@ export type RideSearchFormProps = {
   searching?: boolean;
 };
 
-/** The filter bar: a date range, a payment method and the search action. */
+/** The filter bar: a date range, a payment method, and the search and reset actions. */
 export function RideSearchForm({
   value,
   onChange,
   onSubmit,
+  onReset,
+  canReset,
   today,
   earliest,
   searching,
@@ -93,12 +99,22 @@ export function RideSearchForm({
       ) : null}
 
       <View style={[styles.actions, wide ? styles.actionsWide : null]}>
+        {onReset ? (
+          <Button
+            label={RIDES_MESSAGES.RESET}
+            variant="outline"
+            size="lg"
+            disabled={!canReset || searching}
+            onPress={onReset}
+            style={wide ? null : styles.actionFull}
+          />
+        ) : null}
         <Button
           label={searching ? RIDES_MESSAGES.SEARCHING : RIDES_MESSAGES.SEARCH}
           size="lg"
           disabled={invalidRange || searching}
           onPress={onSubmit}
-          style={wide ? null : styles.submitFull}
+          style={wide ? null : styles.actionFull}
         />
       </View>
     </View>
@@ -125,7 +141,7 @@ const styles = StyleSheet.create({
 
   error: { color: colors.danger, fontSize: 13, lineHeight: 18 },
 
-  actions: { flexDirection: 'row' },
+  actions: { flexDirection: 'row', gap: space.md },
   actionsWide: { justifyContent: 'flex-end' },
-  submitFull: { flex: 1 },
+  actionFull: { flex: 1 },
 });

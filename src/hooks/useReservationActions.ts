@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import type { ReservationSectionId } from '@/components/reservation/sections';
 import { ACTION_CODES, GATEWAY_VIEW_NAME } from '@/constants/actionCodes';
 import { RIDES_MESSAGES } from '@/constants/messages';
 import { useAuth } from '@/context/AuthContext';
@@ -33,7 +34,8 @@ export function useOpenReservation() {
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const open = async (reservationNumber: string, mode: Exclude<DraftMode, 'new'>) => {
+  /** `section` opens an edit on that one section only; without it the full wizard opens. */
+  const open = async (reservationNumber: string, mode: Exclude<DraftMode, 'new'>, section?: ReservationSectionId) => {
     if (!session || openingId) return;
     setOpeningId(reservationNumber);
     setError(null);
@@ -45,7 +47,7 @@ export function useOpenReservation() {
       );
       const record = toReservationRecord(response);
       if (!record) throw new ReservationError(RIDES_MESSAGES.LOAD_RESERVATION_FAILED);
-      startFrom(record, mode);
+      startFrom(record, mode, section);
       router.navigate('/reservation');
     } catch (failure) {
       setError(actionErrorMessage(failure));

@@ -15,7 +15,7 @@ import {
   type LegDetails,
   type RideAddressInfoValue,
 } from '@/components/reservation/RideAddressInfoSection';
-import { sectionIndex } from '@/components/reservation/sections';
+import { type ReservationSectionId, sectionIndex } from '@/components/reservation/sections';
 import { ACTION_CODES, GATEWAY_VIEW_NAME } from '@/constants/actionCodes';
 import { RESERVATION_MESSAGES } from '@/constants/messages';
 import { useAuth } from '@/context/AuthContext';
@@ -86,6 +86,12 @@ export type ReservationContextValue = {
   /** The wizard step to show. */
   stepIndex: number;
   setStepIndex: (index: number) => void;
+  /**
+   * The one section an edit opened on, from that section's Edit on Reservation
+   * Info; `null` for the full step-by-step wizard.
+   */
+  focusSection: ReservationSectionId | null;
+  setFocusSection: (section: ReservationSectionId) => void;
   setInfo: (next: PassengerRideInfoValue) => void;
   setAddresses: (next: RideAddressInfoValue) => void;
   setBilling: (next: BillingMethodValue) => void;
@@ -95,8 +101,8 @@ export type ReservationContextValue = {
   startNew: () => void;
   /** Express Checkout: a ready-now ride between two saved places, opened on the preview. */
   startExpress: (pickup: AddressSuggestion, dropoff: AddressSuggestion) => void;
-  /** An edit, return trip or repeat of a loaded reservation. */
-  startFrom: (record: ReservationRecord, mode: Exclude<DraftMode, 'new'>) => void;
+  /** An edit, return trip or repeat of a loaded reservation; an edit may open on one section only. */
+  startFrom: (record: ReservationRecord, mode: Exclude<DraftMode, 'new'>, focus?: ReservationSectionId) => void;
   /** After a booking: the way back, from the receipt. */
   startReturnLeg: () => void;
   /**
@@ -130,6 +136,8 @@ const SIGNED_OUT: ReservationContextValue = {
   editing: null,
   stepIndex: 0,
   setStepIndex: () => undefined,
+  focusSection: null,
+  setFocusSection: () => undefined,
   setInfo: () => undefined,
   setAddresses: () => undefined,
   setBilling: () => undefined,
@@ -217,6 +225,7 @@ type DraftState = {
   mode: DraftMode;
   editing: ReservationRecord | null;
   stepIndex: number;
+  focusSection: ReservationSectionId | null;
   receipt: ReservationReceipt | null;
   /** {@link billingKey} of the last billing the server accepted. */
   billingVerified: string | null;
@@ -272,6 +281,7 @@ function SignedInReservationProvider({ loginId, children }: { loginId: string; c
     mode: 'new',
     editing: null,
     stepIndex: 0,
+    focusSection: null,
     receipt: null,
     billingVerified: null,
   }));
@@ -397,6 +407,7 @@ function SignedInReservationProvider({ loginId, children }: { loginId: string; c
       mode: 'new',
       editing: null,
       stepIndex: 0,
+      focusSection: null,
       receipt: null,
       billingVerified: null,
       ...next,
@@ -417,13 +428,16 @@ function SignedInReservationProvider({ loginId, children }: { loginId: string; c
     selectPlace('destination', dropoff);
   };
 
-  const startFrom = (record: ReservationRecord, mode: Exclude<DraftMode, 'new'>) => {
+  const startFrom = (record: ReservationRecord, mode: Exclude<DraftMode, 'new'>, focus?: ReservationSectionId) => {
     const now = new Date();
+    const focusSection = mode === 'edit' && focus ? focus : null;
     reset({
       createdAt: now,
       draft: recordToDraft(record, mode, freshDraft(now, profileRef.current), now),
       mode,
       editing: mode === 'edit' ? record : null,
+      focusSection,
+      stepIndex: focusSection ? sectionIndex(focusSection) : 0,
     });
   };
 
@@ -619,7 +633,8 @@ function SignedInReservationProvider({ loginId, children }: { loginId: string; c
           ...current,
           draft: { ...currentDraft, billing: withoutCardSecrets(currentDraft.billing) },
           receipt,
-          stepIndex: RECEIPT_STEP,
+          // A one-section edit leaves for the reservation's details instead of the receipt step.
+          stepIndex: current.focusSection ? current.stepIndex : RECEIPT_STEP,
         };
       });
       return receipt;
@@ -635,6 +650,9 @@ function SignedInReservationProvider({ loginId, children }: { loginId: string; c
     editing: state.editing,
     stepIndex: state.stepIndex,
     setStepIndex: (stepIndex) => setState((current) => ({ ...current, stepIndex })),
+    focusSection: state.focusSection,
+    setFocusSection: (focusSection) =>
+      setState((current) => ({ ...current, focusSection, stepIndex: sectionIndex(focusSection) })),
     setInfo: (info) => updateDraft((current) => ({ ...current, info })),
     setAddresses: (addresses) => updateDraft((current) => ({ ...current, addresses })),
     setBilling: (billing) => updateDraft((current) => ({ ...current, billing })),

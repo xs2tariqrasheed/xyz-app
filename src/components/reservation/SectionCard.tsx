@@ -8,8 +8,11 @@ import { colors, radii, shadowValues, space } from '@/theme';
 export type SectionState = 'active' | 'complete' | 'upcoming';
 
 export type SectionCardProps = {
-  /** 1-based position, shown in the leading circle. */
-  step: number;
+  /**
+   * 1-based position, shown in the leading circle. Omit for a section shown on
+   * its own (a one-section edit): no step circle and no state badge.
+   */
+  step?: number;
   title: string;
   state: SectionState;
   /** Makes the header tappable — used to reopen a finished section. */
@@ -38,15 +41,17 @@ export function SectionCard({ step, title, state, onPress, children }: SectionCa
       >
         {({ pressed }) => (
           <View style={[styles.header, pressed && onPress ? styles.headerPressed : null]}>
-            <View style={[styles.step, active ? styles.stepActive : null]}>
-              <Text style={[styles.stepLabel, active ? styles.stepLabelActive : null]}>{step}</Text>
-            </View>
+            {step === undefined ? null : (
+              <View style={[styles.step, active ? styles.stepActive : null]}>
+                <Text style={[styles.stepLabel, active ? styles.stepLabelActive : null]}>{step}</Text>
+              </View>
+            )}
 
             <View style={styles.headerText}>
               <Text style={[styles.title, active ? null : styles.titleIdle]}>{title}</Text>
             </View>
 
-            <Badge label={badge.label} tone={badge.tone} />
+            {step === undefined ? null : <Badge label={badge.label} tone={badge.tone} />}
             {onPress ? <ChevronGlyph direction="down" color={colors.textMuted} size={7} /> : null}
           </View>
         )}

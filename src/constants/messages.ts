@@ -633,6 +633,9 @@ export const RESERVATION_MESSAGES = {
   BOOKING: 'Booking…',
   SAVE_CHANGES: 'Save changes',
   SAVING: 'Saving…',
+  CANCEL_EDIT: 'Cancel',
+  /** A one-section edit found a problem in another section of the stored reservation. */
+  FIX_SECTION_BEFORE_SAVE: 'Please complete this section before saving your changes.',
   CHECKING: 'Checking…',
   NEW_RESERVATION: 'New reservation',
   LIVE_BADGE: 'LIVE CALL',
@@ -907,6 +910,7 @@ export const RIDES_MESSAGES = {
   PAYMENT_METHOD: 'Payment method',
   SEARCH: 'Search',
   SEARCHING: 'Searching…',
+  RESET: 'Reset',
   RESULTS_TITLE: 'Ride history',
   RESULTS_COUNT: (count: number, newestFirst: boolean) =>
     `${count} ${count === 1 ? 'ride' : 'rides'}${newestFirst ? ', newest first' : ''}`,
