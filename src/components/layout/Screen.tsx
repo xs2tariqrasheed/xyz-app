@@ -1,4 +1,5 @@
 import { KeyboardAvoidingView, Platform, type ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppHeader, type AppHeaderProps } from '@/components/nav/AppHeader';
 import { colors, contentMaxWidth, space } from '@/theme';
@@ -12,6 +13,8 @@ export type ScreenProps = AppHeaderProps & {
   scrollRef?: React.Ref<ScrollView>;
   /** Pull down to reload (on by default). Off for screens with nothing to load. */
   refreshable?: boolean;
+  /** A bar pinned under the scrolling content, e.g. a phone's action bar. */
+  footer?: React.ReactNode;
 };
 
 /**
@@ -21,7 +24,9 @@ export type ScreenProps = AppHeaderProps & {
  * Screens with their own sticky footer (the reservation form) compose
  * `AppHeader` directly instead.
  */
-export function Screen({ children, scrollRef, refreshable, ...header }: ScreenProps) {
+export function Screen({ children, scrollRef, refreshable, footer, ...header }: ScreenProps) {
+  const insets = useSafeAreaInsets();
+
   return (
     <View style={styles.root}>
       <AppHeader {...header} />
@@ -41,6 +46,12 @@ export function Screen({ children, scrollRef, refreshable, ...header }: ScreenPr
             {children}
           </View>
         </ScreenScrollView>
+
+        {footer ? (
+          <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
+            <View style={styles.footerInner}>{footer}</View>
+          </View>
+        ) : null}
       </KeyboardAvoidingView>
     </View>
   );
@@ -51,4 +62,12 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingTop: space.xl, paddingBottom: space.xxl },
   page: { width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center', gap: space.lg },
+  footer: {
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingHorizontal: space.lg,
+    paddingTop: space.md,
+  },
+  footerInner: { width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center' },
 });

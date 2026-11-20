@@ -24,7 +24,8 @@ export type SheetProps = {
   title: string;
   subtitle?: string;
   onClose: () => void;
-  onConfirm: () => void;
+  /** Omit for a sheet of choices that act on their own; the footer then shows only the dismiss button. */
+  onConfirm?: () => void;
   confirmLabel?: string;
   /** `danger` for a destructive confirm, e.g. deleting a saved address. */
   confirmVariant?: ButtonVariant;
@@ -106,12 +107,14 @@ export function Sheet({
               </Text>
               <View style={styles.footerActions}>
                 <Button label={dismissLabel} variant="ghost" onPress={onClose} />
-                <Button
-                  label={confirmLabel}
-                  variant={confirmVariant}
-                  disabled={confirmDisabled}
-                  onPress={onConfirm}
-                />
+                {onConfirm ? (
+                  <Button
+                    label={confirmLabel}
+                    variant={confirmVariant}
+                    disabled={confirmDisabled}
+                    onPress={onConfirm}
+                  />
+                ) : null}
               </View>
             </View>
           </View>

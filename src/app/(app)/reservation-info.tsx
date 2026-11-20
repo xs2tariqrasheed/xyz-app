@@ -1,13 +1,19 @@
 import * as Linking from 'expo-linking';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, type ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { InfoCard, SplitInfoCard } from '@/components/reservation/info/InfoCard';
 import { DriverCard } from '@/components/reservation/info/DriverCard';
 import { InfoColumns, InfoList, RecordRow } from '@/components/reservation/info/InfoRow';
 import { MessagesCard } from '@/components/reservation/info/MessagesCard';
+import {
+  type InfoAction,
+  mainActionKey,
+  ReservationActionBar,
+  ReservationActionRow,
+} from '@/components/reservation/info/ReservationActions';
 import { CancelReservationSheet } from '@/components/rides/CancelReservationSheet';
 import { RideQuestionSheet } from '@/components/rides/RideQuestionSheet';
 import { RideStatusBadge } from '@/components/rides/RideStatusBadge';
@@ -34,7 +40,7 @@ import {
 import { hasRideReceipt, hasVoucherNumber } from '@/services/rideDocument';
 import { openRateRide } from '@/services/rateRide';
 import { findVehicleType } from '@/services/vehicleTypes';
-import { breakpoints, colors, space } from '@/theme';
+import { breakpoints, colors, radii, shadowValues, space } from '@/theme';
 import { formatClockTime, formatSlashDate } from '@/utils/datetime';
 import { formatIntlPhone, formatUsPhone } from '@/utils/phone';
 
@@ -50,14 +56,31 @@ export default function ReservationInfoScreen() {
   const { rideno } = useLocalSearchParams<{ rideno?: string }>();
   const reservationNumber = typeof rideno === 'string' ? rideno.trim() : '';
 
+  if (reservationNumber) {
+    return <LoadedReservation key={reservationNumber} reservationNumber={reservationNumber} />;
+  }
+
   return (
-    <Screen title={RESERVATION_INFO_MESSAGES.SCREEN_TITLE}>
+    <InfoScreen>
+      <Alert tone="info" message={RESERVATION_INFO_MESSAGES.NOT_FOUND} />
+    </InfoScreen>
+  );
+}
+
+/** The page frame; a phone gets the actions as a bar pinned under it. */
+function InfoScreen({
+  children,
+  footer,
+  scrollRef,
+}: {
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+  scrollRef?: React.Ref<ScrollView>;
+}) {
+  return (
+    <Screen title={RESERVATION_INFO_MESSAGES.SCREEN_TITLE} footer={footer} scrollRef={scrollRef}>
       <Stack.Screen options={{ title: RESERVATION_INFO_MESSAGES.SCREEN_TITLE }} />
-      {reservationNumber ? (
-        <LoadedReservation key={reservationNumber} reservationNumber={reservationNumber} />
-      ) : (
-        <Alert tone="info" message={RESERVATION_INFO_MESSAGES.NOT_FOUND} />
-      )}
+      {children}
     </Screen>
   );
 }
@@ -68,8 +91,10 @@ function LoadedReservation({ reservationNumber }: { reservationNumber: string })
   const router = useRouter();
   const { width } = useWindowDimensions();
   const roomy = width >= breakpoints.sm;
+  const compact = width < breakpoints.md;
 
   const now = useScreenClock();
+  const scrollRef = useRef<ScrollView>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [cancelling, setCancelling] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -78,22 +103,29 @@ function LoadedReservation({ reservationNumber }: { reservationNumber: string })
   const { record, failureMessage, isLoading, refetch } = useReservationRecord(reservationNumber);
   const vehicleTypes = useVehicleTypes();
 
+  // The notice heads the page; the customer may have acted from the bottom of it.
+  useEffect(() => {
+    if (notice) scrollRef.current?.scrollTo({ y: 0, animated: true });
+  }, [notice]);
+
   if (isLoading) {
     return (
-      <View style={styles.state}>
-        <ActivityIndicator color={colors.primary[600]} />
-      </View>
+      <InfoScreen>
+        <View style={styles.state}>
+          <ActivityIndicator color={colors.primary[600]} />
+        </View>
+      </InfoScreen>
     );
   }
 
   if (failureMessage || !record) {
     return (
-      <>
+      <InfoScreen>
         <Alert tone="danger" title={RESERVATION_INFO_MESSAGES.LOAD_FAILED_TITLE} message={failureMessage ?? ''} />
-        <View style={[styles.actions, roomy ? styles.actionsWide : null]}>
+        <View style={[styles.retry, roomy ? styles.retryWide : null]}>
           <Button label={RESERVATION_INFO_MESSAGES.RETRY} onPress={refetch} />
         </View>
-      </>
+      </InfoScreen>
     );
   }
 
@@ -107,12 +139,41 @@ function LoadedReservation({ reservationNumber }: { reservationNumber: string })
   const editSection = upcoming ? () => void opener.open(record.reservationNumber, 'edit') : undefined;
   const { preferences, billing } = record;
   const carTypeLabel = findVehicleType(vehicleTypes.items, preferences.carType)?.label ?? '';
+  const opening = opener.openingId !== null;
+  const rideno = record.reservationNumber;
+
+  // Same offers as before, in reading order; the layout below picks the one that leads.
+  const offered: (InfoAction | false)[] = [
+    upcoming && { key: 'edit', label: RESERVATION_INFO_MESSAGES.EDIT, disabled: opening, onPress: () => void opener.open(rideno, 'edit') },
+    upcoming && { key: 'cancel', label: RESERVATION_INFO_MESSAGES.CANCEL, danger: true, opensSheet: true, onPress: () => setCancelling(true) },
+    trackable && { key: 'track', label: RESERVATION_INFO_MESSAGES.TRACK, onPress: () => router.push({ pathname: '/track-ride', params: { rideno } }) },
+    hasVoucher && { key: 'voucher', label: RESERVATION_INFO_MESSAGES.VOUCHER, onPress: () => router.push({ pathname: '/voucher', params: { rideno } }) },
+    hasReceipt && { key: 'receipt', label: RECEIPTS_MESSAGES.VIEW, onPress: () => router.push({ pathname: '/receipt', params: { rideno } }) },
+    !!record.destination && { key: 'return', label: RESERVATION_INFO_MESSAGES.RETURN_TRIP, disabled: opening, onPress: () => void opener.open(rideno, 'return') },
+    { key: 'repeat', label: RESERVATION_INFO_MESSAGES.REPEAT, disabled: opening, onPress: () => void opener.open(rideno, 'repeat') },
+    finished && hasRateRideUrl && {
+      key: 'feedback',
+      label: RESERVATION_INFO_MESSAGES.LEAVE_FEEDBACK,
+      onPress: () => {
+        setNotice(null);
+        void openRateRide(rideno).then((failure) => failure && setNotice({ tone: 'danger', message: failure }));
+      },
+    },
+    !(cancelled || finished) && { key: 'ask', label: RESERVATION_INFO_MESSAGES.ASK, opensSheet: true, onPress: () => setAsking(true) },
+  ];
+  const actions = offered.filter((action): action is InfoAction => action !== false);
+  const mainKey = mainActionKey({ upcoming, finished, cancelled, hasReceipt });
 
   return (
-    <>
-      <View style={[styles.refs, roomy ? styles.refsWide : null]}>
-        <Reference label={RESERVATION_INFO_MESSAGES.REF_RESERVATION} value={record.reservationNumber} />
-        <Reference label={RESERVATION_INFO_MESSAGES.REF_VOUCHER} value={record.voucherNumber} />
+    <InfoScreen
+      scrollRef={scrollRef}
+      footer={compact ? <ReservationActionBar actions={actions} mainKey={mainKey} /> : undefined}
+    >
+      <View style={styles.summary}>
+        <View style={[styles.refs, roomy ? styles.refsWide : null]}>
+          <Reference label={RESERVATION_INFO_MESSAGES.REF_RESERVATION} value={record.reservationNumber} prominent />
+          <Reference label={RESERVATION_INFO_MESSAGES.REF_VOUCHER} value={record.voucherNumber} />
+        </View>
         <RideStatusBadge status={record.status} />
       </View>
 
@@ -234,73 +295,7 @@ function LoadedReservation({ reservationNumber }: { reservationNumber: string })
 
       <Messages loginId={loginId} reservationNumber={record.reservationNumber} />
 
-      <View style={[styles.actions, roomy ? styles.actionsWide : null]}>
-        {upcoming ? (
-          <>
-            <Button
-              label={RESERVATION_INFO_MESSAGES.EDIT}
-              variant="outline"
-              disabled={opener.openingId !== null}
-              onPress={() => void opener.open(record.reservationNumber, 'edit')}
-            />
-            <Button
-              label={RESERVATION_INFO_MESSAGES.CANCEL}
-              variant="danger"
-              onPress={() => setCancelling(true)}
-            />
-          </>
-        ) : null}
-        {trackable ? (
-          <Button
-            label={RESERVATION_INFO_MESSAGES.TRACK}
-            variant="outline"
-            onPress={() => router.push({ pathname: '/track-ride', params: { rideno: record.reservationNumber } })}
-          />
-        ) : null}
-        {hasVoucher ? (
-          <Button
-            label={RESERVATION_INFO_MESSAGES.VOUCHER}
-            variant="outline"
-            onPress={() => router.push({ pathname: '/voucher', params: { rideno: record.reservationNumber } })}
-          />
-        ) : null}
-        {hasReceipt ? (
-          <Button
-            label={RECEIPTS_MESSAGES.VIEW}
-            variant="outline"
-            onPress={() => router.push({ pathname: '/receipt', params: { rideno: record.reservationNumber } })}
-          />
-        ) : null}
-        {record.destination ? (
-          <Button
-            label={RESERVATION_INFO_MESSAGES.RETURN_TRIP}
-            variant="outline"
-            disabled={opener.openingId !== null}
-            onPress={() => void opener.open(record.reservationNumber, 'return')}
-          />
-        ) : null}
-        <Button
-          label={RESERVATION_INFO_MESSAGES.REPEAT}
-          variant="outline"
-          disabled={opener.openingId !== null}
-          onPress={() => void opener.open(record.reservationNumber, 'repeat')}
-        />
-        {finished && hasRateRideUrl ? (
-          <Button
-            label={RESERVATION_INFO_MESSAGES.LEAVE_FEEDBACK}
-            variant="outline"
-            onPress={() => {
-              setNotice(null);
-              void openRateRide(record.reservationNumber).then(
-                (failure) => failure && setNotice({ tone: 'danger', message: failure }),
-              );
-            }}
-          />
-        ) : null}
-        {cancelled || finished ? null : (
-          <Button label={RESERVATION_INFO_MESSAGES.ASK} variant="outline" onPress={() => setAsking(true)} />
-        )}
-      </View>
+      {compact ? null : <ReservationActionRow actions={actions} mainKey={mainKey} />}
 
       <CancelReservationSheet
         reservationNumber={cancelling ? record.reservationNumber : null}
@@ -317,7 +312,7 @@ function LoadedReservation({ reservationNumber }: { reservationNumber: string })
         onClose={() => setAsking(false)}
         onSent={(message) => setNotice({ tone: 'success', message })}
       />
-    </>
+    </InfoScreen>
   );
 }
 
@@ -377,14 +372,18 @@ function AsDirected() {
 }
 
 /** `Reservation# : W6081210500` — the identifiers that head the page. */
-function Reference({ label, value }: { label: string; value: string }) {
+function Reference({ label, value, prominent }: { label: string; value: string; prominent?: boolean }) {
   const filled = value.trim().length > 0;
 
   return (
     <View style={styles.reference}>
       <Text style={styles.referenceLabel}>{label} :</Text>
       <Text
-        style={[styles.referenceValue, filled ? null : styles.referenceEmpty]}
+        style={[
+          styles.referenceValue,
+          prominent ? styles.referenceProminent : null,
+          filled ? null : styles.referenceEmpty,
+        ]}
         selectable={filled}
       >
         {filled ? value : RESERVATION_INFO_MESSAGES.NOT_ISSUED}
@@ -420,11 +419,26 @@ function EmailLink({ address }: { address: string }) {
 const styles = StyleSheet.create({
   state: { paddingVertical: space.xxl, alignItems: 'center' },
 
-  refs: { gap: space.sm },
-  refsWide: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.lg },
-  reference: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
+  // The identifiers and status, framed like the cards below them.
+  summary: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: space.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.lg,
+    boxShadow: shadowValues.sm,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md + 2,
+  },
+  refs: { flex: 1, gap: space.xs },
+  refsWide: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: space.xl },
+  reference: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: space.sm },
   referenceLabel: { color: colors.textBody, fontSize: 14, fontWeight: '700' },
   referenceValue: { color: colors.textTitle, fontSize: 15, fontWeight: '700', letterSpacing: 0.3 },
+  referenceProminent: { fontSize: 17 },
   referenceEmpty: { color: colors.textDisabled, fontWeight: '400', letterSpacing: 0 },
 
   account: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: space.sm },
@@ -440,6 +454,6 @@ const styles = StyleSheet.create({
 
   body: { color: colors.textBody, fontSize: 14, lineHeight: 20 },
 
-  actions: { gap: space.md, marginTop: space.xs, flexWrap: 'wrap' },
-  actionsWide: { flexDirection: 'row', justifyContent: 'center' },
+  retry: { gap: space.md, marginTop: space.xs },
+  retryWide: { flexDirection: 'row', justifyContent: 'center' },
 });

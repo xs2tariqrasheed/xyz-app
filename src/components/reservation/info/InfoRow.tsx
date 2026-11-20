@@ -21,27 +21,32 @@ export function RecordRow(props: InfoRowProps) {
   return <InfoRow emptyLabel={COMMON_MESSAGES.NOT_AVAILABLE} {...props} />;
 }
 
+/** Below `sm` the rows read as a ruled list; from `sm` up, as the classic `Label : value` columns. */
+function useCompact(): boolean {
+  const { width } = useWindowDimensions();
+  return width < breakpoints.sm;
+}
+
 /**
  * One `Label : value` line.
  *
- * Mobile first: the label sits above its value on a phone, and only folds into
- * the classic right-aligned label column once there is width for the two to
- * share a line.
+ * Mobile first: on a phone the label sits beside its value in a ruled list,
+ * so a long card stays short; once there is width for it the label becomes the
+ * classic right-aligned column with a colon.
  */
 export function InfoRow({ label, value, emptyLabel = EMPTY_VALUE, children }: InfoRowProps) {
-  const { width } = useWindowDimensions();
-  const inline = width >= breakpoints.sm;
+  const compact = useCompact();
 
   const text = value == null ? '' : String(value).trim();
   const empty = !children && text.length === 0;
 
   return (
-    <View style={[styles.row, inline ? styles.rowInline : null]}>
-      <Text style={[styles.label, inline ? styles.labelInline : null]}>
+    <View style={compact ? styles.rowCompact : styles.rowInline}>
+      <Text style={compact ? styles.labelCompact : styles.labelInline}>
         {label}
-        {inline ? ' :' : ''}
+        {compact ? '' : ' :'}
       </Text>
-      <View style={[styles.value, inline ? styles.valueInline : null]}>
+      <View style={compact ? styles.valueCompact : styles.valueInline}>
         {children ?? (
           <Text style={[styles.text, empty ? styles.textEmpty : null]}>
             {empty ? emptyLabel : text}
@@ -54,7 +59,17 @@ export function InfoRow({ label, value, emptyLabel = EMPTY_VALUE, children }: In
 
 /** A stack of rows. Used on its own, or as one column of `InfoColumns`. */
 export function InfoList({ children }: { children: React.ReactNode }) {
-  return <View style={styles.list}>{children}</View>;
+  const compact = useCompact();
+
+  if (!compact) return <View style={styles.list}>{children}</View>;
+
+  // Every compact row draws a rule above itself; the clip hides the first one,
+  // so rules only ever fall *between* rows, however the rows are composed.
+  return (
+    <View style={styles.ruledClip}>
+      <View style={styles.ruled}>{children}</View>
+    </View>
+  );
 }
 
 export type InfoColumnsProps = {
@@ -71,6 +86,18 @@ export type InfoColumnsProps = {
 export function InfoColumns({ left, right, divider }: InfoColumnsProps) {
   const { width } = useWindowDimensions();
   const twoUp = width >= breakpoints.md;
+  const compact = width < breakpoints.sm;
+
+  if (compact) {
+    // One ruled list: the rule between the halves matches the rules between rows.
+    return (
+      <View>
+        {left}
+        <View style={styles.rowRule} />
+        {right}
+      </View>
+    );
+  }
 
   if (!twoUp) {
     return (
@@ -94,15 +121,29 @@ export function InfoColumns({ left, right, divider }: InfoColumnsProps) {
 const styles = StyleSheet.create({
   list: { gap: space.md },
 
-  row: { gap: 2 },
+  // Phone: a ruled two-column list.
+  ruledClip: { overflow: 'hidden' },
+  ruled: { marginTop: -1 },
+  rowCompact: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: space.md,
+    paddingVertical: space.sm + 2,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  labelCompact: { flex: 2, color: colors.textMuted, fontSize: 13, fontWeight: '600', lineHeight: 20 },
+  valueCompact: { flex: 3 },
+  rowRule: { height: 1, backgroundColor: colors.border },
+
+  // Wider: label column with a colon beside the value column.
   rowInline: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
-  label: { color: colors.textMuted, fontSize: 13, fontWeight: '600' },
   // The label column is a shade narrower than the value column, so the colons
   // line up without squeezing longer values onto a second line.
-  labelInline: { flex: 0.9, textAlign: 'right', color: colors.textBody },
-  value: {},
+  labelInline: { flex: 0.9, textAlign: 'right', color: colors.textBody, fontSize: 13, fontWeight: '600' },
   valueInline: { flex: 1.1 },
-  text: { color: colors.textStrong, fontSize: 14, fontWeight: '600' },
+
+  text: { color: colors.textStrong, fontSize: 14, fontWeight: '600', lineHeight: 20 },
   textEmpty: { color: colors.textDisabled, fontWeight: '400' },
 
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: space.lg },

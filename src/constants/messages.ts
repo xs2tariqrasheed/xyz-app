@@ -1022,6 +1022,9 @@ export const RESERVATION_INFO_MESSAGES = {
   CANCEL_REASON: 'Cancellation reason',
   /** The per-card edit button. */
   EDIT_SECTION: 'Edit',
+  /** Phone action bar: opens the sheet with the ride's other actions. */
+  MORE_ACTIONS: 'More',
+  ACTIONS_TITLE: 'Ride options',
 
   // Reference numbers above the cards
   REF_RESERVATION: 'Reservation#',
