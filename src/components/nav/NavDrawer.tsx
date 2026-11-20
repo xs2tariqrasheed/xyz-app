@@ -21,6 +21,7 @@ import { NAV_MESSAGES } from '@/constants/messages';
 import { useAuth } from '@/context/AuthContext';
 import { colors, radii, space } from '@/theme';
 
+import { NavIcon } from './NavIcon';
 import { isNavItemActive, NAV_ITEMS } from './navItems';
 
 const useNative = Platform.OS !== 'web';
@@ -117,7 +118,11 @@ export function NavDrawer({ visible, onClose, pathname }: NavDrawerProps) {
 
           <Text style={styles.eyebrow}>{NAV_MESSAGES.MENU}</Text>
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.items}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            style={styles.list}
+            contentContainerStyle={styles.items}
+          >
             {NAV_ITEMS.map((item) => {
               const active = isNavItemActive(item, pathname);
 
@@ -138,6 +143,7 @@ export function NavDrawer({ visible, onClose, pathname }: NavDrawerProps) {
                   ]}
                 >
                   <View style={[styles.itemBar, active ? styles.itemBarActive : null]} />
+                  <NavIcon name={item.icon} color={active ? colors.navActive : colors.headerFg} />
                   <Text style={[styles.itemLabel, active ? styles.itemLabelActive : null]}>
                     {item.label}
                   </Text>
@@ -149,25 +155,29 @@ export function NavDrawer({ visible, onClose, pathname }: NavDrawerProps) {
                 </Pressable>
               );
             })}
+          </ScrollView>
 
-            {status === 'signedIn' ? (
+          <WebsiteTextLinks links={LEGAL_LINKS} tone="dark" style={styles.legal} />
+
+          <Text style={styles.footnote}>{NAV_MESSAGES.FOOTNOTE}</Text>
+
+          {/* Pinned as the panel's last row, under everything else. */}
+          {status === 'signedIn' ? (
+            <View style={styles.logoutDivider}>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
                   onClose();
                   void signOut();
                 }}
-                style={({ pressed }) => [styles.item, pressed ? styles.itemPressed : null]}
+                style={({ pressed }) => [styles.logout, pressed ? styles.itemPressed : null]}
               >
                 <View style={styles.itemBar} />
-                <Text style={styles.itemLabel}>{NAV_MESSAGES.LOG_OUT}</Text>
+                <NavIcon name="logout" color={colors.navDanger} />
+                <Text style={[styles.itemLabel, styles.logoutLabel]}>{NAV_MESSAGES.LOG_OUT}</Text>
               </Pressable>
-            ) : null}
-          </ScrollView>
-
-          <WebsiteTextLinks links={LEGAL_LINKS} tone="dark" style={styles.legal} />
-
-          <Text style={styles.footnote}>{NAV_MESSAGES.FOOTNOTE}</Text>
+            </View>
+          ) : null}
         </Animated.View>
       </View>
     </Modal>
@@ -210,6 +220,8 @@ const styles = StyleSheet.create({
     marginBottom: space.sm,
   },
 
+  // Takes the free height, so the list scrolls and Log out stays at the bottom.
+  list: { flex: 1 },
   items: { gap: 2, paddingBottom: space.lg },
   item: {
     flexDirection: 'row',
@@ -235,4 +247,21 @@ const styles = StyleSheet.create({
     borderTopColor: colors.drawerDivider,
     paddingTop: space.md,
   },
+
+  logout: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    borderRadius: radii.md,
+    paddingRight: space.md,
+    paddingVertical: space.md + 2,
+  },
+  // The divider sits on a wrapper: on the rounded row itself the line would curve at its ends.
+  logoutDivider: {
+    marginTop: space.md,
+    paddingTop: space.xs,
+    borderTopWidth: 1,
+    borderTopColor: colors.drawerDivider,
+  },
+  logoutLabel: { color: colors.navDanger },
 });

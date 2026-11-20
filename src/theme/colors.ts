@@ -68,6 +68,7 @@ export const colors = {
   drawerItemActive: 'rgba(255,255,255,0.10)', // --drawer-item-active
   drawerItemPressed: 'rgba(255,255,255,0.06)', // --drawer-item-pressed
   drawerDivider: 'rgba(255,255,255,0.14)', // --drawer-divider
+  navDanger: '#FF8A80', // --nav-danger (destructive action on navy; `danger` is too dark to read there)
 
   /* ---- semantic ---- */
   success: '#137A4A', // --success
