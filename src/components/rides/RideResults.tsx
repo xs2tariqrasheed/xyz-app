@@ -48,7 +48,9 @@ export function RideResults({
   onAction,
 }: RideResultsProps) {
   const { width } = useWindowDimensions();
-  const tabular = width >= breakpoints.lg;
+  // The ten columns need the full page column (~1070px of minimum widths); the
+  // cards read better than a squeezed table below that.
+  const tabular = width >= breakpoints.nav;
 
   return (
     <View style={styles.root}>

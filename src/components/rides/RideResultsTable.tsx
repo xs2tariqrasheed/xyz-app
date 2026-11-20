@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
 import { RECEIPTS_MESSAGES, RESERVATION_INFO_MESSAGES, RIDES_MESSAGES } from '@/constants/messages';
 import {
@@ -20,38 +20,48 @@ export type RideResultsTableProps = {
 };
 
 /**
- * Column widths as flex weights rather than pixels, so the table breathes with
- * the window instead of forcing a horizontal scrollbar.
+ * Each column takes a share of the spare width (`weight`) but never drops
+ * below what its content needs (`min`, in px). The minimums add up to ~1070px,
+ * which fits the page column; `RideResults` only shows the table once there
+ * is that much room.
  */
 const COLUMNS = {
-  rideNo: 1.15,
-  passenger: 0.9,
-  pickupDate: 1,
-  pickupLocation: 1.45,
-  destination: 1.45,
+  // A ride number never wraps: room for its full bold width.
+  rideNo: { weight: 1.15, min: 128 },
+  passenger: { weight: 1.1, min: 110 },
+  pickupDate: { weight: 0.95, min: 96 },
+  pickupLocation: { weight: 1.5, min: 140 },
+  destination: { weight: 1.5, min: 140 },
   // Wide enough that the longest status pill ("IN PROGRESS") stays on one line.
-  status: 1.35,
-  payment: 0.95,
-  voucher: 0.8,
-  actions: 0.9,
-  feedback: 0.85,
+  status: { weight: 1.1, min: 110 },
+  payment: { weight: 0.95, min: 96 },
+  voucher: { weight: 0.8, min: 84 },
+  actions: { weight: 0.8, min: 84 },
+  feedback: { weight: 0.85, min: 88 },
 } as const;
+
+type ColumnKey = keyof typeof COLUMNS;
+
+function columnStyle(column: ColumnKey): ViewStyle {
+  const { weight, min } = COLUMNS[column];
+  return { flexGrow: weight, flexShrink: 1, flexBasis: 0, minWidth: min };
+}
 
 /** Desktop and tablet-landscape view of a result set. */
 export function RideResultsTable({ rides, onAction }: RideResultsTableProps) {
   return (
     <View style={styles.table}>
       <View style={styles.headerRow}>
-        <HeaderCell label={RIDES_MESSAGES.COL_RIDE_NO} weight={COLUMNS.rideNo} />
-        <HeaderCell label={RIDES_MESSAGES.COL_PASSENGER} weight={COLUMNS.passenger} />
-        <HeaderCell label={RIDES_MESSAGES.COL_PICKUP_DATE} weight={COLUMNS.pickupDate} />
-        <HeaderCell label={RIDES_MESSAGES.COL_PICKUP_LOCATION} weight={COLUMNS.pickupLocation} />
-        <HeaderCell label={RIDES_MESSAGES.COL_DESTINATION} weight={COLUMNS.destination} />
-        <HeaderCell label={RIDES_MESSAGES.COL_STATUS} weight={COLUMNS.status} />
-        <HeaderCell label={RIDES_MESSAGES.COL_PAYMENT} weight={COLUMNS.payment} />
-        <HeaderCell label={RIDES_MESSAGES.COL_VOUCHER} weight={COLUMNS.voucher} />
-        <HeaderCell label={RIDES_MESSAGES.COL_ACTIONS} weight={COLUMNS.actions} />
-        <HeaderCell label={RIDES_MESSAGES.FEEDBACK_COLUMN} weight={COLUMNS.feedback} />
+        <HeaderCell label={RIDES_MESSAGES.COL_RIDE_NO} column="rideNo" />
+        <HeaderCell label={RIDES_MESSAGES.COL_PASSENGER} column="passenger" />
+        <HeaderCell label={RIDES_MESSAGES.COL_PICKUP_DATE} column="pickupDate" />
+        <HeaderCell label={RIDES_MESSAGES.COL_PICKUP_LOCATION} column="pickupLocation" />
+        <HeaderCell label={RIDES_MESSAGES.COL_DESTINATION} column="destination" />
+        <HeaderCell label={RIDES_MESSAGES.COL_STATUS} column="status" />
+        <HeaderCell label={RIDES_MESSAGES.COL_PAYMENT} column="payment" />
+        <HeaderCell label={RIDES_MESSAGES.COL_VOUCHER} column="voucher" />
+        <HeaderCell label={RIDES_MESSAGES.COL_ACTIONS} column="actions" />
+        <HeaderCell label={RIDES_MESSAGES.FEEDBACK_COLUMN} column="feedback" />
       </View>
 
       {rides.map((ride, index) => (
@@ -61,39 +71,39 @@ export function RideResultsTable({ rides, onAction }: RideResultsTableProps) {
           // ride while scanning across.
           style={[styles.row, index % 2 === 1 ? styles.rowAlt : null]}
         >
-          <View style={[styles.cell, { flex: COLUMNS.rideNo }]}>
+          <View style={[styles.cell, columnStyle('rideNo')]}>
             <RideActionLink label={ride.id} strong onPress={() => onAction('view', ride)} />
           </View>
-          <View style={[styles.cell, { flex: COLUMNS.passenger }]}>
+          <View style={[styles.cell, columnStyle('passenger')]}>
             <Text style={styles.cellText}>{ride.passengerName}</Text>
           </View>
-          <View style={[styles.cell, { flex: COLUMNS.pickupDate }]}>
+          <View style={[styles.cell, columnStyle('pickupDate')]}>
             <Text style={styles.cellText}>{formatSlashDate(ride.pickupAt)}</Text>
             <Text style={styles.cellMuted}>{formatClockTime(ride.pickupAt)}</Text>
           </View>
-          <View style={[styles.cell, { flex: COLUMNS.pickupLocation }]}>
+          <View style={[styles.cell, columnStyle('pickupLocation')]}>
             <Text style={styles.cellText}>{ride.pickupLocation}</Text>
           </View>
-          <View style={[styles.cell, { flex: COLUMNS.destination }]}>
+          <View style={[styles.cell, columnStyle('destination')]}>
             <Text style={styles.cellText}>{ride.destination}</Text>
           </View>
-          <View style={[styles.cell, { flex: COLUMNS.status }]}>
+          <View style={[styles.cell, columnStyle('status')]}>
             <RideStatusBadge
               status={ride.status}
               onPress={ride.status === 'in-progress' ? () => onAction('track', ride) : undefined}
             />
           </View>
-          <View style={[styles.cell, { flex: COLUMNS.payment }]}>
+          <View style={[styles.cell, columnStyle('payment')]}>
             <Text style={[styles.cellText, styles.cellStrong]}>{paymentLabel(ride)}</Text>
           </View>
-          <View style={[styles.cell, { flex: COLUMNS.voucher }]}>
+          <View style={[styles.cell, columnStyle('voucher')]}>
             {ride.canPrintVoucher ? (
               <RideActionLink label={RESERVATION_INFO_MESSAGES.VOUCHER} onPress={() => onAction('voucher', ride)} />
             ) : (
               <Text style={styles.cellEmpty}>—</Text>
             )}
           </View>
-          <View style={[styles.cell, { flex: COLUMNS.actions }]}>
+          <View style={[styles.cell, columnStyle('actions')]}>
             {ride.status === 'in-progress' ? (
               <RideActionLink label={RIDES_MESSAGES.TRACK_SHORT} onPress={() => onAction('track', ride)} />
             ) : null}
@@ -113,7 +123,7 @@ export function RideResultsTable({ rides, onAction }: RideResultsTableProps) {
               <Text style={styles.cellEmpty}>—</Text>
             )}
           </View>
-          <View style={[styles.cell, { flex: COLUMNS.feedback }]}>
+          <View style={[styles.cell, columnStyle('feedback')]}>
             {canLeaveFeedback(ride) ? (
               <RideActionLink label={RIDES_MESSAGES.FEEDBACK_SHORT} onPress={() => onAction('feedback', ride)} />
             ) : (
@@ -126,9 +136,9 @@ export function RideResultsTable({ rides, onAction }: RideResultsTableProps) {
   );
 }
 
-function HeaderCell({ label, weight }: { label: string; weight: number }) {
+function HeaderCell({ label, column }: { label: string; column: ColumnKey }) {
   return (
-    <View style={[styles.cell, { flex: weight }]}>
+    <View style={[styles.cell, columnStyle(column)]}>
       <Text style={styles.headerLabel}>{label}</Text>
     </View>
   );
@@ -146,6 +156,7 @@ const styles = StyleSheet.create({
 
   headerRow: { flexDirection: 'row', backgroundColor: colors.primary[700] },
   headerLabel: {
+    alignSelf: 'stretch',
     color: colors.headerFg,
     fontSize: 12,
     fontWeight: '700',
@@ -166,8 +177,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'flex-start',
   },
-  cellText: { color: colors.textStrong, fontSize: 13, lineHeight: 18 },
-  cellMuted: { color: colors.textMuted, fontSize: 12 },
+  // Text fills its cell's width: a shrink-to-fit box can't get narrower than its
+  // longest word, so a long name or street would spill into the next column.
+  cellText: { alignSelf: 'stretch', color: colors.textStrong, fontSize: 13, lineHeight: 18 },
+  cellMuted: { alignSelf: 'stretch', color: colors.textMuted, fontSize: 12 },
   cellStrong: { fontWeight: '700' },
-  cellEmpty: { color: colors.textDisabled, fontSize: 13 },
+  cellEmpty: { alignSelf: 'stretch', color: colors.textDisabled, fontSize: 13 },
 });
