@@ -36,7 +36,7 @@ import {
 } from '@/services/tracking';
 import { findVehicleType } from '@/services/vehicleTypes';
 import { colors, radii, space } from '@/theme';
-import { formatClockTime, formatSlashDate } from '@/utils/datetime';
+import { formatClockTime, formatDateTime, formatFullDate } from '@/utils/datetime';
 
 /**
  * Track your route (reverse-engineer-implemented/guide/21): the ride
@@ -239,7 +239,7 @@ function RideTracking({
       <InfoCard title={TRACKING_MESSAGES.TRIP_TITLE}>
         <InfoList>
           <RecordRow label={TRACKING_MESSAGES.STATUS} value={record.statusLabel} />
-          <RecordRow label={TRACKING_MESSAGES.RIDE_DATE} value={record.rideAt ? formatSlashDate(record.rideAt) : ''} />
+          <RecordRow label={TRACKING_MESSAGES.RIDE_DATE} value={record.rideAt ? formatFullDate(record.rideAt) : ''} />
           <RecordRow label={TRACKING_MESSAGES.RIDE_TIME} value={record.rideAt ? formatClockTime(record.rideAt) : ''} />
           <RecordRow label={TRACKING_MESSAGES.PICKUP} value={formatAddress(origin)} />
           <RecordRow
@@ -319,7 +319,7 @@ function RideTracking({
                   <Text style={styles.body}>{entry.status}</Text>
                   <Text style={styles.meta}>
                     {[
-                      entry.at ? `${formatSlashDate(entry.at)} ${formatClockTime(entry.at)}` : '',
+                      entry.at ? formatDateTime(entry.at) : '',
                       entry.latitude !== null && entry.longitude !== null
                         ? `${entry.latitude.toFixed(5)}, ${entry.longitude.toFixed(5)}`
                         : '',

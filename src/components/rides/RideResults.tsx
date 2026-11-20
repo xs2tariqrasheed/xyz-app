@@ -5,7 +5,7 @@ import { SearchGlyph } from '@/components/ui/Glyph';
 import { RIDES_MESSAGES } from '@/constants/messages';
 import type { Ride } from '@/services/rides';
 import { breakpoints, colors, radii, shadowValues, space } from '@/theme';
-import { formatSlashDate } from '@/utils/datetime';
+import { formatFullDate } from '@/utils/datetime';
 
 import { RideCard } from './RideCard';
 import type { RideActionHandler } from './RideActionLink';
@@ -65,7 +65,7 @@ export function RideResults({
         </View>
         {range ? (
           <Text style={styles.range}>
-            {formatSlashDate(range.from)} – {formatSlashDate(range.to)}
+            {formatFullDate(range.from)} – {formatFullDate(range.to)}
           </Text>
         ) : null}
       </View>

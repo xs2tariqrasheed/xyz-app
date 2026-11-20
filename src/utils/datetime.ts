@@ -117,16 +117,20 @@ export function formatFullDate(date: Date): string {
   return `${WEEKDAYS_SHORT[date.getDay()]}, ${date.getDate()} ${MONTHS_SHORT[date.getMonth()]} ${date.getFullYear()}`;
 }
 
-/** "08/05/2026" — the compact form used in the ride history table. */
-export function formatSlashDate(date: Date): string {
-  return `${pad2(date.getMonth() + 1)}/${pad2(date.getDate())}/${date.getFullYear()}`;
+/** "10:30 am" — every time of day the app shows uses this form. */
+function clock(hour: number, minute: number, meridiem: Meridiem): string {
+  return `${hour}:${pad2(minute)} ${meridiem.toLowerCase()}`;
 }
 
-/** "3:00 pm" — the clock line under a pickup date. */
+/** "3:00 pm" */
 export function formatClockTime(date: Date): string {
-  const hours24 = date.getHours();
-  const hour = hours24 % 12 === 0 ? 12 : hours24 % 12;
-  return `${hour}:${pad2(date.getMinutes())} ${hours24 >= 12 ? 'pm' : 'am'}`;
+  const { hour, minute, meridiem } = toTimeValue(date);
+  return clock(hour, minute, meridiem);
+}
+
+/** "Sat, 21 Nov 2026 · 10:30 am" — the one way a date with its time is shown. */
+export function formatDateTime(date: Date): string {
+  return `${formatFullDate(date)} · ${formatClockTime(date)}`;
 }
 
 /** "August 2026" — the calendar header. */
@@ -168,9 +172,9 @@ export const HOUR_OPTIONS = Array.from({ length: 12 }, (_, i) => i + 1);
 export const MINUTE_OPTIONS = Array.from({ length: 12 }, (_, i) => i * 5);
 export const MERIDIEM_OPTIONS: readonly Meridiem[] = ['AM', 'PM'];
 
-/** "02:30 PM" */
+/** "2:30 pm" — a picked time, in the same form as {@link formatClockTime}. */
 export function formatTime(time: TimeValue): string {
-  return `${pad2(time.hour)}:${pad2(time.minute)} ${time.meridiem}`;
+  return clock(time.hour, time.minute, time.meridiem);
 }
 
 export function timeEquals(a: TimeValue, b: TimeValue): boolean {

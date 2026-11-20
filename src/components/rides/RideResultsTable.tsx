@@ -9,7 +9,7 @@ import {
   type Ride,
 } from '@/services/rides';
 import { colors, radii, shadowValues, space } from '@/theme';
-import { formatClockTime, formatSlashDate } from '@/utils/datetime';
+import { formatClockTime, formatFullDate } from '@/utils/datetime';
 
 import { RideActionLink, type RideActionHandler } from './RideActionLink';
 import { RideStatusBadge } from './RideStatusBadge';
@@ -21,20 +21,22 @@ export type RideResultsTableProps = {
 
 /**
  * Each column takes a share of the spare width (`weight`) but never drops
- * below what its content needs (`min`, in px). The minimums add up to ~1070px,
- * which fits the page column; `RideResults` only shows the table once there
- * is that much room.
+ * below what its content needs (`min`, in px). The minimums add up to 1096px,
+ * just inside the page column (1100px less the border); `RideResults` only
+ * shows the table once there is that much room.
  */
 const COLUMNS = {
   // A ride number never wraps: room for its full bold width.
   rideNo: { weight: 1.15, min: 128 },
-  passenger: { weight: 1.1, min: 110 },
-  pickupDate: { weight: 0.95, min: 96 },
-  pickupLocation: { weight: 1.5, min: 140 },
-  destination: { weight: 1.5, min: 140 },
+  passenger: { weight: 1.05, min: 104 },
+  // The widest date ("Wed, 30 Sep 2026") on one line, the time under it.
+  pickupDate: { weight: 1.2, min: 158 },
+  // Addresses wrap at their spaces, so these give up width first.
+  pickupLocation: { weight: 1.5, min: 124 },
+  destination: { weight: 1.5, min: 124 },
   // Wide enough that the longest status pill ("IN PROGRESS") stays on one line.
   status: { weight: 1.1, min: 110 },
-  payment: { weight: 0.95, min: 96 },
+  payment: { weight: 0.95, min: 92 },
   voucher: { weight: 0.8, min: 84 },
   actions: { weight: 0.8, min: 84 },
   feedback: { weight: 0.85, min: 88 },
@@ -78,8 +80,9 @@ export function RideResultsTable({ rides, onAction }: RideResultsTableProps) {
             <Text style={styles.cellText}>{ride.passengerName}</Text>
           </View>
           <View style={[styles.cell, columnStyle('pickupDate')]}>
-            <Text style={styles.cellText}>{formatSlashDate(ride.pickupAt)}</Text>
-            <Text style={styles.cellMuted}>{formatClockTime(ride.pickupAt)}</Text>
+            {/* The app's one date-time form, broken at its " · " to fit the column. */}
+            <Text style={styles.cellText}>{formatFullDate(ride.pickupAt)}</Text>
+            <Text style={styles.cellText}>{formatClockTime(ride.pickupAt)}</Text>
           </View>
           <View style={[styles.cell, columnStyle('pickupLocation')]}>
             <Text style={styles.cellText}>{ride.pickupLocation}</Text>
@@ -180,7 +183,6 @@ const styles = StyleSheet.create({
   // Text fills its cell's width: a shrink-to-fit box can't get narrower than its
   // longest word, so a long name or street would spill into the next column.
   cellText: { alignSelf: 'stretch', color: colors.textStrong, fontSize: 13, lineHeight: 18 },
-  cellMuted: { alignSelf: 'stretch', color: colors.textMuted, fontSize: 12 },
   cellStrong: { fontWeight: '700' },
   cellEmpty: { alignSelf: 'stretch', color: colors.textDisabled, fontSize: 13 },
 });

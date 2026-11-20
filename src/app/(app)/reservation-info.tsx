@@ -41,7 +41,7 @@ import { hasRideReceipt, hasVoucherNumber } from '@/services/rideDocument';
 import { openRateRide } from '@/services/rateRide';
 import { findVehicleType } from '@/services/vehicleTypes';
 import { breakpoints, colors, radii, shadowValues, space } from '@/theme';
-import { formatClockTime, formatSlashDate } from '@/utils/datetime';
+import { formatClockTime, formatFullDate } from '@/utils/datetime';
 import { formatIntlPhone, formatUsPhone } from '@/utils/phone';
 
 type Notice = { tone: 'success' | 'danger'; message: string } | null;
@@ -186,13 +186,13 @@ function LoadedReservation({ reservationNumber }: { reservationNumber: string })
             <InfoList>
               <RecordRow label={RESERVATION_INFO_MESSAGES.FIRST_NAME} value={record.firstName} />
               <RecordRow label={RESERVATION_INFO_MESSAGES.LAST_NAME} value={record.lastName} />
-              <RecordRow label={RESERVATION_INFO_MESSAGES.RIDE_DATE} value={record.rideAt ? formatSlashDate(record.rideAt) : ''} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.RIDE_DATE} value={record.rideAt ? formatFullDate(record.rideAt) : ''} />
               <RecordRow label={RESERVATION_INFO_MESSAGES.RIDE_TIME} value={record.rideAt ? formatClockTime(record.rideAt) : ''} />
             </InfoList>
           }
           right={
             <InfoList>
-              <RecordRow label={RESERVATION_INFO_MESSAGES.ORIGINATE_DATE} value={record.originateOn ? formatSlashDate(record.originateOn) : ''} />
+              <RecordRow label={RESERVATION_INFO_MESSAGES.ORIGINATE_DATE} value={record.originateOn ? formatFullDate(record.originateOn) : ''} />
               {/* The record stores the day only (`oeoriginatedatetime`, DD-MON-YY). */}
               <RecordRow label={RESERVATION_INFO_MESSAGES.ORIGINATE_TIME} value="" />
               <RecordRow label={RESERVATION_INFO_MESSAGES.OPERATOR_NAME} value={record.operatorName} />

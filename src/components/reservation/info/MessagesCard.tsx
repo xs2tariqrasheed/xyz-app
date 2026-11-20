@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { RESERVATION_INFO_MESSAGES } from '@/constants/messages';
 import type { CommunicationLogState } from '@/hooks/useCommunicationLog';
 import { colors, radii, space } from '@/theme';
-import { formatClockTime, formatSlashDate } from '@/utils/datetime';
+import { formatDateTime } from '@/utils/datetime';
 
 /** The ride's messages (`RES.S.COMMUNICATION_LOG`), on Details and Track your route. */
 export function MessagesCard({ log }: { log: CommunicationLogState }) {
@@ -25,7 +25,7 @@ export function MessagesCard({ log }: { log: CommunicationLogState }) {
           {log.entries.map((entry) => (
             <View key={entry.id} style={styles.message}>
               <Text style={styles.messageMeta}>
-                {[entry.at ? `${formatSlashDate(entry.at)} ${formatClockTime(entry.at)}` : '', entry.channel]
+                {[entry.at ? formatDateTime(entry.at) : '', entry.channel]
                   .filter(Boolean)
                   .join(' · ')}
               </Text>

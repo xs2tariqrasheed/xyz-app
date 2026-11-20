@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { RECEIPTS_MESSAGES, RESERVATION_INFO_MESSAGES, RIDES_MESSAGES } from '@/constants/messages';
 import { canAskAboutRide, canLeaveFeedback, hasReceipt, paymentLabel, type Ride } from '@/services/rides';
 import { colors, radii, shadowValues, space } from '@/theme';
-import { formatClockTime, formatSlashDate } from '@/utils/datetime';
+import { formatDateTime } from '@/utils/datetime';
 
 import { RideActionLink, type RideActionHandler } from './RideActionLink';
 import { RideRoute } from './RideRoute';
@@ -35,8 +35,7 @@ export function RideCard({ ride, onAction }: RideCardProps) {
       </View>
 
       <View style={styles.pickupRow}>
-        <Text style={styles.pickupDate}>{formatSlashDate(ride.pickupAt)}</Text>
-        <Text style={styles.pickupTime}>{formatClockTime(ride.pickupAt)}</Text>
+        <Text style={styles.pickupWhen}>{formatDateTime(ride.pickupAt)}</Text>
       </View>
 
       <RideRoute pickup={ride.pickupLocation} destination={ride.destination} />
@@ -100,16 +99,12 @@ const styles = StyleSheet.create({
   passenger: { color: colors.textMuted, fontSize: 13 },
 
   pickupRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: space.sm,
     backgroundColor: colors.surfaceSunken,
     borderRadius: radii.md,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
   },
-  pickupDate: { color: colors.textStrong, fontSize: 14, fontWeight: '700' },
-  pickupTime: { color: colors.textBody, fontSize: 13 },
+  pickupWhen: { color: colors.textStrong, fontSize: 14, fontWeight: '700' },
 
   meta: {
     flexDirection: 'row',

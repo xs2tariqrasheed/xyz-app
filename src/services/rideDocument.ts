@@ -10,7 +10,7 @@ import {
 import { placeLocalityLine, placeStreetLine } from '@/services/places';
 import type { ChargeLine, RecordStop, ReservationRecord } from '@/services/reservation';
 import { colors } from '@/theme';
-import { formatClockTime, formatSlashDate } from '@/utils/datetime';
+import { formatDateTime } from '@/utils/datetime';
 
 /**
  * The printable papers of a ride (guide 23): the voucher of a ride billed on
@@ -58,7 +58,7 @@ function shown(fields: RideDocumentField[]): RideDocumentField[] {
 }
 
 function dateTime(at: Date | null): string {
-  return at ? `${formatSlashDate(at)} ${formatClockTime(at)}` : '';
+  return at ? formatDateTime(at) : '';
 }
 
 function routeFields(record: ReservationRecord): RideDocumentField[] {
