@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { hasWebsiteUrl, type WebsitePage } from '@/config/website';
 import { WEBSITE_MESSAGES } from '@/constants/messages';
-import { openWebsitePage } from '@/services/website';
+import { useOpenWebsite } from '@/hooks/useOpenWebsite';
 import { colors, space } from '@/theme';
 
 /**
@@ -12,6 +12,7 @@ import { colors, space } from '@/theme';
  */
 export function TermsAgreement() {
   const [failure, setFailure] = useState<string | null>(null);
+  const openWebsite = useOpenWebsite();
 
   if (!hasWebsiteUrl) return null;
 
@@ -20,7 +21,7 @@ export function TermsAgreement() {
       accessibilityRole="link"
       onPress={() => {
         setFailure(null);
-        void openWebsitePage(page).then(setFailure);
+        void openWebsite({ page }).then(setFailure);
       }}
       style={styles.link}
     >

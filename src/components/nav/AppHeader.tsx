@@ -1,8 +1,9 @@
-import { Link, usePathname } from 'expo-router';
+import { Link, useGlobalSearchParams, usePathname } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BrandTagline } from '@/components/brand/BrandTagline';
 import { XyzLogo } from '@/components/brand/XyzLogo';
 import { NAV_MESSAGES } from '@/constants/messages';
 import { useAuth } from '@/context/AuthContext';
@@ -11,7 +12,8 @@ import { breakpoints, colors, headerMaxWidth, radii, shadowValues, space } from 
 import { MenuButton } from './MenuButton';
 import { NavDrawer } from './NavDrawer';
 import { NavIcon } from './NavIcon';
-import { isNavItemActive, NAV_ITEMS } from './navItems';
+import { isNavItemActive, NAV_ITEMS, type NavLocation } from './navItems';
+import { NavMenu } from './NavMenu';
 
 /**
  * App chrome: brand mark plus primary navigation. The page's own heading lives
@@ -25,10 +27,16 @@ export function AppHeader() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
+  const { page } = useGlobalSearchParams<{ page?: string }>();
+  const location: NavLocation = { pathname, websitePage: page };
   const [menuOpen, setMenuOpen] = useState(false);
+  /** The inline nav's open dropdown — one at a time. */
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const { status, signOut } = useAuth();
 
   const inlineNav = width >= breakpoints.nav;
+  // A smaller lockup on phones keeps the compact header short.
+  const taglineSize = inlineNav ? 15 : 13;
   // Derived, not synced: a rotate to landscape (or a desktop resize) closes the
   // drawer on its own rather than stranding it behind an inline nav.
   const drawerOpen = menuOpen && !inlineNav;
@@ -46,11 +54,9 @@ export function AppHeader() {
           <Pressable accessibilityRole="link" accessibilityLabel={NAV_MESSAGES.HOME_LINK_A11Y}>
             {({ pressed }) => (
               <View style={[styles.brand, pressed ? styles.brandPressed : null]}>
-                <XyzLogo size={inlineNav ? 48 : 44} tone="onDark" />
-                <View>
-                  <Text style={styles.wordmark}>{NAV_MESSAGES.WORDMARK}</Text>
-                  <Text style={styles.wordmarkSub}>{NAV_MESSAGES.WORDMARK_SUB}</Text>
-                </View>
+                {/* The sign-in screens' lockup: the same logo, its tagline underneath. */}
+                <XyzLogo size={inlineNav ? 60 : 52} />
+                <BrandTagline size={taglineSize} tone="onDark" />
               </View>
             )}
           </Pressable>
@@ -60,10 +66,25 @@ export function AppHeader() {
           <View style={styles.nav}>
             <View style={styles.links}>
               {NAV_ITEMS.map((item) => {
-                const active = isNavItemActive(item, pathname);
+                const active = isNavItemActive(item, location);
+
+                if (item.kind === 'menu') {
+                  return (
+                    <NavMenu
+                      key={item.key}
+                      item={item}
+                      active={active}
+                      location={location}
+                      open={openDropdown === item.key}
+                      onOpenChange={(open) =>
+                        setOpenDropdown((current) => (open ? item.key : current === item.key ? null : current))
+                      }
+                    />
+                  );
+                }
 
                 return (
-                  <Link key={item.match} href={item.href} asChild>
+                  <Link key={item.key} href={item.href} asChild>
                     <Pressable
                       accessibilityRole="link"
                       accessibilityState={{ selected: active }}
@@ -108,7 +129,7 @@ export function AppHeader() {
         )}
       </View>
 
-      <NavDrawer visible={drawerOpen} onClose={() => setMenuOpen(false)} pathname={pathname} />
+      <NavDrawer visible={drawerOpen} onClose={() => setMenuOpen(false)} location={location} />
     </View>
   );
 }
@@ -128,7 +149,7 @@ const styles = StyleSheet.create({
   },
   // Desktop: a flat, full-width bar.
   headerBar: {
-    paddingHorizontal: space.xl,
+    paddingHorizontal: space.lg,
     boxShadow: shadowValues.md,
   },
 
@@ -141,21 +162,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: space.lg,
   },
-  innerBar: { gap: space.xl },
+  innerBar: { gap: space.lg },
 
-  brand: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  brand: { alignItems: 'center', gap: 2, flexShrink: 0 },
   brandPressed: { opacity: 0.8 },
-  wordmark: { color: colors.headerFg, fontSize: 17, fontWeight: '800', letterSpacing: 1.4 },
-  wordmarkSub: {
-    color: colors.headerFgMuted,
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 1.1,
-    marginTop: 1,
-  },
 
-  nav: { flexDirection: 'row', alignItems: 'center', gap: space.xl, flexShrink: 1 },
-  links: { flexDirection: 'row', alignItems: 'center', gap: space.lg, flexShrink: 1 },
+  nav: { flexDirection: 'row', alignItems: 'center', gap: space.lg, flexShrink: 1 },
+  links: { flexDirection: 'row', alignItems: 'center', gap: space.md, flexShrink: 1 },
   navItem: { alignItems: 'center', gap: 5, paddingTop: space.sm, paddingBottom: space.xs },
   navItemPressed: { opacity: 0.75 },
   navLabel: { color: colors.headerFgMuted, fontSize: 14, fontWeight: '600' },

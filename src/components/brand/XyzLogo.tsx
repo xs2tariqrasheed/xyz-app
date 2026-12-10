@@ -4,9 +4,6 @@ import Svg, { G, Polygon, Rect, Text as SvgText } from 'react-native-svg';
 import { NAV_MESSAGES } from '@/constants/messages';
 import { brand, colors } from '@/theme';
 
-/** Below this height the "TWO WAY RADIO" strapline is illegible, so only its band is drawn. */
-const STRAPLINE_MIN_SIZE = 56;
-
 /** The master artwork's box (`assets/images/logo.svg`). */
 const VIEW_BOX = '212 0 600 612';
 const ASPECT = 600 / 612;
@@ -40,7 +37,6 @@ const INKS: Record<XyzLogoTone, { mark: string; paper: string }> = {
  */
 export function XyzLogo({ size = 44, tone = 'onLight', style }: XyzLogoProps) {
   const { mark, paper } = INKS[tone];
-  const showStrapline = size >= STRAPLINE_MIN_SIZE;
 
   return (
     <View
@@ -62,31 +58,30 @@ export function XyzLogo({ size = 44, tone = 'onLight', style }: XyzLogoProps) {
             points="0,0 128,0 128,42 48,223 128,223 128,265 0,265 0,223 80,42 0,42"
           />
         </G>
-        {showStrapline ? (
-          <G fill={paper}>
-            <SvgText
-              transform="translate(402 541) rotate(17.05)"
-              fontFamily={STRAPLINE_FONT}
-              fontWeight="700"
-              fontSize={50}
-              letterSpacing={3}
-              textAnchor="middle"
-            >
-              {NAV_MESSAGES.LOGO_STRAP_LEFT}
-            </SvgText>
-            <SvgText
-              transform="translate(610 547) rotate(-17.05)"
-              fontFamily={STRAPLINE_FONT}
-              fontWeight="700"
-              fontSize={50}
-              letterSpacing={3}
-              textAnchor="middle"
-            >
-              {NAV_MESSAGES.LOGO_STRAP_RIGHT}
-            </SvgText>
-            <Rect x={503} y={553} width={18} height={7} />
+        {/* The strapline is part of the mark, so it is drawn at every size. */}
+        <G fill={paper}>
+          <SvgText
+            transform="translate(402 541) rotate(17.05)"
+            fontFamily={STRAPLINE_FONT}
+            fontWeight="700"
+            fontSize={50}
+            letterSpacing={3}
+            textAnchor="middle"
+          >
+            {NAV_MESSAGES.LOGO_STRAP_LEFT}
+          </SvgText>
+          <SvgText
+            transform="translate(610 547) rotate(-17.05)"
+            fontFamily={STRAPLINE_FONT}
+            fontWeight="700"
+            fontSize={50}
+            letterSpacing={3}
+            textAnchor="middle"
+          >
+            {NAV_MESSAGES.LOGO_STRAP_RIGHT}
+          </SvgText>
+          <Rect x={503} y={553} width={18} height={7} />
           </G>
-        ) : null}
       </Svg>
     </View>
   );

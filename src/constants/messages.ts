@@ -908,7 +908,6 @@ export const RIDES_MESSAGES = {
   LEAVE_FEEDBACK: 'Leave feedback',
   FEEDBACK_SHORT: 'Feedback',
   FEEDBACK_COLUMN: 'Feedback',
-  FEEDBACK_OPEN_FAILED: 'The feedback page could not be opened. Try again.',
 
   // Search form and results
   SEARCH_TITLE: 'Find a ride',
@@ -1186,13 +1185,6 @@ export const FEEDBACK_MESSAGES = {
  */
 export const WEBSITE_MESSAGES = {
   // Group titles
-  ABOUT_SCREEN_TITLE: 'About',
-  ABOUT_TITLE: 'About XYZ',
-  RATES_SCREEN_TITLE: 'Rates',
-  RATES_TITLE: 'Rates',
-  CONTACT_SCREEN_TITLE: 'Contact Us',
-  CONTACT_TITLE: 'How can we help?',
-  LEGAL_TITLE: 'Legal',
   RECEIPTS_TITLE: 'Receipts & invoices online',
 
   // About

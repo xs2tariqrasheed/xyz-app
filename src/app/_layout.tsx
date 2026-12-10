@@ -96,6 +96,9 @@ function RootNavigator() {
         <Stack.Screen name="forgot-password" />
         <Stack.Screen name="register" />
       </Stack.Protected>
+
+      {/* Marketing-site pages, signed in or out (the auth screens' footer links). */}
+      <Stack.Screen name="website" />
     </Stack>
   );
 }

@@ -14,8 +14,8 @@ import { RIDES_MESSAGES } from '@/constants/messages';
 import { useAuth } from '@/context/AuthContext';
 import { useFetchData } from '@/hooks/useFetchData';
 import { useOpenReservation } from '@/hooks/useReservationActions';
+import { useOpenWebsite } from '@/hooks/useOpenWebsite';
 import type { GatewayResponse } from '@/services/gateway';
-import { openRateRide } from '@/services/rateRide';
 import {
   allOrdersJData,
   filterRides,
@@ -40,6 +40,7 @@ type Notice = { tone: 'success' | 'danger'; message: string } | null;
  */
 export default function RideSearchScreen() {
   const router = useRouter();
+  const openWebsite = useOpenWebsite();
   const { session } = useAuth();
   const loginId = session?.loginId ?? '';
 
@@ -66,7 +67,7 @@ export default function RideSearchScreen() {
     else if (action === 'cancel') setCancelling(ride.id);
     else if (action === 'ask') setAsking(ride.id);
     else if (action === 'feedback') {
-      void openRateRide(ride.id).then((failure) => failure && setNotice({ tone: 'danger', message: failure }));
+      void openWebsite({ page: 'rateRide', rideNo: ride.id }).then((failure) => failure && setNotice({ tone: 'danger', message: failure }));
     }
   };
 
