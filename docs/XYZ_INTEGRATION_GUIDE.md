@@ -544,6 +544,10 @@ Probed on the test login without changing it (every column compared before and a
 |---|---|---|---|
 | All 38 contract parameters, each as `LOAD_PROFILE` stored it | `"0"` | `Success` | Unchanged |
 | `P_LOGIN_ID` + the 7 personal parameters only | `"9"` | `INTERNAL ERROR : ORA-01843: not a valid month` | Unchanged |
+| 2026-12-10: all 38 as stored, but `P_CONFIRMATION_METHOD` `PHONE` (Preferences, "Phone" ticked) | `"9"` | `INTERNAL ERROR : ORA-12899: value too large for column "OPTIMA"."T_VIP_PROFILE"."PREFERRED_KNOCKOFF_CODE" (actual: 5, maximum: 1)`; **invalid JSON** (unescaped quotes), so the app shows "Something went wrong" | Unchanged |
+| 2026-12-10: the same with `P_CONFIRMATION_METHOD` `ML` ("Phone" unticked) | `"9"` | The same `ORA-12899` (actual: 2, maximum: 1), invalid JSON | Unchanged |
+
+So **Preferences can't save a confirmation method**: the procedure writes `P_CONFIRMATION_METHOD` into the 1-character `PREFERRED_KNOCKOFF_CODE`, and both codes the app sends are longer. Only an unchanged value (`''` for the test login) is accepted. The 1-character codes, or a fixed column mapping, must come from the backend. A special-offer change alone sends `P_CONFIRMATION_METHOD` as stored, so it isn't affected.
 
 So the procedure **needs every parameter**; the app sends all of them (§7). Parameter → heading: `P_PASSWORD` `opassword`, the personal and address parameters their `o…` headings, `P_PAYMENT_TYPE` `opaymenttype`, `P_CC_TYPE` `occtype`, `P_CARD_HOLDER_NAME` `ocardholdername`, `P_CARD_NUMBER` `ocardnumber`, `P_VERIFY_CODE` `overifycode`, `P_CC_MONTH` / `P_CC_YEAR` `occmonth` / `occyear`, `P_ACCOUNT_REQ1–4` `oaccountreq1–4`, `P_CONFIRMATION_METHOD` `oconfirmationmethod`, `P_PREFERRED_FLEET` `opreferredfleet`, `P_CAR_YEAR` `ocaryear`, `P_CAR_PHONE` `ocarphone`, `P_SPECIAL_OFFER` `ospecialoffer`, `P_SMOKING_CAR` `osmokingcar`, `P_IVR_PIN` `oivrpin`.
 
