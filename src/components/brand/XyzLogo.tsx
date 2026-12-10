@@ -14,6 +14,19 @@ const STRAPLINE_FONT = Platform.select({
   default: undefined,
 });
 
+/**
+ * The strapline's lettering is tiny once the logo shrinks to header size, so
+ * below this height it is drawn taller (STRAPLINE_BOOST) while keeping the
+ * artwork's line widths, which keeps it inside the black band.
+ */
+const STRAPLINE_BOOST_BELOW = 96;
+const STRAPLINE_BOOST = 1.4;
+const STRAPLINE_SIZE = 50;
+const STRAPLINE_SPACING = 3;
+/** The artwork's widths of "TWO WAY" and "RADIO", in viewBox units. */
+const STRAPLINE_LEFT_WIDTH = 162;
+const STRAPLINE_RIGHT_WIDTH = 109;
+
 export type XyzLogoTone = 'onLight' | 'onDark';
 
 export type XyzLogoProps = {
@@ -37,6 +50,10 @@ const INKS: Record<XyzLogoTone, { mark: string; paper: string }> = {
  */
 export function XyzLogo({ size = 44, tone = 'onLight', style }: XyzLogoProps) {
   const { mark, paper } = INKS[tone];
+  const scale = size < STRAPLINE_BOOST_BELOW ? STRAPLINE_BOOST : 1;
+  const fontSize = STRAPLINE_SIZE * scale;
+  // Moves the baseline down as the letters grow, so they stay centred in the band.
+  const drop = 0.36 * (fontSize - STRAPLINE_SIZE);
 
   return (
     <View
@@ -61,27 +78,31 @@ export function XyzLogo({ size = 44, tone = 'onLight', style }: XyzLogoProps) {
         {/* The strapline is part of the mark, so it is drawn at every size. */}
         <G fill={paper}>
           <SvgText
-            transform="translate(402 541) rotate(17.05)"
+            transform={`translate(402 ${541 + drop}) rotate(17.05)`}
             fontFamily={STRAPLINE_FONT}
             fontWeight="700"
-            fontSize={50}
-            letterSpacing={3}
+            fontSize={fontSize}
+            letterSpacing={STRAPLINE_SPACING * scale}
             textAnchor="middle"
+            textLength={STRAPLINE_LEFT_WIDTH}
+            lengthAdjust="spacingAndGlyphs"
           >
             {NAV_MESSAGES.LOGO_STRAP_LEFT}
           </SvgText>
           <SvgText
-            transform="translate(610 547) rotate(-17.05)"
+            transform={`translate(610 ${547 + drop}) rotate(-17.05)`}
             fontFamily={STRAPLINE_FONT}
             fontWeight="700"
-            fontSize={50}
-            letterSpacing={3}
+            fontSize={fontSize}
+            letterSpacing={STRAPLINE_SPACING * scale}
             textAnchor="middle"
+            textLength={STRAPLINE_RIGHT_WIDTH}
+            lengthAdjust="spacingAndGlyphs"
           >
             {NAV_MESSAGES.LOGO_STRAP_RIGHT}
           </SvgText>
           <Rect x={503} y={553} width={18} height={7} />
-          </G>
+        </G>
       </Svg>
     </View>
   );
