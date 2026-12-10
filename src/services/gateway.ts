@@ -20,6 +20,20 @@ import { collectRequestContext, type RequestContext } from '@/services/requestCo
 const TIMEOUT_MS = 30_000;
 const MAX_ATTEMPTS = 3;
 const BACKOFF_STEP_MS = 500;
+/** Extra random wait added to each backoff, so retried calls don't line up again. */
+const BACKOFF_JITTER_MS = 250;
+/**
+ * Least time between the starts of two requests. The gateway logs every call
+ * in a table whose key collides when two requests arrive at nearly the same
+ * moment (`logUserActivity/: ORA-00001`, guide §10); calls started 150 ms or
+ * more apart did not collide.
+ */
+const MIN_SEND_SPACING_MS = 200;
+/**
+ * Attempts for a read the request log refused. Under load about half of all
+ * calls collide, so this error gets more tries than a network failure.
+ */
+const COLLISION_MAX_ATTEMPTS = 5;
 
 /**
  * - `network`: no answer, timeout or HTTP error — retried.
@@ -80,12 +94,32 @@ export async function callGateway(
     try {
       return await send(body, signal);
     } catch (error) {
+      // A logging collision is retried for reads only: whether a write's
+      // procedure ran before the log insert failed is not known (guide §10).
+      const collided = isActivityLogCollision(error);
       const retryable =
-        retry && error instanceof GatewayError && error.kind === 'network' && error.status !== 401;
-      if (!retryable || signal?.aborted || attempt >= MAX_ATTEMPTS) throw error;
-      await delay(BACKOFF_STEP_MS * attempt);
+        retry &&
+        error instanceof GatewayError &&
+        ((error.kind === 'network' && error.status !== 401) || collided);
+      const maxAttempts = collided ? COLLISION_MAX_ATTEMPTS : MAX_ATTEMPTS;
+      if (!retryable || signal?.aborted || attempt >= maxAttempts) throw error;
+      await delay(BACKOFF_STEP_MS * attempt + Math.random() * BACKOFF_JITTER_MS);
     }
   }
+}
+
+/**
+ * The gateway's own request log refused the call (`logUserActivity/: ORA-00001
+ * … PK_XYZ_USER_ACTIVITY_LOG`): another request, from anyone, arrived at the
+ * same moment. Not an answer from the action code itself (guide §10).
+ */
+export function isActivityLogCollision(error: unknown): boolean {
+  return (
+    error instanceof GatewayError &&
+    error.kind === 'api' &&
+    error.message.includes('ORA-00001') &&
+    error.message.includes('USER_ACTIVITY_LOG')
+  );
 }
 
 /**
@@ -142,6 +176,13 @@ export type ErrorDisplay = {
  * so raw technical detail never reaches the screen.
  */
 export function getErrorDisplay(error: unknown): ErrorDisplay {
+  if (isActivityLogCollision(error)) {
+    return {
+      title: COMMON_MESSAGES.REQUEST_NOT_COMPLETED_TITLE,
+      customDescription: COMMON_MESSAGES.SERVICE_BUSY,
+      errorType: 'api',
+    };
+  }
   if (error instanceof GatewayError && error.kind === 'api') {
     return {
       title: COMMON_MESSAGES.REQUEST_NOT_COMPLETED_TITLE,
@@ -178,6 +219,8 @@ async function send(body: string, signal?: AbortSignal): Promise<GatewayResponse
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   const forwardAbort = () => controller.abort();
   signal?.addEventListener('abort', forwardAbort);
+
+  await waitForSendSlot();
 
   let response: Response;
   let text: string;
@@ -301,6 +344,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function describe(error: unknown): string {
   return error instanceof Error ? error.message : 'Network request failed';
+}
+
+/** Start time the next request may use; see {@link MIN_SEND_SPACING_MS}. */
+let nextSendAt = 0;
+
+/** Waits until at least {@link MIN_SEND_SPACING_MS} has passed since the previous request started. */
+async function waitForSendSlot(): Promise<void> {
+  const now = Date.now();
+  const startAt = Math.max(now, nextSendAt);
+  nextSendAt = startAt + MIN_SEND_SPACING_MS;
+  if (startAt > now) await delay(startAt - now);
 }
 
 function delay(ms: number): Promise<void> {

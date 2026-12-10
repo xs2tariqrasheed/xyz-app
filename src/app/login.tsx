@@ -18,7 +18,7 @@ import { COMMON_MESSAGES, LOGIN_MESSAGES, VALIDATION_MESSAGES } from '@/constant
 import { useAuth } from '@/context/AuthContext';
 import { AuthError } from '@/services/auth';
 import { describeRecaptchaError, verifyHuman } from '@/services/recaptcha';
-import { GatewayError } from '@/services/gateway';
+import { GatewayError, getErrorDisplay } from '@/services/gateway';
 import { colors, space } from '@/theme';
 import { isValidEmail } from '@/utils/validation';
 
@@ -48,7 +48,7 @@ function describeSignInError(error: unknown): string {
   if (captcha) return captcha;
   if (error instanceof AuthError) return error.message;
   if (error instanceof GatewayError) {
-    if (error.kind === 'api') return error.message;
+    if (error.kind === 'api') return getErrorDisplay(error).customDescription;
     if (error.kind === 'parsing') return COMMON_MESSAGES.PARSING_ERROR;
   }
   return COMMON_MESSAGES.NETWORK_ERROR;

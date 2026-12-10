@@ -106,6 +106,7 @@ Every code is read by the heading names it sends (guide §4), one name per field
 
 ## Backend issues to raise
 
+- **Concurrent requests fail in the gateway's request log (2026-12-10):** any action code answers `"1"` / `logUserActivity/: ORA-00001: unique constraint (WEBUSERTWO.PK_XYZ_USER_ACTIVITY_LOG) violated` when another request (any login, device or IP) arrives at the same moment. With 4 parallel calls about 2 fail. The log's key needs a sequence. Does `logUserActivity` run before or after the procedure? Until that's known, the app retries the error for reads only, and spaces its own requests 200 ms apart. Requests from different users can still collide (guide §10).
 - **Sensitive data:** `PROF.S.LOAD_PROFILE` returns the plaintext password and the full card number.
 - **Invalid JSON:** backslashes in the receipt-image path (`\\192.168.168.19\Receipt_Images\…`) and quotes in Oracle error messages are not escaped.
 - **Raw Oracle errors** reach the client in `JHeader.Message`.

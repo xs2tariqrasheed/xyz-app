@@ -15,6 +15,8 @@ export const COMMON_MESSAGES = {
   REQUEST_NOT_COMPLETED_TITLE: 'Request not completed',
   /** Fallback when the gateway rejects a call without a message of its own. */
   REQUEST_NOT_ACCEPTED: 'The request was not accepted.',
+  /** The gateway was too busy to log the request (guide §10); nothing to fix on the user's side. */
+  SERVICE_BUSY: 'The service is busy right now. Please try again.',
   /** A pull-down or coming-back refresh failed; the screen keeps what it had. */
   REFRESH_FAILED: "Couldn't refresh. Showing what was loaded before.",
   REFRESHING_A11Y: 'Refreshing',

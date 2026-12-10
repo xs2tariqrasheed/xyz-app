@@ -106,6 +106,7 @@ The envelope is built **once** per call; retries resend the same body. A write t
 |---|---|---|
 | `JHeader.ActionCode == 0` | — (success) | — |
 | `JHeader.ActionCode != 0` | `api` (message = `JHeader.Message`) | **No** |
+| `JHeader.ActionCode "1"` `logUserActivity/: ORA-00001 … PK_XYZ_USER_ACTIVITY_LOG` (§10) | `api` | Yes, 5 attempts with the same back-off (+ up to 250 ms jitter), unless the caller passes `retry: false` (writes) |
 | Timeout, no connection, HTTP error | `network` | Yes, 3 attempts, back-off 500 ms × attempt — unless the caller passes `retry: false` |
 | HTTP `401` | `network` | No (until the service token in §8 exists) |
 | Body not JSON / no `JHeader` | `parsing` | No |
@@ -581,4 +582,5 @@ Headings `paccountnum, pvipnum`, one row, no `o_code`, whatever `P_ACCOUNT_NUM` 
 |---|---|
 | `RES.S.LOAD_RESERVATION_COLUMN_SINGLE_VALUE` (for a column with no value) | `"9"` `ORA-01400: cannot insert NULL into …RESERVATION_COLUMN_VALUES…` — a select code that tries an INSERT; invalid JSON (unescaped quotes). A column that has a value answers normally (above). |
 | `RES.I.RESERVATION` with neither ride purpose nor CC e-mail | `"9"` `ORA-01400` on `WS_RESERVATION_COLUMN_VALUES.COLUMN_VALUE` (write probes above) |
+| **Any code**, sent at the same moment as another request (seen 2026-12-10) | `JHeader.ActionCode` `"1"` `logUserActivity/: ORA-00001: unique constraint (WEBUSERTWO.PK_XYZ_USER_ACTIVITY_LOG) violated`, no headings or rows. The gateway logs each call before answering, and the log's key collides for requests that arrive together, whatever the login, `DeviceID` or `ClientIP`: 4 parallel calls lose about 2. Calls started 150 ms or more apart never collided. Each code answers normally when sent alone. **Client:** `callGateway` starts requests at least 200 ms apart and retries this error for reads (5 attempts); writes (`retry: false`) are not retried, since whether the procedure ran is unknown. A collision that still fails shows `COMMON_MESSAGES.SERVICE_BUSY`, never the Oracle text. |
 | `PROF.S.DB_LOG_ERROR` (probed 2026-11-03, `P_MESS_TEXT` / `P_ERROR_CODE` / `P_PROC_NAME` / `P_DEBUG_LEVEL` / `P_USER_ID`) | `JHeader.ActionCode` `"1"` `Action code is not supported: PROF.S.DB_LOG_ERROR`, no headings or rows. Not wired: the root error boundary does not log remotely until the backend enables it. |
