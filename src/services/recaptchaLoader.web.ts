@@ -7,13 +7,6 @@
 const SCRIPT_URL = 'https://www.google.com/recaptcha/api.js';
 const TOKEN_TIMEOUT_MS = 15_000;
 
-/**
- * Google allows hiding the floating badge only when the page shows its notice
- * instead (`RecaptchaNotice`), and only with `visibility: hidden` — not
- * `display: none`, which stops the script working.
- */
-const HIDE_BADGE_CSS = '.grecaptcha-badge { visibility: hidden !important; }';
-
 type Grecaptcha = {
   ready: (callback: () => void) => void;
   execute: (siteKey: string, options: { action: string }) => Promise<string>;
@@ -23,14 +16,38 @@ type RecaptchaWindow = Window & { grecaptcha?: Partial<Grecaptcha> };
 
 let loading: Promise<Grecaptcha> | null = null;
 
+/**
+ * Google's floating badge stays in the page once the script loads, so it is
+ * hidden except while a protected form's screen is focused. Google allows
+ * `visibility: hidden` (not `display: none`, which stops the script working).
+ */
+const HIDE_BADGE_CSS = '.grecaptcha-badge { visibility: hidden !important; }';
+let badgeUsers = 0;
+let hideStyle: HTMLStyleElement | null = null;
+
+function syncBadge() {
+  if (badgeUsers > 0) {
+    hideStyle?.remove();
+    hideStyle = null;
+  } else if (!hideStyle) {
+    hideStyle = document.createElement('style');
+    hideStyle.textContent = HIDE_BADGE_CSS;
+    document.head.appendChild(hideStyle);
+  }
+}
+
+/** Shows the badge until the returned cleanup runs. */
+export function showBadge(): () => void {
+  badgeUsers += 1;
+  syncBadge();
+  return () => {
+    badgeUsers -= 1;
+    syncBadge();
+  };
+}
+
 const loaded = (api: Partial<Grecaptcha> | undefined): api is Grecaptcha =>
   typeof api?.ready === 'function' && typeof api.execute === 'function';
-
-function hideBadge() {
-  const style = document.createElement('style');
-  style.textContent = HIDE_BADGE_CSS;
-  document.head.appendChild(style);
-}
 
 /** Adds the script (once) and resolves when `grecaptcha` is ready to execute. */
 export function loadRecaptcha(siteKey: string): Promise<Grecaptcha> {
@@ -57,7 +74,6 @@ export function loadRecaptcha(siteKey: string): Promise<Grecaptcha> {
       return;
     }
 
-    hideBadge();
     const script = document.createElement('script');
     script.src = `${SCRIPT_URL}?${new URLSearchParams({ render: siteKey })}`;
     script.async = true;
