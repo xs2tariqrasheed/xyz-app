@@ -118,6 +118,9 @@ export const NAV_MESSAGES = {
   HOME_LINK_A11Y: 'XYZ Two Way Radio — home',
   WORDMARK: 'XYZ',
   WORDMARK_SUB: 'TWO WAY RADIO',
+  /** The hex logo's strapline, split either side of its bottom point. */
+  LOGO_STRAP_LEFT: 'TWO WAY',
+  LOGO_STRAP_RIGHT: 'RADIO',
   SEDAN_A11Y: 'An XYZ executive sedan',
 } as const;
 
@@ -152,14 +155,16 @@ export const VALIDATION_MESSAGES = {
 
 /** Captcha control, shared by the auth screens. */
 export const CAPTCHA_MESSAGES = {
-  LABEL: 'Captcha',
-  CHECKBOX_LABEL: "I'm not a robot",
-  VERIFYING: 'Verifying…',
-  REQUIRED: 'Confirm you are not a robot.',
   UNAVAILABLE: 'Verification is unavailable right now. Please try again later.',
   FAILED: 'Verification failed. Please try again.',
-  EXPIRED: 'Verification expired. Check the box again.',
   NETWORK: 'Could not reach verification. Check your connection and try again.',
+  // Google's required notice when the reCAPTCHA badge is hidden.
+  NOTICE_LEAD: 'This site is protected by reCAPTCHA and the Google',
+  PRIVACY: 'Privacy Policy',
+  AND: 'and',
+  TERMS: 'Terms of Service',
+  NOTICE_TAIL: 'apply.',
+  OPEN_FAILED: 'Could not open the page. Please try again.',
 } as const;
 
 export const LOGIN_MESSAGES = {

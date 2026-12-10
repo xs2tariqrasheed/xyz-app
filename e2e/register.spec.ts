@@ -4,7 +4,7 @@ import { ACTION_CODES, type ActionCode } from '../src/constants/actionCodes';
 import { sandboxClientIpLookup } from './support/clientIp';
 import { testAccount, testCredentials } from './support/credentials';
 import { gatewayRows, waitForGatewayAction } from './support/gateway';
-import { expectRecaptchaUnticked, tickRecaptcha } from './support/recaptcha';
+import { mockRecaptcha } from './support/recaptcha';
 
 /**
  * Login → Create an account → three-step registration wizard.
@@ -239,6 +239,7 @@ test.describe.configure({ timeout: 180_000 });
 
 test.beforeEach(async ({ page }) => {
   await sandboxClientIpLookup(page);
+  await mockRecaptcha(page);
 });
 
 test('registers with a corporate account and returns to login', async ({ page }) => {
@@ -253,7 +254,6 @@ test('registers with a corporate account and returns to login', async ({ page })
   await field(page, 'IVR PIN').fill('45');
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByText('Enter the account number.')).toBeVisible();
-  await expect(page.getByText('Confirm you are not a robot.')).toBeVisible();
   await expect(page.getByText('Enter a 4-digit year.')).toBeVisible();
   await expect(page.getByText('Use 4 digits.')).toBeVisible();
   expect(profile.calls).toHaveLength(0);
@@ -280,7 +280,6 @@ test('registers with a corporate account and returns to login', async ({ page })
   await field(page, 'VIP number').fill(ACCOUNT.vip);
   await page.getByRole('checkbox', { name: 'Phone', exact: true }).click();
   await page.getByRole('checkbox', { name: 'Send me special offers' }).click();
-  await tickRecaptcha(page);
 
   const companyResponse = waitForGatewayAction(page, ACTION_CODES.IS_VALID_COMPANY_NAME);
   const vipResponse = waitForGatewayAction(page, ACTION_CODES.IS_VALID_VIP);
@@ -342,7 +341,6 @@ test('shows a refused card registration, then succeeds on retry', async ({ page 
   await field(page, 'Card number').fill(TEST_CARD);
   await field(page, 'Expiry').fill('1230');
   await field(page, 'Security code').fill('123');
-  await tickRecaptcha(page);
 
   // The server refuses the first attempt with its own message.
   profile.answer = { o_code: '1', o_message: 'Card could not be verified.' };
@@ -354,8 +352,6 @@ test('shows a refused card registration, then succeeds on retry', async ({ page 
   await expect(page.getByText('Registration not completed')).toBeInViewport();
   await expect(page.getByText('Card could not be verified.')).toBeVisible();
   await expect(page.getByText('Billing Info', { exact: true })).toBeVisible();
-  // A refusal resets the captcha, as on login.
-  await expectRecaptchaUnticked(page);
 
   expect(profile.calls).toHaveLength(1);
   expect(profile.calls[0]).toEqual({
@@ -382,7 +378,6 @@ test('shows a refused card registration, then succeeds on retry', async ({ page 
 
   // Retry once the server accepts.
   profile.answer = { o_code: '0', o_message: 'Profile created' };
-  await tickRecaptcha(page);
   const accepted = waitForGatewayAction(page, ACTION_CODES.CREATE_PROFILE);
   await page.getByRole('button', { name: 'Create account' }).click();
   await accepted;
@@ -425,7 +420,6 @@ test('asks for the fields a corporate account requires', async ({ page }) => {
   await expect(field(page, 'Employee ID')).toBeVisible();
 
   await field(page, 'Account name').fill(ACCOUNT.name);
-  await tickRecaptcha(page);
 
   // Unanswered requirements stop the profile from being sent.
   await page.getByRole('button', { name: 'Create account' }).click();
@@ -473,7 +467,6 @@ test('reads a requirements list with only the dummy heading as no requirements',
   await field(page, 'Account name').click();
   await listResponse;
   await field(page, 'Account name').fill(ACCOUNT.name);
-  await tickRecaptcha(page);
 
   const createResponse = waitForGatewayAction(page, ACTION_CODES.CREATE_PROFILE);
   await page.getByRole('button', { name: 'Create account' }).click();
@@ -505,7 +498,6 @@ test('stops at an account the server refuses', async ({ page }) => {
   expect(profile.sent).not.toContain(ACTION_CODES.ACCOUNT_REQUIREMENTS_RS);
 
   // Create account asks again, reports it above the form and sends nothing.
-  await tickRecaptcha(page);
   const retried = waitForGatewayAction(page, ACTION_CODES.ACCOUNT_REQUIREMENTS);
   await page.getByRole('button', { name: 'Create account' }).click();
   await retried;
@@ -566,10 +558,9 @@ test('applies the billing rules and shows a refused company name', async ({ page
   // Account number: letters, digits and spaces only, at most 10.
   await field(page, 'Account number').fill('ACCT-1');
   await field(page, 'VIP number').fill('VIP1');
-  await tickRecaptcha(page);
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByText('Use up to 10 letters, digits or spaces.')).toBeVisible();
-  await expect(page.getByText('Use up to 10 digits.')).toBeVisible();
+  await expect(page.getByText('A VIP number is digits only, 10 at most.')).toBeVisible();
   await field(page, 'Account number').fill('ABCDEFGHIJKL');
   await expect(field(page, 'Account number')).toHaveValue('ABCDEFGHIJ');
 

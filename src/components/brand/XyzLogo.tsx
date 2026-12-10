@@ -1,114 +1,93 @@
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { G, Polygon, Rect, Text as SvgText } from 'react-native-svg';
 
 import { NAV_MESSAGES } from '@/constants/messages';
-import { brand } from '@/theme';
+import { brand, colors } from '@/theme';
 
-/** Below this the "TWO WAY RADIO" strip is illegible, so the mark drops it. */
-const LOCKUP_MIN_SIZE = 64;
+/** Below this height the "TWO WAY RADIO" strapline is illegible, so only its band is drawn. */
+const STRAPLINE_MIN_SIZE = 56;
+
+/** The master artwork's box (`assets/images/logo.svg`). */
+const VIEW_BOX = '212 0 600 612';
+const ASPECT = 600 / 612;
+
+/** The artwork's condensed face on web; native draws the strapline in the system bold. */
+const STRAPLINE_FONT = Platform.select({
+  web: "'DIN Condensed', 'Arial Narrow', Arial, sans-serif",
+  default: undefined,
+});
+
+export type XyzLogoTone = 'onLight' | 'onDark';
 
 export type XyzLogoProps = {
-  /** Edge length of the square badge, in points. */
+  /** Height of the hexagon, in points. The width follows the artwork's ratio. */
   size?: number;
+  /** `onLight` for white surfaces, `onDark` for the navy header and drawer. */
+  tone?: XyzLogoTone;
   style?: StyleProp<ViewStyle>;
 };
 
+const INKS: Record<XyzLogoTone, { mark: string; paper: string }> = {
+  onLight: { mark: brand.logoMark, paper: brand.logoPaper },
+  onDark: { mark: colors.headerFg, paper: colors.headerBg },
+};
+
 /**
- * The XYZ Two Way Radio badge.
+ * The hex XYZ Two Way Radio logo.
  *
- * Drawn from views rather than a bitmap so it stays crisp at every density on
- * web, iOS and Android, and so it scales with the header instead of shipping
- * three raster sizes. Every measurement is a ratio of `size`.
+ * Vector, ported from `assets/images/logo.svg`, so it stays crisp at every
+ * density on web, iOS and Android and can be recoloured for a dark ground.
  */
-export function XyzLogo({ size = 44, style }: XyzLogoProps) {
-  const showLockup = size >= LOCKUP_MIN_SIZE;
+export function XyzLogo({ size = 44, tone = 'onLight', style }: XyzLogoProps) {
+  const { mark, paper } = INKS[tone];
+  const showStrapline = size >= STRAPLINE_MIN_SIZE;
 
   return (
     <View
       accessibilityRole="image"
       accessibilityLabel={NAV_MESSAGES.BRAND_NAME}
-      style={[
-        {
-          width: size,
-          height: size,
-          borderRadius: size * 0.17,
-          backgroundColor: brand.logoBg,
-          padding: size * 0.06,
-        },
-        style,
-      ]}
+      style={[{ width: size * ASPECT, height: size }, style]}
     >
-      <View
-        style={[
-          styles.frame,
-          {
-            borderWidth: Math.max(1.5, size * 0.05),
-            borderRadius: size * 0.07,
-          },
-        ]}
-      >
-        <Text
-          style={{
-            color: brand.logoInk,
-            fontSize: size * 0.33,
-            lineHeight: size * 0.4,
-            fontWeight: '900',
-            letterSpacing: size * 0.008,
-          }}
-        >
-          XYZ
-        </Text>
-      </View>
-
-      {showLockup ? (
-        <View style={[styles.lockup, { bottom: size * 0.035 }]}>
-          <View style={[styles.lockupInner, { paddingHorizontal: size * 0.03, gap: size * 0.025 }]}>
-            <Tick size={size} />
-            <Text
-              // Never let the strapline wrap — it has to read as one rule of type.
-              numberOfLines={1}
-              style={{
-                color: brand.logoInk,
-                fontSize: size * 0.065,
-                lineHeight: size * 0.085,
-                fontWeight: '700',
-                letterSpacing: size * 0.004,
-              }}
+      <Svg width="100%" height="100%" viewBox={VIEW_BOX}>
+        <Polygon fill={mark} points="512,0 812,92 812,520 512,612 212,520 212,92" />
+        <Polygon fill={paper} points="512,48 766,126 766,429.5 512,507.4 258,429.5 258,126" />
+        <G fill={mark} transform="translate(292 150)">
+          <Polygon points="0,0 47,0 64,55.6 81,0 128,0 87.5,132.5 128,265 81,265 64,209.4 47,265 0,265 40.5,132.5" />
+          <Polygon
+            transform="translate(156 0)"
+            points="0,0 47,0 64,64.5 81,0 128,0 86,148 86,265 42,265 42,148"
+          />
+          <Polygon
+            transform="translate(312 0)"
+            points="0,0 128,0 128,42 48,223 128,223 128,265 0,265 0,223 80,42 0,42"
+          />
+        </G>
+        {showStrapline ? (
+          <G fill={paper}>
+            <SvgText
+              transform="translate(402 541) rotate(17.05)"
+              fontFamily={STRAPLINE_FONT}
+              fontWeight="700"
+              fontSize={50}
+              letterSpacing={3}
+              textAnchor="middle"
             >
-              TWO WAY RADIO
-            </Text>
-            <Tick size={size} />
-          </View>
-        </View>
-      ) : null}
+              {NAV_MESSAGES.LOGO_STRAP_LEFT}
+            </SvgText>
+            <SvgText
+              transform="translate(610 547) rotate(-17.05)"
+              fontFamily={STRAPLINE_FONT}
+              fontWeight="700"
+              fontSize={50}
+              letterSpacing={3}
+              textAnchor="middle"
+            >
+              {NAV_MESSAGES.LOGO_STRAP_RIGHT}
+            </SvgText>
+            <Rect x={503} y={553} width={18} height={7} />
+          </G>
+        ) : null}
+      </Svg>
     </View>
   );
 }
-
-/** The small marks flanking the strapline. */
-function Tick({ size }: { size: number }) {
-  return (
-    <View
-      style={{
-        width: size * 0.03,
-        height: size * 0.03,
-        borderRadius: size * 0.02,
-        backgroundColor: brand.logoInk,
-      }}
-    />
-  );
-}
-
-const styles = StyleSheet.create({
-  frame: {
-    flex: 1,
-    borderColor: brand.logoInk,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lockup: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  lockupInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: brand.logoBg,
-  },
-});

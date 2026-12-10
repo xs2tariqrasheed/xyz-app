@@ -105,7 +105,7 @@ export function NavDrawer({ visible, onClose, pathname }: NavDrawerProps) {
           ]}
         >
           <View style={styles.panelHeader}>
-            <XyzLogo size={72} />
+            <XyzLogo size={72} tone="onDark" />
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={NAV_MESSAGES.CLOSE_MENU}
