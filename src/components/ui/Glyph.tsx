@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { colors } from '@/theme';
 
@@ -8,7 +9,8 @@ export type GlyphProps = {
 };
 
 /**
- * Small line icons drawn from plain views.
+ * Small line icons, most drawn from plain views; the eye and the envelope are
+ * SVG strokes (`react-native-svg`), since their curves don't build from boxes.
  *
  * The project ships no icon package (`expo-symbols` is SF Symbols, iOS only),
  * and these render pixel-identically on web, iOS and Android.
@@ -336,40 +338,23 @@ export function ShieldGlyph({ color = colors.primary[600], size = 18 }: GlyphPro
   );
 }
 
-/** Eye outline — the password reveal toggle. `off` draws the slash through it. */
+/** An outlined eye: show the password; `off` crosses it out (hide). */
 export function EyeGlyph({ color = colors.textMuted, size = 18, off = false }: GlyphProps & { off?: boolean }) {
-  const lens = size * 0.64;
-  const pupil = size * 0.3;
-
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View
-        style={{
-          width: size,
-          height: lens,
-          borderRadius: lens / 2,
-          borderWidth: 1.6,
-          borderColor: color,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <View style={{ width: pupil, height: pupil, borderRadius: pupil / 2, backgroundColor: color }} />
-      </View>
-
-      {off ? (
-        <View
-          style={{
-            position: 'absolute',
-            width: size * 1.15,
-            height: 1.6,
-            backgroundColor: color,
-            borderRadius: 1,
-            transform: [{ rotate: '-45deg' }],
-          }}
-        />
-      ) : null}
-    </View>
+    <StrokeIcon
+      size={size}
+      color={color}
+      paths={
+        off
+          ? [
+              'M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17.8 17.8 0 0 1-3.2 4.2',
+              'M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6',
+              'M9.9 9.9a3 3 0 0 0 4.2 4.2',
+              'M3 3l18 18',
+            ]
+          : ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z']
+      }
+    />
   );
 }
 
@@ -420,31 +405,17 @@ export function PhoneGlyph({ color = colors.primary[600], size = 16 }: GlyphProp
   );
 }
 
-/** Envelope — marks an email contact. */
+/** An envelope with its flap. */
 export function MailGlyph({ color = colors.primary[600], size = 16 }: GlyphProps) {
   return (
-    <View
-      style={{
-        width: size,
-        height: size * 0.76,
-        borderWidth: 1.6,
-        borderColor: color,
-        borderRadius: size * 0.12,
-        overflow: 'hidden',
-        alignItems: 'center',
-      }}
-    >
-      <View
-        style={{
-          width: size * 0.52,
-          height: size * 0.52,
-          borderRightWidth: 1.6,
-          borderBottomWidth: 1.6,
-          borderColor: color,
-          transform: [{ rotate: '45deg' }, { translateY: -size * 0.24 }],
-        }}
-      />
-    </View>
+    <StrokeIcon
+      size={size}
+      color={color}
+      paths={[
+        'M4 5h16a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 4 5Z',
+        'M3 6.5l9 6.5 9-6.5',
+      ]}
+    />
   );
 }
 
@@ -516,6 +487,19 @@ export function ChevronLeftGlyph({ color = colors.primary[600], size = 18 }: Gly
       <View
         style={[bar, { top: size / 2 - stroke / 2 + arm * 0.33, transform: [{ rotate: '45deg' }] }]}
       />
+    </View>
+  );
+}
+
+/** A stroked line icon in a 24 × 24 box, drawn at `size`. Decorative. */
+function StrokeIcon({ paths, color, size }: { paths: readonly string[]; color: string; size: number }) {
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+      <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+        {paths.map((d) => (
+          <Path key={d} d={d} stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+        ))}
+      </Svg>
     </View>
   );
 }

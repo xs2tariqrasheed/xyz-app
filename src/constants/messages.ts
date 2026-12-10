@@ -121,6 +121,8 @@ export const NAV_MESSAGES = {
   /** The hex logo's strapline, split either side of its bottom point. */
   LOGO_STRAP_LEFT: 'TWO WAY',
   LOGO_STRAP_RIGHT: 'RADIO',
+  /** The script line under the logo on the signed-out forms. */
+  TAGLINE: 'Luxury Executive Sedan Service',
   SEDAN_A11Y: 'An XYZ executive sedan',
 } as const;
 

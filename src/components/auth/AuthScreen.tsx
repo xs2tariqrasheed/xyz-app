@@ -1,9 +1,13 @@
+import { Image } from 'expo-image';
 import { KeyboardAvoidingView, Platform, type ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenScrollView } from '@/components/layout/ScreenScrollView';
 import { AuthFooter } from '@/components/website/AuthFooter';
 import { authCardMaxWidth, colors, formMaxWidth, space } from '@/theme';
+
+/** A misty city skyline behind the signed-out forms. */
+const BACKGROUND = require('../../../assets/images/auth-background.png');
 
 export type AuthScreenProps = {
   children: React.ReactNode;
@@ -15,7 +19,7 @@ export type AuthScreenProps = {
 
 /**
  * Page for the signed-out forms: no app header or navigation, just the form
- * on a soft brand ground, with the website links under it.
+ * over a misty city skyline, with the website links under it.
  *
  * A narrow form sits in the middle of the window; the wizard starts at the
  * top, so its steps don't jump up and down as their heights change.
@@ -26,6 +30,14 @@ export function AuthScreen({ children, width = 'narrow', scrollRef }: AuthScreen
 
   return (
     <View style={styles.root}>
+      {/* Fixed behind the scroller, so the form moves over a still skyline. */}
+      <Image
+        source={BACKGROUND}
+        contentFit="cover"
+        style={StyleSheet.absoluteFill}
+        accessible={false}
+        aria-hidden
+      />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
