@@ -72,7 +72,7 @@ export default function HomeScreen() {
     <Screen
       title={profile?.firstName ? HOME_MESSAGES.WELCOME_NAMED(profile.firstName) : HOME_MESSAGES.WELCOME}
       subtitle={lastLoginOn ? HOME_MESSAGES.LAST_LOGIN(formatFullDate(lastLoginOn)) : undefined}
-      trailing={<Button label={HOME_MESSAGES.BOOK_RIDE} variant="inverse" onPress={bookRide} />}
+      trailing={<Button label={HOME_MESSAGES.BOOK_RIDE} onPress={bookRide} />}
     >
       {failed ? (
         <Notice

@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 
 /**
- * Google reCAPTCHA v2 ("I'm not a robot" Checkbox) configuration, read from
+ * Google reCAPTCHA v3 (score based, no checkbox) configuration, read from
  * `.env`:
  *
  *     EXPO_PUBLIC_RECAPTCHA_SITE_KEY=6L...
@@ -48,7 +48,24 @@ function originOf(url: string): string {
  */
 export const recaptchaBaseUrl = originOf(configuredVerifyUrl);
 
-/** False until the values this platform needs are set — the check then refuses to pass. */
+/**
+ * The action names sent with each token. Google reports the action back and
+ * `api/verify-recaptcha.ts` checks it, so its ALLOWED_ACTIONS must list the
+ * same values.
+ */
+export const RECAPTCHA_ACTIONS = {
+  LOGIN: 'login',
+  FORGOT_PASSWORD: 'forgot_password',
+  REGISTER: 'register',
+} as const;
+
+export type RecaptchaAction = (typeof RECAPTCHA_ACTIONS)[keyof typeof RECAPTCHA_ACTIONS];
+
+/** Google's pages the notice links to (required when the badge is hidden). */
+export const RECAPTCHA_PRIVACY_URL = 'https://policies.google.com/privacy';
+export const RECAPTCHA_TERMS_URL = 'https://policies.google.com/terms';
+
+/** False until the values this platform needs are set — verification then refuses to pass. */
 export const hasRecaptchaConfig =
   recaptchaSiteKey.length > 0 && (verifiesOnOwnOrigin || recaptchaBaseUrl.length > 0);
 
@@ -58,7 +75,7 @@ if (__DEV__ && !hasRecaptchaConfig) {
     !recaptchaBaseUrl && 'EXPO_PUBLIC_RECAPTCHA_VERIFY_URL (an absolute URL)',
   ].filter(Boolean);
   console.warn(
-    `[reCAPTCHA] The checkbox is hidden — set ${missing.join(' and ')} in .env, then restart Expo. ` +
+    `[reCAPTCHA] Verification is unavailable — set ${missing.join(' and ')} in .env, then restart Expo. ` +
       'Locally, use http://localhost:3009/api/verify-recaptcha (served by the Expo dev server).',
   );
 }

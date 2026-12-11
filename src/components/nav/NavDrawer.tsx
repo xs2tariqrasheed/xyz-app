@@ -13,16 +13,19 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BrandTagline } from '@/components/brand/BrandTagline';
 import { XyzLogo } from '@/components/brand/XyzLogo';
 import { ChevronGlyph } from '@/components/ui/Glyph';
 import { LEGAL_LINKS } from '@/components/website/footerLinks';
 import { WebsiteTextLinks } from '@/components/website/WebsiteTextLinks';
 import { NAV_MESSAGES } from '@/constants/messages';
 import { useAuth } from '@/context/AuthContext';
+import { useOpenWebsite } from '@/hooks/useOpenWebsite';
+import { websiteTargetLabel } from '@/services/website';
 import { colors, radii, space } from '@/theme';
 
 import { NavIcon } from './NavIcon';
-import { isNavItemActive, NAV_ITEMS } from './navItems';
+import { isNavItemActive, menuHoldsPage, NAV_ITEMS, type NavLocation } from './navItems';
 
 const useNative = Platform.OS !== 'web';
 const MAX_WIDTH = 320;
@@ -30,8 +33,8 @@ const MAX_WIDTH = 320;
 export type NavDrawerProps = {
   visible: boolean;
   onClose: () => void;
-  /** Current pathname, so the open drawer marks the page you are on. */
-  pathname: string;
+  /** Where the customer is, so the open drawer marks the page they are on. */
+  location: NavLocation;
 };
 
 /**
@@ -40,11 +43,16 @@ export type NavDrawerProps = {
  * Stays mounted through the closing animation — unmounting on `visible=false`
  * would snap the panel away instead of sliding it out.
  */
-export function NavDrawer({ visible, onClose, pathname }: NavDrawerProps) {
+export function NavDrawer({ visible, onClose, location }: NavDrawerProps) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const openWebsite = useOpenWebsite();
   const { status, signOut } = useAuth();
+  /** The menu expanded in place (About, Rates, Contact Us) — the one holding the current page to start with. */
+  const [expanded, setExpanded] = useState<string | null>(
+    () => NAV_ITEMS.find((item) => item.kind === 'menu' && menuHoldsPage(item, location))?.key ?? null,
+  );
 
   const [progress] = useState(() => new Animated.Value(0));
   const [closing, setClosing] = useState(false);
@@ -105,7 +113,10 @@ export function NavDrawer({ visible, onClose, pathname }: NavDrawerProps) {
           ]}
         >
           <View style={styles.panelHeader}>
-            <XyzLogo size={72} />
+            <View style={styles.brand}>
+              <XyzLogo size={72} />
+              <BrandTagline size={17} tone="onDark" />
+            </View>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={NAV_MESSAGES.CLOSE_MENU}
@@ -124,11 +135,69 @@ export function NavDrawer({ visible, onClose, pathname }: NavDrawerProps) {
             contentContainerStyle={styles.items}
           >
             {NAV_ITEMS.map((item) => {
-              const active = isNavItemActive(item, pathname);
+              const active = isNavItemActive(item, location);
+
+              if (item.kind === 'menu') {
+                const open = expanded === item.key;
+
+                return (
+                  <View key={item.key}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ expanded: open, selected: active }}
+                      aria-expanded={open}
+                      onPress={() => setExpanded(open ? null : item.key)}
+                      style={({ pressed }) => [
+                        styles.item,
+                        active ? styles.itemActive : null,
+                        pressed && !active ? styles.itemPressed : null,
+                      ]}
+                    >
+                      <View style={[styles.itemBar, active ? styles.itemBarActive : null]} />
+                      <NavIcon name={item.icon} color={active ? colors.navActive : colors.headerFg} />
+                      <Text style={[styles.itemLabel, active ? styles.itemLabelActive : null]}>
+                        {item.label}
+                      </Text>
+                      <ChevronGlyph
+                        direction={open ? 'up' : 'down'}
+                        color={active ? colors.navActive : colors.headerFgMuted}
+                        size={7}
+                      />
+                    </Pressable>
+
+                    {open ? (
+                      <View style={styles.subItems}>
+                        {item.links.map((link) => {
+                          const current =
+                            location.pathname === '/website' && location.websitePage === link.page;
+
+                          return (
+                            <Pressable
+                              key={link.page}
+                              accessibilityRole="link"
+                              accessibilityLabel={websiteTargetLabel(link)}
+                              accessibilityState={{ selected: current }}
+                              onPress={() => {
+                                onClose();
+                                void openWebsite(link);
+                              }}
+                              style={({ pressed }) => [styles.subItem, pressed ? styles.itemPressed : null]}
+                            >
+                              <Text style={[styles.subItemLabel, current ? styles.itemLabelActive : null]}>
+                                {websiteTargetLabel(link)}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    ) : null}
+                  </View>
+                );
+              }
 
               return (
                 <Pressable
-                  key={item.match}
+                  key={item.key}
                   accessibilityRole="link"
                   accessibilityState={{ selected: active }}
                   aria-current={active ? 'page' : undefined}
@@ -199,6 +268,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: radii.xl + 6,
   },
   panelHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+  brand: { alignItems: 'center', gap: space.xs },
   close: {
     width: 34,
     height: 34,
@@ -237,6 +307,11 @@ const styles = StyleSheet.create({
   itemBarActive: { backgroundColor: colors.navActive },
   itemLabel: { flex: 1, color: colors.headerFg, fontSize: 15, fontWeight: '600' },
   itemLabelActive: { color: colors.navActive },
+
+  // A menu's pages, indented under its label (past the bar and icon).
+  subItems: { gap: 2, paddingLeft: space.xl + space.lg, paddingBottom: space.xs },
+  subItem: { borderRadius: radii.md, paddingHorizontal: space.md, paddingVertical: space.sm + 2 },
+  subItemLabel: { color: colors.headerFgMuted, fontSize: 14, fontWeight: '600' },
 
   legal: { alignItems: 'flex-start', paddingBottom: space.md },
 

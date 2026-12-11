@@ -22,6 +22,7 @@ import {
   type AddressErrors,
   type SavedAddress,
 } from '@/components/addresses/savedAddress';
+import { PageHeading } from '@/components/layout/PageHeading';
 import { RefreshFailedNotice } from '@/components/layout/RefreshFailedNotice';
 import { ScreenScrollView } from '@/components/layout/ScreenScrollView';
 import { AppHeader } from '@/components/nav/AppHeader';
@@ -177,7 +178,7 @@ export default function AddressesScreen() {
     <View style={styles.root}>
       <Stack.Screen options={{ title: M.SCREEN_TITLE }} />
 
-      <AppHeader title={M.SCREEN_TITLE} />
+      <AppHeader />
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -189,44 +190,47 @@ export default function AddressesScreen() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.scrollContent}
         >
-          <View style={[styles.page, wide ? styles.pageWide : null]}>
-            <View style={[styles.formColumn, wide ? styles.formColumnWide : null]}>
-              <RefreshFailedNotice />
-              {notice ? <Notice tone="success" title={notice} /> : null}
-              <AddressForm
-                draft={draft}
-                errors={errors}
-                editing={editingId !== null}
-                saving={saving}
-                formError={formError}
-                onChange={changeDraft}
-                onSubmit={submit}
-                onCancel={resetForm}
-              />
-            </View>
-
-            <View style={wide ? styles.listColumnWide : null}>
-              {firstLoad ? (
-                <View style={styles.status}>
-                  <ActivityIndicator color={colors.primary[600]} />
-                </View>
-              ) : loadFailed ? (
-                <View style={styles.status}>
-                  <Notice
-                    tone="danger"
-                    title={M.LOAD_FAILED_TITLE}
-                    message={errorDisplay?.customDescription ?? M.LOAD_REJECTED}
-                  />
-                  <Button label={M.RETRY} variant="outline" onPress={refetch} />
-                </View>
-              ) : (
-                <SavedAddressList
-                  addresses={addresses}
-                  editingId={editingId}
-                  onEdit={edit}
-                  onDelete={askDelete}
+          <View style={styles.page}>
+            <PageHeading title={M.SCREEN_TITLE} />
+            <View style={[styles.columns, wide ? styles.pageWide : null]}>
+              <View style={[styles.formColumn, wide ? styles.formColumnWide : null]}>
+                <RefreshFailedNotice />
+                {notice ? <Notice tone="success" title={notice} /> : null}
+                <AddressForm
+                  draft={draft}
+                  errors={errors}
+                  editing={editingId !== null}
+                  saving={saving}
+                  formError={formError}
+                  onChange={changeDraft}
+                  onSubmit={submit}
+                  onCancel={resetForm}
                 />
-              )}
+              </View>
+
+              <View style={wide ? styles.listColumnWide : null}>
+                {firstLoad ? (
+                  <View style={styles.status}>
+                    <ActivityIndicator color={colors.primary[600]} />
+                  </View>
+                ) : loadFailed ? (
+                  <View style={styles.status}>
+                    <Notice
+                      tone="danger"
+                      title={M.LOAD_FAILED_TITLE}
+                      message={errorDisplay?.customDescription ?? M.LOAD_REJECTED}
+                    />
+                    <Button label={M.RETRY} variant="outline" onPress={refetch} />
+                  </View>
+                ) : (
+                  <SavedAddressList
+                    addresses={addresses}
+                    editingId={editingId}
+                    onEdit={edit}
+                    onDelete={askDelete}
+                  />
+                )}
+              </View>
             </View>
           </View>
         </ScreenScrollView>
@@ -266,6 +270,7 @@ const styles = StyleSheet.create({
 
   scrollContent: { paddingHorizontal: space.lg, paddingTop: space.xl, paddingBottom: space.xxl },
   page: { width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center', gap: space.lg },
+  columns: { gap: space.lg },
   pageWide: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xl },
   // `flex` only once the page is a row — in the stacked layout the columns
   // take their height from their content.

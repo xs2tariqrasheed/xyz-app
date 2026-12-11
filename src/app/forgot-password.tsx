@@ -1,18 +1,18 @@
 import { Link } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { AuthCard } from '@/components/auth/AuthCard';
-import { AuthFooter } from '@/components/website/AuthFooter';
-import { HumanCheck } from '@/components/auth/HumanCheck';
-import { Screen } from '@/components/layout/Screen';
+import { AuthScreen } from '@/components/auth/AuthScreen';
+import { RecaptchaV3, type RecaptchaV3Handle } from '@/components/auth/RecaptchaV3';
+import { MailGlyph } from '@/components/ui/Glyph';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { Field } from '@/components/ui/Field';
 import { TextField } from '@/components/ui/TextField';
+import { RECAPTCHA_ACTIONS } from '@/config/recaptcha';
 import { ACTION_CODES, GATEWAY_VIEW_NAME } from '@/constants/actionCodes';
 import { FIELD_LIMITS } from '@/constants/fieldLimits';
-import { CAPTCHA_MESSAGES, FORGOT_PASSWORD_MESSAGES, VALIDATION_MESSAGES } from '@/constants/messages';
+import { FORGOT_PASSWORD_MESSAGES, VALIDATION_MESSAGES } from '@/constants/messages';
 import { usePostData } from '@/hooks/usePostData';
 import {
   assertPasswordRecoverySent,
@@ -21,43 +21,40 @@ import {
   passwordRecoveryJData,
 } from '@/services/auth';
 import { getErrorDisplay } from '@/services/gateway';
-import { breakpoints, colors, space } from '@/theme';
+import { describeRecaptchaError, verifyHuman } from '@/services/recaptcha';
+import { colors } from '@/theme';
 import { isValidEmail } from '@/utils/validation';
 
 type RecoveryErrors = {
   loginName?: string;
-  human?: string;
 };
 
-function validate(loginName: string, human: boolean): RecoveryErrors {
+function validate(loginName: string): RecoveryErrors {
   const errors: RecoveryErrors = {};
 
   if (!loginName.trim()) errors.loginName = FORGOT_PASSWORD_MESSAGES.LOGIN_NAME_REQUIRED;
   else if (!isValidEmail(loginName)) errors.loginName = VALIDATION_MESSAGES.EMAIL_INVALID;
-
-  if (!human) errors.human = CAPTCHA_MESSAGES.REQUIRED;
 
   return errors;
 }
 
 function describeRecoveryError(error: unknown): string {
   if (error instanceof AuthError) return error.message;
+  const captcha = describeRecaptchaError(error);
+  if (captcha) return captcha;
   return getErrorDisplay(error).customDescription;
 }
 
 export default function ForgotPasswordScreen() {
-  const { width } = useWindowDimensions();
-  const inline = width >= breakpoints.md;
-
   const recovery = usePostData();
 
   const [loginName, setLoginName] = useState('');
-  const [human, setHuman] = useState(false);
 
   const [errors, setErrors] = useState<RecoveryErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const recaptcha = useRef<RecaptchaV3Handle>(null);
 
   /** Drops a field's message as soon as it is edited, rather than on re-submit. */
   const clear = (field: keyof RecoveryErrors) =>
@@ -66,13 +63,14 @@ export default function ForgotPasswordScreen() {
   const submit = async () => {
     if (submitting) return;
 
-    const found = validate(loginName, human);
+    const found = validate(loginName);
     setErrors(found);
     setFormError(null);
     if (Object.values(found).some(Boolean)) return;
 
     setSubmitting(true);
     try {
+      await verifyHuman(recaptcha.current, RECAPTCHA_ACTIONS.FORGOT_PASSWORD);
       const response = await recovery.mutateAsync(
         ACTION_CODES.PASSWORD_RECOVERY,
         GATEWAY_VIEW_NAME,
@@ -82,23 +80,23 @@ export default function ForgotPasswordScreen() {
       setSent(true);
     } catch (error) {
       setFormError(describeRecoveryError(error));
-      // A rejected request invalidates the challenge, same as a real CAPTCHA.
-      setHuman(false);
     } finally {
       setSubmitting(false);
     }
   };
 
   const backLink = (
-    <Link href="/login" style={styles.link}>
-      {FORGOT_PASSWORD_MESSAGES.BACK_TO_LOGIN}
-    </Link>
+    <View style={styles.centred}>
+      <Link href="/login" style={styles.link}>
+        {FORGOT_PASSWORD_MESSAGES.BACK_TO_LOGIN}
+      </Link>
+    </View>
   );
 
   if (sent) {
     return (
-      <Screen title={FORGOT_PASSWORD_MESSAGES.SCREEN_TITLE}>
-        <AuthCard>
+      <AuthScreen>
+        <AuthCard heading={FORGOT_PASSWORD_MESSAGES.SCREEN_TITLE}>
           <Alert
             tone="success"
             title={FORGOT_PASSWORD_MESSAGES.SUCCESS_TITLE}
@@ -106,14 +104,13 @@ export default function ForgotPasswordScreen() {
           />
           {backLink}
         </AuthCard>
-        <AuthFooter />
-      </Screen>
+      </AuthScreen>
     );
   }
 
   return (
-    <Screen title={FORGOT_PASSWORD_MESSAGES.SCREEN_TITLE}>
-      <AuthCard>
+    <AuthScreen>
+      <AuthCard heading={FORGOT_PASSWORD_MESSAGES.SCREEN_TITLE}>
         {formError ? (
           <Alert
             tone="danger"
@@ -125,7 +122,7 @@ export default function ForgotPasswordScreen() {
         <TextField
           label={FORGOT_PASSWORD_MESSAGES.LOGIN_NAME_LABEL}
           required
-          inline
+          leading={<MailGlyph color={colors.textMuted} size={18} />}
           error={errors.loginName}
           value={loginName}
           onChangeText={(next) => {
@@ -145,39 +142,25 @@ export default function ForgotPasswordScreen() {
           editable={!submitting}
         />
 
-        <Field label={CAPTCHA_MESSAGES.LABEL} required inline error={errors.human}>
-          <HumanCheck
-            checked={human}
-            onChange={(next) => {
-              setHuman(next);
-              clear('human');
-            }}
-          />
-        </Field>
+        <Button
+          label={
+            submitting ? FORGOT_PASSWORD_MESSAGES.SUBMITTING : FORGOT_PASSWORD_MESSAGES.SUBMIT
+          }
+          size="lg"
+          fill
+          onPress={submit}
+          disabled={submitting}
+        />
 
-        <View style={[styles.actions, inline ? styles.actionsInline : null]}>
-          <Button
-            label={
-              submitting ? FORGOT_PASSWORD_MESSAGES.SUBMITTING : FORGOT_PASSWORD_MESSAGES.SUBMIT
-            }
-            size="lg"
-            onPress={submit}
-            disabled={submitting}
-            style={inline ? styles.submitInline : undefined}
-          />
-        </View>
+        {backLink}
 
-        <View style={inline ? styles.actionsInline : null}>{backLink}</View>
+        <RecaptchaV3 ref={recaptcha} />
       </AuthCard>
-      <AuthFooter />
-    </Screen>
+    </AuthScreen>
   );
 }
 
 const styles = StyleSheet.create({
   link: { color: colors.textLink, fontSize: 14, fontWeight: '600' },
-
-  actions: { marginTop: space.xs },
-  actionsInline: { alignItems: 'center' },
-  submitInline: { minWidth: 200 },
+  centred: { alignItems: 'center' },
 });

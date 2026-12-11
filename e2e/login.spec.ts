@@ -4,7 +4,7 @@ import { ACTION_CODES } from '../src/constants/actionCodes';
 import { sandboxClientIpLookup } from './support/clientIp';
 import { gatewayRows, waitForGatewayAction } from './support/gateway';
 import { fillLoginForm } from './support/login';
-import { expectRecaptchaUnticked } from './support/recaptcha';
+import { mockRecaptcha } from './support/recaptcha';
 
 /**
  * Login against the real gateway (docs/XYZ_INTEGRATION_GUIDE.md §7, §10).
@@ -14,6 +14,7 @@ import { expectRecaptchaUnticked } from './support/recaptcha';
 
 test.beforeEach(async ({ page }) => {
   await sandboxClientIpLookup(page);
+  await mockRecaptcha(page);
   await page.goto('/login');
 });
 
@@ -43,5 +44,19 @@ test('shows the gateway’s refusal for a wrong password and stays on login', as
 
   await expect(page.getByText(result.o_message, { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
-  await expectRecaptchaUnticked(page);
+});
+
+test('stops at a failed reCAPTCHA check without calling the gateway', async ({ page }) => {
+  await fillLoginForm(page);
+  await mockRecaptcha(page, { pass: false });
+
+  let gatewayCalled = false;
+  page.on('request', (request) => {
+    if (request.url() === process.env.EXPO_PUBLIC_DBAPI_URL) gatewayCalled = true;
+  });
+  await page.getByRole('button', { name: 'Log In' }).click();
+
+  await expect(page.getByText('Verification failed. Please try again.')).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+  expect(gatewayCalled).toBe(false);
 });

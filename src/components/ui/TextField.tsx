@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   StyleSheet,
   TextInput,
+  View,
   type StyleProp,
   type TextInputProps,
   type TextStyle,
@@ -23,6 +24,8 @@ export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   style?: StyleProp<ViewStyle>;
   /** Applied to the input itself, e.g. a `minHeight` for a multi-line box. */
   inputStyle?: StyleProp<TextStyle>;
+  /** A decorative icon drawn inside the field, before the text. */
+  leading?: React.ReactNode;
 };
 
 /**
@@ -40,58 +43,87 @@ export function TextField({
   inline,
   style,
   inputStyle,
+  leading,
   onFocus,
   onBlur,
   ...inputProps
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
+  const state = [
+    error ? styles.invalid : null,
+    focused ? (error ? styles.focusedInvalid : styles.focused) : null,
+  ];
+
+  const input = (
+    <TextInput
+      // The visible label is a separate Text, so name the input explicitly.
+      accessibilityLabel={label}
+      {...inputProps}
+      placeholderTextColor={colors.textDisabled}
+      onFocus={(event) => {
+        setFocused(true);
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        setFocused(false);
+        onBlur?.(event);
+      }}
+      style={
+        leading
+          ? [styles.inputBare, inputStyle]
+          : [styles.box, styles.input, ...state, inputProps.multiline ? styles.multiline : null, inputStyle]
+      }
+    />
+  );
 
   return (
     <Field label={label} required={required} hint={hint} error={error} inline={inline} style={style}>
-      <TextInput
-        // The visible label is a separate Text, so name the input explicitly.
-        accessibilityLabel={label}
-        {...inputProps}
-        placeholderTextColor={colors.textDisabled}
-        onFocus={(event) => {
-          setFocused(true);
-          onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          setFocused(false);
-          onBlur?.(event);
-        }}
-        style={[
-          styles.input,
-          inputProps.multiline ? styles.multiline : null,
-          error ? styles.inputInvalid : null,
-          focused ? (error ? styles.inputFocusedInvalid : styles.inputFocused) : null,
-          inputStyle,
-        ]}
-      />
+      {/* With a leading icon the border and focus halo move to a wrapper, so the
+          icon sits inside the field; without one the input is the field, as before. */}
+      {leading ? (
+        <View style={[styles.box, styles.wrapper, ...state]}>
+          <View style={styles.leading}>{leading}</View>
+          {input}
+        </View>
+      ) : (
+        input
+      )}
     </Field>
   );
 }
 
 const styles = StyleSheet.create({
-  input: {
-    ...nativeFocusRingReset,
+  box: {
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radii.md,
+  },
+  input: {
+    ...nativeFocusRingReset,
     paddingHorizontal: space.md,
     paddingVertical: space.md,
     fontSize: 15,
     color: colors.textStrong,
   },
-  inputInvalid: { borderColor: colors.dangerBorder, backgroundColor: colors.dangerBg },
-  inputFocused: focusedFieldStyle,
+  invalid: { borderColor: colors.dangerBorder, backgroundColor: colors.dangerBg },
+  focused: focusedFieldStyle,
   // Focus on an errored field keeps the danger tint but swaps the brand halo
   // for a danger one, so the ring never contradicts the message below.
-  inputFocusedInvalid: {
+  focusedInvalid: {
     borderColor: colors.danger,
     boxShadow: `0 0 0 3px ${colors.dangerBorder}`,
+  },
+  wrapper: { flexDirection: 'row', alignItems: 'center', paddingLeft: space.md },
+  leading: { marginRight: space.sm },
+  inputBare: {
+    ...nativeFocusRingReset,
+    flex: 1,
+    paddingVertical: space.md,
+    paddingRight: space.md,
+    fontSize: 15,
+    color: colors.textStrong,
+    backgroundColor: 'transparent',
   },
   // `textAlignVertical` is the Android-only knob that keeps the caret on the
   // first line; iOS and web already top-align a multiline input.

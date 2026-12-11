@@ -1,6 +1,6 @@
 /**
  * Local stand-in for the Vercel deploy of `api/verify-recaptcha.ts`, so the
- * "I'm not a robot" check works in development. The Expo dev server starts it
+ * reCAPTCHA check works in development. The Expo dev server starts it
  * (metro.config.js); on its own:
  *
  *     npm run recaptcha:dev
@@ -23,7 +23,7 @@ const PORT = Number(process.env.RECAPTCHA_DEV_PORT ?? 3009);
 const ROUTE = '/api/verify-recaptcha';
 /** Only the server's own keys: Expo inherits this process's environment, and
  *  preset EXPO_PUBLIC_ values would stop it reloading them from `.env`. */
-const SERVER_KEYS = ['RECAPTCHA_SECRET_KEY', 'RECAPTCHA_ALLOWED_HOSTNAMES'];
+const SERVER_KEYS = ['RECAPTCHA_SECRET_KEY', 'RECAPTCHA_ALLOWED_HOSTNAMES', 'RECAPTCHA_MIN_SCORE'];
 
 function loadServerEnv() {
   if (!existsSync('.env')) return;

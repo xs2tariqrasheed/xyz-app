@@ -10,7 +10,7 @@ export type BackButtonProps = {
   onPress: () => void;
 };
 
-/** The header's way back: an arrow and the name of the screen it returns to. */
+/** The page's way back: an arrow and the name of the screen it returns to. */
 export function BackButton({ label, onPress }: BackButtonProps) {
   return (
     <Pressable
@@ -21,7 +21,7 @@ export function BackButton({ label, onPress }: BackButtonProps) {
       hitSlop={{ top: 7, bottom: 7, left: 6, right: 6 }}
       style={({ pressed }) => [styles.pill, pressed ? styles.pressed : null]}
     >
-      <ChevronLeftGlyph color={colors.headerFg} size={13} />
+      <ChevronLeftGlyph color={colors.textStrong} size={13} />
       <Text style={styles.label} numberOfLines={1}>
         {label}
       </Text>
@@ -40,8 +40,10 @@ const styles = StyleSheet.create({
     paddingLeft: space.xs + 2,
     paddingRight: space.md - 2,
     borderRadius: radii.pill,
-    backgroundColor: colors.headerControlBg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  pressed: { backgroundColor: colors.headerControlPressed },
-  label: { flexShrink: 1, color: colors.headerFg, fontSize: 13, fontWeight: '600' },
+  pressed: { backgroundColor: colors.surfaceSunken },
+  label: { flexShrink: 1, color: colors.textStrong, fontSize: 13, fontWeight: '600' },
 });

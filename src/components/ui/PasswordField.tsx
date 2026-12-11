@@ -20,6 +20,8 @@ export type PasswordFieldProps = Omit<TextInputProps, 'style' | 'secureTextEntry
   hint?: string;
   error?: string;
   style?: StyleProp<ViewStyle>;
+  /** A decorative icon drawn inside the field, before the text. */
+  leading?: React.ReactNode;
 };
 
 /**
@@ -34,6 +36,7 @@ export function PasswordField({
   hint,
   error,
   style,
+  leading,
   onFocus,
   onBlur,
   ...inputProps
@@ -48,8 +51,10 @@ export function PasswordField({
           styles.wrapper,
           focused ? styles.wrapperFocused : null,
           error ? styles.wrapperError : null,
+          leading ? styles.wrapperLeading : null,
         ]}
       >
+        {leading ? <View style={styles.leading}>{leading}</View> : null}
         <TextInput
           // The visible label is a separate Text, so name the input explicitly.
           accessibilityLabel={label}
@@ -64,7 +69,7 @@ export function PasswordField({
             setFocused(false);
             onBlur?.(event);
           }}
-          style={styles.input}
+          style={[styles.input, leading ? styles.inputAfterLeading : null]}
         />
 
         <Pressable
@@ -93,6 +98,9 @@ const styles = StyleSheet.create({
   },
   wrapperFocused: focusedFieldStyle,
   wrapperError: { borderColor: colors.danger },
+  wrapperLeading: { paddingLeft: space.md },
+  leading: { marginRight: space.sm },
+  inputAfterLeading: { paddingLeft: 0 },
   input: {
     ...nativeFocusRingReset,
     flex: 1,

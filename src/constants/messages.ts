@@ -15,6 +15,8 @@ export const COMMON_MESSAGES = {
   REQUEST_NOT_COMPLETED_TITLE: 'Request not completed',
   /** Fallback when the gateway rejects a call without a message of its own. */
   REQUEST_NOT_ACCEPTED: 'The request was not accepted.',
+  /** The gateway was too busy to log the request (guide §10); nothing to fix on the user's side. */
+  SERVICE_BUSY: 'The service is busy right now. Please try again.',
   /** A pull-down or coming-back refresh failed; the screen keeps what it had. */
   REFRESH_FAILED: "Couldn't refresh. Showing what was loaded before.",
   REFRESHING_A11Y: 'Refreshing',
@@ -118,6 +120,11 @@ export const NAV_MESSAGES = {
   HOME_LINK_A11Y: 'XYZ Two Way Radio — home',
   WORDMARK: 'XYZ',
   WORDMARK_SUB: 'TWO WAY RADIO',
+  /** The hex logo's strapline, split either side of its bottom point. */
+  LOGO_STRAP_LEFT: 'TWO WAY',
+  LOGO_STRAP_RIGHT: 'RADIO',
+  /** The script line under the logo on the signed-out forms. */
+  TAGLINE: 'Luxury Executive Sedan Service',
   SEDAN_A11Y: 'An XYZ executive sedan',
 } as const;
 
@@ -152,14 +159,16 @@ export const VALIDATION_MESSAGES = {
 
 /** Captcha control, shared by the auth screens. */
 export const CAPTCHA_MESSAGES = {
-  LABEL: 'Captcha',
-  CHECKBOX_LABEL: "I'm not a robot",
-  VERIFYING: 'Verifying…',
-  REQUIRED: 'Confirm you are not a robot.',
   UNAVAILABLE: 'Verification is unavailable right now. Please try again later.',
   FAILED: 'Verification failed. Please try again.',
-  EXPIRED: 'Verification expired. Check the box again.',
   NETWORK: 'Could not reach verification. Check your connection and try again.',
+  // Google's required notice when the reCAPTCHA badge is hidden.
+  NOTICE_LEAD: 'This site is protected by reCAPTCHA and the Google',
+  PRIVACY: 'Privacy Policy',
+  AND: 'and',
+  TERMS: 'Terms of Service',
+  NOTICE_TAIL: 'apply.',
+  OPEN_FAILED: 'Could not open the page. Please try again.',
 } as const;
 
 export const LOGIN_MESSAGES = {
@@ -901,7 +910,6 @@ export const RIDES_MESSAGES = {
   LEAVE_FEEDBACK: 'Leave feedback',
   FEEDBACK_SHORT: 'Feedback',
   FEEDBACK_COLUMN: 'Feedback',
-  FEEDBACK_OPEN_FAILED: 'The feedback page could not be opened. Try again.',
 
   // Search form and results
   SEARCH_TITLE: 'Find a ride',
@@ -1179,13 +1187,6 @@ export const FEEDBACK_MESSAGES = {
  */
 export const WEBSITE_MESSAGES = {
   // Group titles
-  ABOUT_SCREEN_TITLE: 'About',
-  ABOUT_TITLE: 'About XYZ',
-  RATES_SCREEN_TITLE: 'Rates',
-  RATES_TITLE: 'Rates',
-  CONTACT_SCREEN_TITLE: 'Contact Us',
-  CONTACT_TITLE: 'How can we help?',
-  LEGAL_TITLE: 'Legal',
   RECEIPTS_TITLE: 'Receipts & invoices online',
 
   // About

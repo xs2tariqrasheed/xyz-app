@@ -1,13 +1,14 @@
 import { KeyboardAvoidingView, Platform, type ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppHeader, type AppHeaderProps } from '@/components/nav/AppHeader';
+import { AppHeader } from '@/components/nav/AppHeader';
 import { colors, contentMaxWidth, space } from '@/theme';
 
+import { PageHeading, type PageHeadingProps } from './PageHeading';
 import { RefreshFailedNotice } from './RefreshFailedNotice';
 import { ScreenScrollView } from './ScreenScrollView';
 
-export type ScreenProps = AppHeaderProps & {
+export type ScreenProps = PageHeadingProps & {
   children: React.ReactNode;
   /** For screens that move the page themselves, e.g. back to the top on a new step. */
   scrollRef?: React.Ref<ScrollView>;
@@ -18,18 +19,19 @@ export type ScreenProps = AppHeaderProps & {
 };
 
 /**
- * Standard page: app header over a scrolling, width-capped content column.
+ * Standard page: app header over a scrolling, width-capped content column
+ * that opens with the page's heading.
  * The page reloads when pulled down and when the customer comes back to it.
  *
  * Screens with their own sticky footer (the reservation form) compose
  * `AppHeader` directly instead.
  */
-export function Screen({ children, scrollRef, refreshable, footer, ...header }: ScreenProps) {
+export function Screen({ children, scrollRef, refreshable, footer, ...heading }: ScreenProps) {
   const insets = useSafeAreaInsets();
 
   return (
     <View style={styles.root}>
-      <AppHeader {...header} />
+      <AppHeader />
       {/* Only the scroller lifts for the keyboard — the header stays put. */}
       <KeyboardAvoidingView
         style={styles.flex}
@@ -42,6 +44,7 @@ export function Screen({ children, scrollRef, refreshable, footer, ...header }: 
           contentContainerStyle={styles.content}
         >
           <View style={styles.page}>
+            <PageHeading {...heading} />
             <RefreshFailedNotice />
             {children}
           </View>
