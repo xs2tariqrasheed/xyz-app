@@ -4,10 +4,11 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 
 import { MailingAddressForm } from '@/components/account/MailingAddressForm';
 import { validateMailingAddress } from '@/components/account/mailingAddress';
+import { AuthBrand } from '@/components/auth/AuthBrand';
 import { AuthCard } from '@/components/auth/AuthCard';
-import { AuthFooter } from '@/components/website/AuthFooter';
+import { RecaptchaV3, type RecaptchaV3Handle } from '@/components/auth/RecaptchaV3';
 import { TermsAgreement } from '@/components/website/TermsAgreement';
-import { Screen } from '@/components/layout/Screen';
+import { AuthScreen } from '@/components/auth/AuthScreen';
 import { AccountStep } from '@/components/register/AccountStep';
 import { BillingStep } from '@/components/register/BillingStep';
 import {
@@ -25,11 +26,13 @@ import { StepTabs } from '@/components/reservation/StepTabs';
 import { useSectionBackNavigation } from '@/hooks/useSectionBackNavigation';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
+import { RECAPTCHA_ACTIONS } from '@/config/recaptcha';
 import { ACTION_CODES, type ActionCode, GATEWAY_VIEW_NAME } from '@/constants/actionCodes';
-import { CAPTCHA_MESSAGES, REGISTER_MESSAGES } from '@/constants/messages';
+import { REGISTER_MESSAGES } from '@/constants/messages';
 import { type PostDataResult, usePostData } from '@/hooks/usePostData';
 import { normalizeLoginId } from '@/services/auth';
 import { type GatewayJData, getErrorDisplay } from '@/services/gateway';
+import { describeRecaptchaError, verifyHuman } from '@/services/recaptcha';
 import {
   accountHasRequirements,
   accountRequirementLabels,
@@ -41,7 +44,7 @@ import {
   uniqueEmailJData,
   vipJData,
 } from '@/services/registration';
-import { breakpoints, colors, formMaxWidth, space } from '@/theme';
+import { breakpoints, colors, space } from '@/theme';
 import { hasErrors, isValidVipNumber } from '@/utils/validation';
 
 const LAST_STEP = REGISTRATION_STEPS.length - 1;
@@ -60,6 +63,8 @@ const vipKey = (draft: RegistrationDraft) =>
 
 function describeError(error: unknown): string {
   if (error instanceof RegistrationError) return error.message;
+  const captcha = describeRecaptchaError(error);
+  if (captcha) return captcha;
   return getErrorDisplay(error).customDescription;
 }
 
@@ -75,10 +80,10 @@ export default function RegisterScreen() {
   const createProfile = usePostData();
 
   const scrollRef = useRef<ScrollView>(null);
+  const recaptcha = useRef<RecaptchaV3Handle>(null);
   const [today] = useState(() => new Date());
   const [draft, setDraft] = useState<RegistrationDraft>(EMPTY_REGISTRATION);
   const [step, setStep] = useState(0);
-  const [human, setHuman] = useState(false);
 
   // Errors appear once a step's Next has been pressed, then track every edit.
   const [attempted, setAttempted] = useState<readonly boolean[]>(() =>
@@ -125,7 +130,6 @@ export default function RegisterScreen() {
     // The client's own rule wins: a malformed VIP is never sent for checking.
     if (!billingErrors.vipNumber && vipRejection?.key === vipKey(draft)) billingErrors.vipNumber = vipRejection.message;
   }
-  const humanError = attempted[2] && !human ? CAPTCHA_MESSAGES.REQUIRED : undefined;
 
   const markAttempted = (index: number) =>
     setAttempted((current) => current.map((value, i) => (i === index ? true : value)));
@@ -319,8 +323,7 @@ export default function RegisterScreen() {
     setFormError(null);
     if (
       hasErrors(validateBilling(draft.billing, today, requirementLabels)) ||
-      hasErrors(validateCarPreferences(draft.car, today)) ||
-      !human
+      hasErrors(validateCarPreferences(draft.car, today))
     ) {
       return;
     }
@@ -337,6 +340,7 @@ export default function RegisterScreen() {
           return;
         }
       }
+      await verifyHuman(recaptcha.current, RECAPTCHA_ACTIONS.REGISTER);
       await check(
         createProfile,
         ACTION_CODES.CREATE_PROFILE,
@@ -348,8 +352,6 @@ export default function RegisterScreen() {
       setDone(true);
     } catch (error) {
       showFormError(error);
-      // A rejected attempt invalidates the challenge, same as a real CAPTCHA.
-      setHuman(false);
     } finally {
       setBusy(null);
     }
@@ -364,19 +366,20 @@ export default function RegisterScreen() {
 
   if (done) {
     return (
-      <Screen title={REGISTER_MESSAGES.SCREEN_TITLE}>
-        <AuthCard>
+      <AuthScreen>
+        <AuthCard heading={REGISTER_MESSAGES.SCREEN_TITLE}>
           <Alert
             tone="success"
             title={REGISTER_MESSAGES.SUCCESS_TITLE}
             message={REGISTER_MESSAGES.SUCCESS_MESSAGE}
           />
-          <Link href="/login" style={styles.link}>
-            {REGISTER_MESSAGES.BACK_TO_LOGIN}
-          </Link>
+          <View style={styles.centred}>
+            <Link href="/login" style={styles.link}>
+              {REGISTER_MESSAGES.BACK_TO_LOGIN}
+            </Link>
+          </View>
         </AuthCard>
-        <AuthFooter />
-      </Screen>
+      </AuthScreen>
     );
   }
 
@@ -385,111 +388,98 @@ export default function RegisterScreen() {
   else if (busy) nextLabel = REGISTER_MESSAGES.CHECKING;
 
   return (
-    <Screen
-      title={REGISTER_MESSAGES.SCREEN_TITLE}
-      scrollRef={scrollRef}
-      // On a later step, back is the step before; on the first it returns to Log in.
-      back={
-        step > 0
-          ? {
-              label: REGISTRATION_STEPS[step - 1].short,
-              onPress: () => {
-                if (busy === null) goTo(step - 1);
-              },
-            }
-          : undefined
-      }
-    >
-      <View style={styles.column}>
-        <StepTabs
-          steps={REGISTRATION_STEPS}
-          activeIndex={step}
-          onSelect={busy ? undefined : goTo}
-          compact={!roomy}
-        />
+    // Going back a step: the Back button in the card, the step tabs, or the
+    // browser's own back (`useSectionBackNavigation`).
+    <AuthScreen width="wide" scrollRef={scrollRef}>
+      <AuthBrand title={REGISTER_MESSAGES.SCREEN_TITLE} />
+      <StepTabs
+        steps={REGISTRATION_STEPS}
+        activeIndex={step}
+        onSelect={busy ? undefined : goTo}
+        compact={!roomy}
+      />
 
-        <AuthCard>
-          {formError ? (
-            <Alert tone="danger" title={REGISTER_MESSAGES.FAILED_TITLE} message={formError} />
-          ) : null}
+      <AuthCard>
+        {formError ? (
+          <Alert tone="danger" title={REGISTER_MESSAGES.FAILED_TITLE} message={formError} />
+        ) : null}
 
-          {step === 0 ? (
-            <AccountStep
-              account={draft.account}
-              onAccountChange={(account) => patch({ account })}
-              accountErrors={accountErrors}
-              personal={draft.personal}
-              onPersonalChange={(personal) => patch({ personal })}
-              personalErrors={step1.personal}
-            />
-          ) : null}
+        {step === 0 ? (
+          <AccountStep
+            account={draft.account}
+            onAccountChange={(account) => patch({ account })}
+            accountErrors={accountErrors}
+            personal={draft.personal}
+            onPersonalChange={(personal) => patch({ personal })}
+            personalErrors={step1.personal}
+          />
+        ) : null}
 
-          {step === 1 ? (
-            <MailingAddressForm
-              value={draft.address}
-              onChange={(address) => patch({ address })}
-              errors={addressErrors}
-            />
-          ) : null}
+        {step === 1 ? (
+          <MailingAddressForm
+            value={draft.address}
+            onChange={(address) => patch({ address })}
+            errors={addressErrors}
+          />
+        ) : null}
 
-          {step === 2 ? (
-            <BillingStep
-              billing={draft.billing}
-              onBillingChange={changeBilling}
-              billingErrors={billingErrors}
-              onAccountBlur={() => void loadRequirementsOnBlur()}
-              onVipBlur={() => void checkVipOnBlur()}
-              requirementLabels={requirementLabels}
-              preferences={draft.preferences}
-              onPreferencesChange={(preferences) => patch({ preferences })}
-              car={draft.car}
-              onCarChange={(car) => patch({ car })}
-              carErrors={carErrors}
-              human={human}
-              onHumanChange={setHuman}
-              humanError={humanError}
-              today={today}
-            />
-          ) : null}
+        {step === 2 ? (
+          <BillingStep
+            billing={draft.billing}
+            onBillingChange={changeBilling}
+            billingErrors={billingErrors}
+            onAccountBlur={() => void loadRequirementsOnBlur()}
+            onVipBlur={() => void checkVipOnBlur()}
+            requirementLabels={requirementLabels}
+            preferences={draft.preferences}
+            onPreferencesChange={(preferences) => patch({ preferences })}
+            car={draft.car}
+            onCarChange={(car) => patch({ car })}
+            carErrors={carErrors}
+            today={today}
+          />
+        ) : null}
 
-          {step === LAST_STEP ? <TermsAgreement /> : null}
+        {step === LAST_STEP ? <TermsAgreement /> : null}
 
-          <View style={styles.actions}>
-            {step > 0 ? (
-              <Button
-                label={REGISTER_MESSAGES.BACK}
-                variant="outline"
-                size="lg"
-                onPress={() => goTo(step - 1)}
-                disabled={busy !== null}
-                fill={!roomy}
-              />
-            ) : null}
+        <View style={styles.actions}>
+          {step > 0 ? (
             <Button
-              label={nextLabel}
+              label={REGISTER_MESSAGES.BACK}
+              variant="outline"
               size="lg"
-              onPress={next}
+              onPress={() => goTo(step - 1)}
               disabled={busy !== null}
               fill={!roomy}
-              style={roomy ? styles.primaryRoomy : undefined}
             />
-          </View>
+          ) : null}
+          <Button
+            label={nextLabel}
+            size="lg"
+            onPress={next}
+            disabled={busy !== null}
+            fill={!roomy}
+            style={roomy ? styles.primaryRoomy : undefined}
+          />
+        </View>
 
-          {step === 0 ? (
+        {step === LAST_STEP ? <RecaptchaV3 ref={recaptcha} /> : null}
+
+        {step === 0 ? (
+          <View style={styles.centred}>
             <Link href="/login" style={styles.link}>
               {REGISTER_MESSAGES.HAVE_ACCOUNT_LINK}
             </Link>
-          ) : null}
-        </AuthCard>
-        <AuthFooter />
-      </View>
-    </Screen>
+          </View>
+        ) : null}
+      </AuthCard>
+    </AuthScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  column: { width: '100%', maxWidth: formMaxWidth, alignSelf: 'center', gap: space.lg },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: space.md, marginTop: space.xs },
   primaryRoomy: { minWidth: 200 },
   link: { color: colors.textLink, fontSize: 14, fontWeight: '600' },
+  centred: { alignItems: 'center' },
 });

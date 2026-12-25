@@ -11,7 +11,7 @@ import { ACTION_CODES, GATEWAY_VIEW_NAME } from '@/constants/actionCodes';
 import { RECEIPTS_MESSAGES, WEBSITE_MESSAGES } from '@/constants/messages';
 import { useAuth } from '@/context/AuthContext';
 import { useFetchData } from '@/hooks/useFetchData';
-import { openRateRide } from '@/services/rateRide';
+import { useOpenWebsite } from '@/hooks/useOpenWebsite';
 import {
   allOrdersJData,
   filterRides,
@@ -33,6 +33,7 @@ type Notice = { tone: 'success' | 'danger'; message: string } | null;
  */
 export default function ReceiptsScreen() {
   const router = useRouter();
+  const openWebsite = useOpenWebsite();
   const { session } = useAuth();
   const loginId = session?.loginId ?? '';
 
@@ -65,7 +66,7 @@ export default function ReceiptsScreen() {
     const params = { rideno: ride.id };
     setNotice(null);
     if (action === 'feedback') {
-      void openRateRide(ride.id).then((failure) => failure && setNotice({ tone: 'danger', message: failure }));
+      void openWebsite({ page: 'rateRide', rideNo: ride.id }).then((failure) => failure && setNotice({ tone: 'danger', message: failure }));
     } else if (action === 'receipt') router.push({ pathname: '/receipt', params });
     else if (action === 'voucher') router.push({ pathname: '/voucher', params });
     else if (action === 'track') router.push({ pathname: '/track-ride', params });
@@ -106,10 +107,7 @@ export default function ReceiptsScreen() {
 
       <WebsiteLinkList
         title={WEBSITE_MESSAGES.RECEIPTS_TITLE}
-        links={[
-          { label: WEBSITE_MESSAGES.DOWNLOAD_RECEIPT, page: 'downloadReceipt' },
-          { label: WEBSITE_MESSAGES.DOWNLOAD_INVOICE, page: 'downloadInvoice' },
-        ]}
+        links={[{ page: 'downloadReceipt' }, { page: 'downloadInvoice' }]}
       />
     </Screen>
   );

@@ -1,6 +1,7 @@
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { DropdownField } from '@/components/ui/DropdownField';
+import { PasswordField } from '@/components/ui/PasswordField';
 import { PhoneField } from '@/components/ui/PhoneField';
 import { TextField } from '@/components/ui/TextField';
 import { REGISTER_MESSAGES } from '@/constants/messages';
@@ -64,7 +65,7 @@ export function CarPreferencesFields({ value, onChange, errors }: CarPreferences
           error={errors.carPhone}
           withExtension={false}
         />
-        <TextField
+        <PasswordField
           style={styles.field}
           label={REGISTER_MESSAGES.IVR_PIN_LABEL}
           value={value.ivrPin}
@@ -74,7 +75,6 @@ export function CarPreferencesFields({ value, onChange, errors }: CarPreferences
           keyboardType="number-pad"
           inputMode="numeric"
           maxLength={IVR_PIN_LENGTH}
-          secureTextEntry
           autoComplete="off"
           returnKeyType="done"
         />

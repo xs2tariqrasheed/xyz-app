@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PageHeading } from '@/components/layout/PageHeading';
 import { RefreshFailedNotice } from '@/components/layout/RefreshFailedNotice';
 import { ScreenScrollView } from '@/components/layout/ScreenScrollView';
 import { AppHeader } from '@/components/nav/AppHeader';
@@ -375,32 +376,7 @@ export default function MakeReservationTopStepsScreen() {
     <View style={styles.root}>
       <Stack.Screen options={{ title: RESERVATION_MESSAGES.SCREEN_TITLE }} />
 
-      <AppHeader
-        // On a later step, back is the step before; on the first it leaves the form.
-        back={
-          stepIndex > 0 && !onReceipt && !focused
-            ? {
-                label: RESERVATION_SECTIONS[stepIndex - 1].short,
-                onPress: () => {
-                  if (!busy) goTo(stepIndex - 1);
-                },
-              }
-            : undefined
-        }
-        title={editMode ? RESERVATION_MESSAGES.EDIT_SCREEN_TITLE : RESERVATION_MESSAGES.SCREEN_TITLE}
-        subtitle={
-          focused
-            ? undefined
-            : editMode
-              ? RESERVATION_MESSAGES.EDIT_SCREEN_SUBTITLE
-              : RESERVATION_MESSAGES.SCREEN_SUBTITLE
-        }
-        trailing={
-          draft.info.isLive && !onReceipt ? (
-            <Badge label={RESERVATION_MESSAGES.LIVE_BADGE} tone="accent" pulse />
-          ) : null
-        }
-      />
+      <AppHeader />
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -413,6 +389,32 @@ export default function MakeReservationTopStepsScreen() {
           contentContainerStyle={[styles.scrollContent, { paddingBottom: space.xxl }]}
         >
           <View style={styles.page}>
+            <PageHeading
+              // On a later step, back is the step before; on the first it leaves the form.
+              back={
+                stepIndex > 0 && !onReceipt && !focused
+                  ? {
+                      label: RESERVATION_SECTIONS[stepIndex - 1].short,
+                      onPress: () => {
+                        if (!busy) goTo(stepIndex - 1);
+                      },
+                    }
+                  : undefined
+              }
+              title={editMode ? RESERVATION_MESSAGES.EDIT_SCREEN_TITLE : RESERVATION_MESSAGES.SCREEN_TITLE}
+              subtitle={
+                focused
+                  ? undefined
+                  : editMode
+                    ? RESERVATION_MESSAGES.EDIT_SCREEN_SUBTITLE
+                    : RESERVATION_MESSAGES.SCREEN_SUBTITLE
+              }
+              trailing={
+                draft.info.isLive && !onReceipt ? (
+                  <Badge label={RESERVATION_MESSAGES.LIVE_BADGE} tone="accent" pulse />
+                ) : null
+              }
+            />
             <RefreshFailedNotice />
             {focused ? null : (
               <StepTabs

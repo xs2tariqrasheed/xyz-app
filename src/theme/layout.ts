@@ -44,3 +44,7 @@ export type Space = keyof typeof space;
 /** Widest the reservation form column ever gets, so line length stays readable. */
 export const contentMaxWidth = 1100;
 export const formMaxWidth = 720;
+/** The desktop header bar's inner width: wider than the page so the logo, the links and Log out fit on one row. */
+export const headerMaxWidth = 1320;
+/** Log in and Forgot password: one narrow, centred card. */
+export const authCardMaxWidth = 480;

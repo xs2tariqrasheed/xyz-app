@@ -13,7 +13,8 @@ export type NavIconName =
   | 'contacts'
   | 'preferences'
   | 'reservation'
-  | 'logout';
+  | 'logout'
+  | 'lock';
 
 /** Stroked line icons in a 24 × 24 box, one shared stroke weight. */
 const NAV_ICON_PATHS: Readonly<Record<NavIconName, readonly string[]>> = {
@@ -63,6 +64,12 @@ const NAV_ICON_PATHS: Readonly<Record<NavIconName, readonly string[]>> = {
   ],
   /** Door with an arrow leaving it. */
   logout: ['M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5', 'M15 8l4 4-4 4', 'M19 12H9'],
+  /** Padlock: shackle over a body with a keyhole. */
+  lock: [
+    'M6 11a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-9Z',
+    'M8.5 10V7a3.5 3.5 0 0 1 7 0v3',
+    'M12 14.5v2.5',
+  ],
 };
 
 export type NavIconProps = {
@@ -72,8 +79,9 @@ export type NavIconProps = {
 };
 
 /**
- * The menu's icon for a screen, drawn in the label's colour. Decorative: the
- * label beside it already names the item, so screen readers skip it.
+ * A stroked line icon: the menu's icon for a screen, or a field's leading
+ * icon. Decorative: the label beside it already names the item or field, so
+ * screen readers skip it.
  */
 export function NavIcon({ name, color, size = 20 }: NavIconProps) {
   return (

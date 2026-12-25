@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -27,6 +27,11 @@ type FieldName = keyof Values;
 type Errors = Partial<Record<FieldName, string>>;
 
 const EMPTY: Values = { current: '', next: '', confirm: '' };
+
+const OLD_PASSWORD_AUTOCOMPLETE = Platform.select({
+  web: 'new-password',
+  default: 'off',
+} as const);
 
 /**
  * What a new password has to satisfy, shown live as a checklist: the same
@@ -160,8 +165,12 @@ export function ChangePasswordForm() {
         onBlur={blur('current')}
         error={errorFor('current')}
         placeholder={CHANGE_PASSWORD_MESSAGES.OLD_PASSWORD_PLACEHOLDER}
-        autoComplete="current-password"
-        textContentType="password"
+        // The user types the old password themselves: no saved-password fill
+        // from the browser, iOS Keychain or Android Autofill. Browsers ignore
+        // "off" on password inputs, so web marks it as a new password instead.
+        autoComplete={OLD_PASSWORD_AUTOCOMPLETE}
+        textContentType="none"
+        importantForAutofill="no"
         returnKeyType="next"
         editable={!saving}
       />

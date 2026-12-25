@@ -1,16 +1,14 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { HumanCheck } from '@/components/auth/HumanCheck';
 import { CardDetailsFields } from '@/components/payment/CardDetailsFields';
 import { PreferencesForm } from '@/components/preferences/PreferencesForm';
 import type { PreferencesValue } from '@/components/preferences/preferences';
-import { Field } from '@/components/ui/Field';
 import { BuildingGlyph, CardGlyph } from '@/components/ui/Glyph';
 import { OptionCards, type OptionCard } from '@/components/ui/OptionCards';
 import { Reveal } from '@/components/ui/Reveal';
 import { TextField } from '@/components/ui/TextField';
 import { FIELD_LIMITS } from '@/constants/fieldLimits';
-import { CAPTCHA_MESSAGES, REGISTER_MESSAGES } from '@/constants/messages';
+import { REGISTER_MESSAGES } from '@/constants/messages';
 import { breakpoints, colors, space } from '@/theme';
 
 import { CarPreferencesFields } from './CarPreferencesFields';
@@ -55,14 +53,11 @@ export type BillingStepProps = {
   car: CarPreferences;
   onCarChange: (next: CarPreferences) => void;
   carErrors: CarPreferencesErrors;
-  human: boolean;
-  onHumanChange: (next: boolean) => void;
-  humanError?: string;
   /** Screen-level "now" for the card expiry check. */
   today: Date;
 };
 
-/** Step 3: how rides are paid for, confirmation preferences and the captcha. */
+/** Step 3: how rides are paid for and confirmation preferences. */
 export function BillingStep({
   billing,
   onBillingChange,
@@ -75,9 +70,6 @@ export function BillingStep({
   car,
   onCarChange,
   carErrors,
-  human,
-  onHumanChange,
-  humanError,
   today,
 }: BillingStepProps) {
   const { width } = useWindowDimensions();
@@ -178,10 +170,6 @@ export function BillingStep({
       <View style={styles.divider} />
 
       <CarPreferencesFields value={car} onChange={onCarChange} errors={carErrors} />
-
-      <Field label={CAPTCHA_MESSAGES.LABEL} required error={humanError}>
-        <HumanCheck checked={human} onChange={onHumanChange} />
-      </Field>
     </View>
   );
 }

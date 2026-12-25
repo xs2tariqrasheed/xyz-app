@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { testCredentials } from './credentials';
-import { tickRecaptcha } from './recaptcha';
+import { mockRecaptcha } from './recaptcha';
 
 /**
  * Fills the login form with the test account; the caller presses Log In.
@@ -16,9 +16,8 @@ export async function fillLoginForm(
   await page.getByPlaceholder('you@example.com').fill(email);
   await page.locator('input[type="password"]').fill(password);
 
-  // The box counts only once its token is verified; submitting earlier fails
-  // validation.
-  await tickRecaptcha(page);
+  // Log In runs the reCAPTCHA check first; answer it without Google.
+  await mockRecaptcha(page);
 
   return { email };
 }

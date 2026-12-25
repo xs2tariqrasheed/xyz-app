@@ -28,6 +28,7 @@ import { useCommunicationLog } from '@/hooks/useCommunicationLog';
 import { useFetchData } from '@/hooks/useFetchData';
 import { useScreenClock } from '@/hooks/useScreenClock';
 import { useOpenReservation } from '@/hooks/useReservationActions';
+import { useOpenWebsite } from '@/hooks/useOpenWebsite';
 import { useVehicleTypes } from '@/hooks/useReservationLookups';
 import { useReservationRecord } from '@/hooks/useReservationRecord';
 import { placeLocalityLine } from '@/services/places';
@@ -39,7 +40,6 @@ import {
   toSingleColumnValue,
 } from '@/services/reservation';
 import { hasRideReceipt, hasVoucherNumber } from '@/services/rideDocument';
-import { openRateRide } from '@/services/rateRide';
 import { findVehicleType } from '@/services/vehicleTypes';
 import { breakpoints, colors, radii, shadowValues, space } from '@/theme';
 import { formatClockTime, formatFullDate } from '@/utils/datetime';
@@ -90,6 +90,7 @@ function LoadedReservation({ reservationNumber, updated }: { reservationNumber: 
   const { session } = useAuth();
   const loginId = session?.loginId ?? '';
   const router = useRouter();
+  const openWebsite = useOpenWebsite();
   const { width } = useWindowDimensions();
   const roomy = width >= breakpoints.sm;
   const compact = width < breakpoints.md;
@@ -173,7 +174,7 @@ function LoadedReservation({ reservationNumber, updated }: { reservationNumber: 
       label: RESERVATION_INFO_MESSAGES.LEAVE_FEEDBACK,
       onPress: () => {
         setNotice(null);
-        void openRateRide(rideno).then((failure) => failure && setNotice({ tone: 'danger', message: failure }));
+        void openWebsite({ page: 'rateRide', rideNo: rideno }).then((failure) => failure && setNotice({ tone: 'danger', message: failure }));
       },
     },
     !(cancelled || finished) && { key: 'ask', label: RESERVATION_INFO_MESSAGES.ASK, opensSheet: true, onPress: () => setAsking(true) },

@@ -28,8 +28,9 @@ export type StepTabsProps = {
  * Horizontal step navigation for the reservation wizard (`/reservation`) and
  * the registration wizard.
  *
- * It scrolls horizontally rather than wrapping, so the markers keep their
- * order and their connectors on any width.
+ * The markers spread across the bar's full width, the connectors stretching
+ * between them. Where they no longer fit, the row scrolls horizontally rather
+ * than wrapping, so the markers keep their order and their connectors.
  */
 export function StepTabs({
   steps = RESERVATION_SECTIONS,
@@ -62,7 +63,7 @@ export function StepTabs({
           const last = index === total - 1;
 
           return (
-            <View key={section.title} style={styles.item}>
+            <View key={section.title} style={[styles.item, last ? null : styles.itemStretch]}>
               <Pressable
                 accessibilityRole={reachable ? 'button' : undefined}
                 accessibilityLabel={reachable ? RESERVATION_MESSAGES.GO_TO_SECTION_A11Y(section.title) : undefined}
@@ -128,9 +129,12 @@ const styles = StyleSheet.create({
   headingStep: { color: colors.primary[500], fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
   headingTitle: { color: colors.textTitle, fontSize: 18, fontWeight: '700' },
 
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 2 },
+  // `flexGrow` makes the row at least as wide as the bar, so the steps can spread out.
+  row: { flexGrow: 1, flexDirection: 'row', alignItems: 'center', paddingVertical: 2 },
   item: { flexDirection: 'row', alignItems: 'center' },
-  tab: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  // Every step but the last takes an equal share of the spare width, given to its connector.
+  itemStretch: { flexGrow: 1 },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 0 },
   marker: {
     width: 26,
     height: 26,
@@ -149,10 +153,11 @@ const styles = StyleSheet.create({
   tabLabel: { color: colors.textBody, fontSize: 13, fontWeight: '600' },
   tabLabelActive: { color: colors.primary[600] },
   connector: {
+    flexGrow: 1,
     height: 2,
-    width: 28,
+    minWidth: 28,
     backgroundColor: colors.border,
-    marginHorizontal: space.sm,
+    marginHorizontal: space.md,
     borderRadius: radii.pill,
   },
   connectorDone: { backgroundColor: colors.successBorder },

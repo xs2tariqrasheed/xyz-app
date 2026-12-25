@@ -10,6 +10,7 @@ import {
   RESERVATION_INFO_MESSAGES,
   TRACKING_MESSAGES,
   VOUCHER_MESSAGES,
+  WEBSITE_MESSAGES,
 } from '@/constants/messages';
 
 export type ScreenLabel = {
@@ -28,9 +29,6 @@ export type ScreenLabel = {
 export const SCREEN_LABELS: Readonly<Record<string, ScreenLabel>> = {
   // Signed in — src/app/(app)/
   index: { label: NAV_MESSAGES.HOME, root: true },
-  about: { label: NAV_MESSAGES.ABOUT, parent: '/' },
-  rates: { label: NAV_MESSAGES.RATES, parent: '/' },
-  contact: { label: NAV_MESSAGES.CONTACT_US, parent: '/' },
   rides: { label: NAV_MESSAGES.RIDES, parent: '/' },
   receipts: { label: NAV_MESSAGES.RECEIPTS, parent: '/' },
   profile: { label: NAV_MESSAGES.PROFILE, parent: '/' },
@@ -50,6 +48,9 @@ export const SCREEN_LABELS: Readonly<Record<string, ScreenLabel>> = {
   login: { label: LOGIN_MESSAGES.SCREEN_TITLE, root: true },
   register: { label: REGISTER_MESSAGES.SCREEN_TITLE, parent: '/login' },
   'forgot-password': { label: FORGOT_PASSWORD_MESSAGES.SCREEN_TITLE, parent: '/login' },
+
+  // Either — the marketing-site page (src/app/website.tsx) picks its own way back.
+  website: { label: WEBSITE_MESSAGES.WEBSITE_HOME },
 };
 
 /** The back button's name for a route; a route missing from the table reads "Back". */

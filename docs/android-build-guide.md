@@ -207,10 +207,10 @@ must change from development:
 | `EXPO_PUBLIC_DBAPI_URL` | The production gateway (`https://…`) |
 | `EXPO_PUBLIC_DBAPI_LOGIN` / `EXPO_PUBLIC_DBAPI_PASSWORD` | Production gateway credentials |
 | `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` | A key with *Maps SDK for Android*, *Places API*, *Directions API* and *Geocoding API* enabled, restricted **by API only** — see [§4.6](#46-google-maps-key) |
-| `EXPO_PUBLIC_RECAPTCHA_SITE_KEY` | The production site key; its allowed domains must include the verify URL's host |
+| `EXPO_PUBLIC_RECAPTCHA_SITE_KEY` | The production reCAPTCHA v3 site key; its allowed domains must include the verify URL's host |
 | `EXPO_PUBLIC_DBAPI_CLIENT_VERSION` | **Empty**, so the gateway's `ClientVersion` follows `version` in `app.json` (§4.2). A value here is sent as-is on every release |
 
-`RECAPTCHA_SECRET_KEY` and `RECAPTCHA_ALLOWED_HOSTNAMES` are server-only and
+`RECAPTCHA_SECRET_KEY`, `RECAPTCHA_ALLOWED_HOSTNAMES` and `RECAPTCHA_MIN_SCORE` are server-only and
 are never bundled — they belong in the Vercel project, not in the APK.
 
 The build **stops before compiling** if:
@@ -306,7 +306,7 @@ next `--clean`.
 Before sharing, check on a real phone — with Metro **not** running — the parts
 Expo Go never exercises:
 
-- [ ] Sign in, including the reCAPTCHA checkbox (deployed verify URL)
+- [ ] Sign in, which runs the reCAPTCHA v3 check (deployed verify URL)
 - [ ] Location permission prompt appears and is honoured
 - [ ] Address search returns suggestions; picking one fills the address
 - [ ] The map shows tiles (not grey) and the route between pickup and destination

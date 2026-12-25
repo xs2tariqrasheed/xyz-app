@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { hasWebsiteUrl, type WebsitePage } from '@/config/website';
-import { openWebsitePage } from '@/services/website';
+import { useOpenWebsite } from '@/hooks/useOpenWebsite';
 import { colors, space } from '@/theme';
 
 export type WebsiteTextLinksProps = {
@@ -19,6 +19,7 @@ export type WebsiteTextLinksProps = {
  */
 export function WebsiteTextLinks({ links, tone = 'light', style }: WebsiteTextLinksProps) {
   const [failure, setFailure] = useState<string | null>(null);
+  const openWebsite = useOpenWebsite();
 
   if (!hasWebsiteUrl || links.length === 0) return null;
 
@@ -38,7 +39,7 @@ export function WebsiteTextLinks({ links, tone = 'light', style }: WebsiteTextLi
               accessibilityRole="link"
               onPress={() => {
                 setFailure(null);
-                void openWebsitePage(link.page).then(setFailure);
+                void openWebsite({ page: link.page }).then(setFailure);
               }}
               style={[styles.link, dark ? styles.linkDark : null]}
             >

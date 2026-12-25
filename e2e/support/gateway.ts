@@ -2,17 +2,28 @@ import type { Page, Request, Response } from '@playwright/test';
 
 import type { ActionCode } from '../../src/constants/actionCodes';
 
-/** Waits for the app's gateway call for `actionCode` to come back. */
+/**
+ * Waits for the app's gateway call for `actionCode` to come back. An answer
+ * refused by the gateway's request log (`logUserActivity/: ORA-00001`, guide
+ * §10) is skipped: another client's request collided with it, and the app
+ * sends a read again, so the answer that counts is the next one.
+ */
 export function waitForGatewayAction(page: Page, actionCode: ActionCode): Promise<Response> {
-  return page.waitForResponse((response) => {
+  return page.waitForResponse(async (response) => {
     const request = response.request();
     if (request.method() !== 'POST') return false;
     try {
-      return (request.postDataJSON() as { ActionCode?: string } | null)?.ActionCode === actionCode;
+      if ((request.postDataJSON() as { ActionCode?: string } | null)?.ActionCode !== actionCode) return false;
     } catch {
       return false;
     }
+    return !isActivityLogCollision(await response.text().catch(() => ''));
   });
+}
+
+/** The gateway's request log refused the call (guide §10); not an answer from the action code. */
+function isActivityLogCollision(body: string): boolean {
+  return body.includes('ORA-00001') && body.includes('USER_ACTIVITY_LOG');
 }
 
 type GatewayBody = {
