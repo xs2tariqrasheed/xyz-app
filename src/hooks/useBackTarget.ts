@@ -3,11 +3,6 @@ import { useNavigationState, useRoute } from 'expo-router/react-navigation';
 
 import { SCREEN_LABELS, screenLabel } from '@/components/nav/screenLabels';
 
-type NavigationRoute = {
-  name: string;
-  state?: { index?: number; routes: NavigationRoute[] };
-};
-
 export type BackTarget = {
   /** The previous screen's name — the only text the back button shows. */
   label: string;
@@ -27,16 +22,7 @@ export function useBackTarget(): BackTarget | null {
   const route = useRoute();
   const previous = useNavigationState((state) => {
     const position = state.routes.findIndex((entry) => entry.key === route.key);
-    if (position <= 0) return undefined;
-    // A group behind this screen (the signed-in app, behind the website page)
-    // is named after the screen it shows.
-    let behind: NavigationRoute = state.routes[position - 1];
-    while (behind.state?.routes) {
-      const nested = behind.state.routes[behind.state.index ?? behind.state.routes.length - 1];
-      if (!nested) break;
-      behind = nested;
-    }
-    return behind.name;
+    return position > 0 ? state.routes[position - 1].name : undefined;
   });
 
   const own = SCREEN_LABELS[route.name];

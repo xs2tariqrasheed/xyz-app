@@ -1,30 +1,28 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type PointerEvent } from 'react-native';
 
 import { ChevronGlyph } from '@/components/ui/Glyph';
 import { useOpenWebsite } from '@/hooks/useOpenWebsite';
-import { websiteTargetLabel } from '@/services/website';
+import { websiteTargetLabel, type WebsiteTarget } from '@/services/website';
 import { colors, radii, shadowValues, space } from '@/theme';
 
-import type { NavLocation, NavMenuItem } from './navItems';
+import type { NavMenuItem } from './navItems';
 
 export type NavMenuProps = {
   item: NavMenuItem;
   open: boolean;
-  /** The website screen shows one of this menu's pages. */
-  active: boolean;
-  location: NavLocation;
   onOpenChange: (open: boolean) => void;
 };
 
 /**
  * A dropdown in the wide header's inline nav (About, Rates, Contact Us): its
- * pages open in the app's website screen. A mouse opens it on hover; a press
- * toggles it. On web it also closes on a press elsewhere, on Escape, and when
- * focus moves into the page's iframe.
+ * pages open at their own address. A mouse opens it on hover; a press toggles
+ * it. On web it also closes on a press elsewhere, on Escape, and when the
+ * window loses focus.
  */
-export function NavMenu({ item, open, active, location, onOpenChange }: NavMenuProps) {
+export function NavMenu({ item, open, onOpenChange }: NavMenuProps) {
   const openWebsite = useOpenWebsite();
+  const [failure, setFailure] = useState<string | null>(null);
   const rootRef = useRef<View>(null);
   /** A mouse is over the menu: it is already open by hover, so a click must not toggle it shut. */
   const mouseInside = useRef(false);
@@ -62,7 +60,12 @@ export function NavMenu({ item, open, active, location, onOpenChange }: NavMenuP
     onOpenChange(false);
   };
 
-  const lit = open || active;
+  const openLink = async (link: WebsiteTarget) => {
+    setFailure(null);
+    const message = await openWebsite(link);
+    if (message) setFailure(message);
+    else onOpenChange(false);
+  };
 
   return (
     <View
@@ -73,7 +76,7 @@ export function NavMenu({ item, open, active, location, onOpenChange }: NavMenuP
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ expanded: open, selected: active }}
+        accessibilityState={{ expanded: open }}
         aria-haspopup="menu"
         aria-expanded={open}
         onPress={() => onOpenChange(mouseInside.current || !open)}
@@ -81,14 +84,14 @@ export function NavMenu({ item, open, active, location, onOpenChange }: NavMenuP
         {({ pressed, hovered }) => (
           <View style={[styles.trigger, pressed ? styles.triggerPressed : null]}>
             <View style={styles.labelRow}>
-              <Text style={[styles.label, hovered || lit ? styles.labelLit : null]}>{item.label}</Text>
+              <Text style={[styles.label, hovered || open ? styles.labelLit : null]}>{item.label}</Text>
               <ChevronGlyph
                 direction={open ? 'up' : 'down'}
-                color={hovered || lit ? colors.headerFg : colors.headerFgMuted}
+                color={hovered || open ? colors.headerFg : colors.headerFgMuted}
                 size={6}
               />
             </View>
-            <View style={[styles.rule, active ? styles.ruleActive : null]} />
+            <View style={styles.rule} />
           </View>
         )}
       </Pressable>
@@ -97,30 +100,25 @@ export function NavMenu({ item, open, active, location, onOpenChange }: NavMenuP
         // The wrapper's top padding bridges the gap, so the mouse can reach the panel without closing it.
         <View style={styles.panelWrap}>
           <View accessibilityRole="menu" style={styles.panel}>
-            {item.links.map((link) => {
-              const current = location.pathname === '/website' && location.websitePage === link.page;
-
-              return (
-                <Pressable
-                  key={link.page}
-                  accessibilityRole="menuitem"
-                  accessibilityLabel={websiteTargetLabel(link)}
-                  accessibilityState={{ selected: current }}
-                  onPress={() => {
-                    onOpenChange(false);
-                    void openWebsite(link);
-                  }}
-                  style={({ pressed, hovered }) => [
-                    styles.option,
-                    hovered || pressed ? styles.optionHover : null,
-                  ]}
-                >
-                  <Text style={[styles.optionLabel, current ? styles.optionLabelCurrent : null]}>
-                    {websiteTargetLabel(link)}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {item.links.map((link) => (
+              <Pressable
+                key={link.page}
+                accessibilityRole="menuitem"
+                accessibilityLabel={websiteTargetLabel(link)}
+                onPress={() => void openLink(link)}
+                style={({ pressed, hovered }) => [
+                  styles.option,
+                  hovered || pressed ? styles.optionHover : null,
+                ]}
+              >
+                <Text style={styles.optionLabel}>{websiteTargetLabel(link)}</Text>
+              </Pressable>
+            ))}
+            {failure ? (
+              <Text accessibilityRole="alert" style={styles.failure}>
+                {failure}
+              </Text>
+            ) : null}
           </View>
         </View>
       ) : null}
@@ -138,7 +136,6 @@ const styles = StyleSheet.create({
   label: { color: colors.headerFgMuted, fontSize: 14, fontWeight: '600' },
   labelLit: { color: colors.headerFg },
   rule: { height: 2, width: '100%', borderRadius: 1, backgroundColor: 'transparent' },
-  ruleActive: { backgroundColor: colors.navActive },
 
   panelWrap: {
     position: 'absolute',
@@ -159,5 +156,5 @@ const styles = StyleSheet.create({
   option: { paddingHorizontal: space.md, paddingVertical: space.sm + 2 },
   optionHover: { backgroundColor: colors.surfaceSunken },
   optionLabel: { color: colors.textStrong, fontSize: 14, fontWeight: '500' },
-  optionLabelCurrent: { color: colors.textLink, fontWeight: '700' },
+  failure: { color: colors.danger, fontSize: 12, paddingHorizontal: space.md, paddingVertical: space.sm },
 });

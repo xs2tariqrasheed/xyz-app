@@ -1,4 +1,4 @@
-import { Link, useGlobalSearchParams, usePathname } from 'expo-router';
+import { Link, usePathname } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,10 +9,11 @@ import { NAV_MESSAGES } from '@/constants/messages';
 import { useAuth } from '@/context/AuthContext';
 import { breakpoints, colors, headerMaxWidth, radii, shadowValues, space } from '@/theme';
 
+import { LogoutSheet } from './LogoutSheet';
 import { MenuButton } from './MenuButton';
 import { NavDrawer } from './NavDrawer';
 import { NavIcon } from './NavIcon';
-import { isNavItemActive, NAV_ITEMS, type NavLocation } from './navItems';
+import { isNavItemActive, NAV_ITEMS } from './navItems';
 import { NavMenu } from './NavMenu';
 
 /**
@@ -27,12 +28,11 @@ export function AppHeader() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
-  const { page } = useGlobalSearchParams<{ page?: string }>();
-  const location: NavLocation = { pathname, websitePage: page };
   const [menuOpen, setMenuOpen] = useState(false);
   /** The inline nav's open dropdown — one at a time. */
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const { status, signOut } = useAuth();
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const { status } = useAuth();
 
   const inlineNav = width >= breakpoints.nav;
   // A smaller lockup on phones keeps the compact header short.
@@ -66,15 +66,11 @@ export function AppHeader() {
           <View style={styles.nav}>
             <View style={styles.links}>
               {NAV_ITEMS.map((item) => {
-                const active = isNavItemActive(item, location);
-
                 if (item.kind === 'menu') {
                   return (
                     <NavMenu
                       key={item.key}
                       item={item}
-                      active={active}
-                      location={location}
                       open={openDropdown === item.key}
                       onOpenChange={(open) =>
                         setOpenDropdown((current) => (open ? item.key : current === item.key ? null : current))
@@ -82,6 +78,8 @@ export function AppHeader() {
                     />
                   );
                 }
+
+                const active = isNavItemActive(item, pathname);
 
                 return (
                   <Link key={item.key} href={item.href} asChild>
@@ -113,7 +111,7 @@ export function AppHeader() {
             {status === 'signedIn' ? (
               <Pressable
                 accessibilityRole="button"
-                onPress={() => void signOut()}
+                onPress={() => setConfirmingLogout(true)}
                 style={({ pressed, hovered }) => [
                   styles.logout,
                   hovered || pressed ? styles.logoutActive : null,
@@ -129,7 +127,8 @@ export function AppHeader() {
         )}
       </View>
 
-      <NavDrawer visible={drawerOpen} onClose={() => setMenuOpen(false)} location={location} />
+      <NavDrawer visible={drawerOpen} onClose={() => setMenuOpen(false)} pathname={pathname} />
+      <LogoutSheet visible={confirmingLogout} onClose={() => setConfirmingLogout(false)} />
     </View>
   );
 }

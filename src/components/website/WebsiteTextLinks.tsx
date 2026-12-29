@@ -9,6 +9,8 @@ export type WebsiteTextLinksProps = {
   links: readonly { label: string; page: WebsitePage }[];
   /** `dark` on the navy menu drawer, `light` on the page background. */
   tone?: 'light' | 'dark';
+  /** After a page opened — on iOS, once its browser is closed again. */
+  onOpened?: () => void;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -17,11 +19,18 @@ export type WebsiteTextLinksProps = {
  * (Terms · Privacy · FAQs · Contact Us). Wraps on narrow screens; hidden while
  * `EXPO_PUBLIC_WEBSITE_URL` is unset.
  */
-export function WebsiteTextLinks({ links, tone = 'light', style }: WebsiteTextLinksProps) {
+export function WebsiteTextLinks({ links, tone = 'light', onOpened, style }: WebsiteTextLinksProps) {
   const [failure, setFailure] = useState<string | null>(null);
   const openWebsite = useOpenWebsite();
 
   if (!hasWebsiteUrl || links.length === 0) return null;
+
+  const open = async (page: WebsitePage) => {
+    setFailure(null);
+    const message = await openWebsite({ page });
+    if (message) setFailure(message);
+    else onOpened?.();
+  };
 
   const dark = tone === 'dark';
 
@@ -37,10 +46,7 @@ export function WebsiteTextLinks({ links, tone = 'light', style }: WebsiteTextLi
             ) : null}
             <Text
               accessibilityRole="link"
-              onPress={() => {
-                setFailure(null);
-                void openWebsite({ page: link.page }).then(setFailure);
-              }}
+              onPress={() => void open(link.page)}
               style={[styles.link, dark ? styles.linkDark : null]}
             >
               {link.label}

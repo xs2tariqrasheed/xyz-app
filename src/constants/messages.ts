@@ -111,6 +111,7 @@ export const NAV_MESSAGES = {
   OPEN_MENU: 'Open menu',
   CLOSE_MENU: 'Close menu',
   LOG_OUT: 'Log out',
+  LOG_OUT_CONFIRM: 'Are you sure you want to log out?',
   /** Header back button when the previous screen has no name of its own. */
   BACK: 'Back',
   MAILING_ADDRESS: 'Mailing address',
@@ -1003,7 +1004,6 @@ export const HOME_MESSAGES = {
   LINK_REVIEW_RIDE: 'Review a booked ride',
   LINK_RECEIPTS: 'Receipts',
   LINK_ADDRESSES: 'Saved addresses',
-  LINK_THEME: 'Color theme',
 } as const;
 
 /** Reservation details, voucher and route tracking (guides 20, 21, 23). */

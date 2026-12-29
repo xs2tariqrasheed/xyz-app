@@ -80,6 +80,8 @@ export type ReservationReceipt = {
 
 export type ReservationContextValue = {
   draft: ReservationDraft;
+  /** The draft holds something not booked or saved yet, which closing the app's page would lose. */
+  hasUnsavedDraft: boolean;
   mode: DraftMode;
   /** The record an edit started from; `null` for a new booking. */
   editing: ReservationRecord | null;
@@ -132,6 +134,7 @@ const SIGNED_OUT: ReservationContextValue = {
     billing: emptyBilling(),
     preferences: emptyPreferences(),
   },
+  hasUnsavedDraft: false,
   mode: 'new',
   editing: null,
   stepIndex: 0,
@@ -646,6 +649,7 @@ function SignedInReservationProvider({ loginId, children }: { loginId: string; c
 
   const value: ReservationContextValue = {
     draft,
+    hasUnsavedDraft: state.draft !== null && state.receipt === null,
     mode: state.mode,
     editing: state.editing,
     stepIndex: state.stepIndex,

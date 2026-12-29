@@ -88,7 +88,14 @@ test('signs in, greets the customer from the profile and logs out', async ({ pag
   );
 
   // ── Log out ─────────────────────────────────────────────────────────────
-  await logOut(page);
+  const question = await askToLogOut(page);
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(question).toBeHidden();
+  await expect(greeting).toBeAttached();
+
+  // The drawer stays open under the sheet, so its Log out row is still there.
+  await askToLogOut(page);
+  await page.getByRole('button', { name: 'Log out' }).last().click();
   await expect(page).toHaveURL(/\/login$/);
 });
 
@@ -100,8 +107,12 @@ type GatewayEnvelope = {
 };
 
 /** The header shows Log out inline on wide screens, in the drawer otherwise. */
-async function logOut(page: Page) {
+async function askToLogOut(page: Page) {
+  const logOut = page.getByRole('button', { name: 'Log out' });
   const menu = page.getByRole('button', { name: 'Open menu' });
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole('button', { name: 'Log out' }).click();
+  if (!(await logOut.isVisible()) && (await menu.isVisible())) await menu.click();
+  await logOut.click();
+  const question = page.getByText('Are you sure you want to log out?');
+  await expect(question).toBeVisible();
+  return question;
 }

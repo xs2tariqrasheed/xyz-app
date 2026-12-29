@@ -22,16 +22,13 @@ export type NavLinkItem = NavItemBase & {
   match: string;
 };
 
-/** A dropdown of marketing-site pages, each opened in the website screen. */
+/** A dropdown of marketing-site pages, each opened at its own address. */
 export type NavMenuItem = NavItemBase & {
   kind: 'menu';
   links: readonly WebsiteTarget[];
 };
 
 export type NavItem = NavLinkItem | NavMenuItem;
-
-/** Where the customer is: the pathname, and the page the website screen shows. */
-export type NavLocation = { pathname: string; websitePage?: string };
 
 /** Primary navigation, in header and drawer order. */
 const ALL_NAV_ITEMS: readonly NavItem[] = [
@@ -58,11 +55,6 @@ export const NAV_ITEMS: readonly NavItem[] = ALL_NAV_ITEMS.flatMap<NavItem>((ite
   return links.length > 0 ? [{ ...item, links }] : [];
 });
 
-/** Whether a menu holds the page the website screen is showing. */
-export function menuHoldsPage(item: NavMenuItem, location: NavLocation): boolean {
-  return location.pathname === '/website' && item.links.some((link) => link.page === location.websitePage);
-}
-
-export function isNavItemActive(item: NavItem, location: NavLocation): boolean {
-  return item.kind === 'link' ? location.pathname === item.match : menuHoldsPage(item, location);
+export function isNavItemActive(item: NavLinkItem, pathname: string): boolean {
+  return pathname === item.match;
 }

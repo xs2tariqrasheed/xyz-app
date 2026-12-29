@@ -21,11 +21,12 @@ import { WebsiteTextLinks } from '@/components/website/WebsiteTextLinks';
 import { NAV_MESSAGES } from '@/constants/messages';
 import { useAuth } from '@/context/AuthContext';
 import { useOpenWebsite } from '@/hooks/useOpenWebsite';
-import { websiteTargetLabel } from '@/services/website';
+import { websiteTargetLabel, type WebsiteTarget } from '@/services/website';
 import { colors, radii, space } from '@/theme';
 
+import { LogoutSheet } from './LogoutSheet';
 import { NavIcon } from './NavIcon';
-import { isNavItemActive, menuHoldsPage, NAV_ITEMS, type NavLocation } from './navItems';
+import { isNavItemActive, NAV_ITEMS } from './navItems';
 
 const useNative = Platform.OS !== 'web';
 const MAX_WIDTH = 320;
@@ -34,7 +35,7 @@ export type NavDrawerProps = {
   visible: boolean;
   onClose: () => void;
   /** Where the customer is, so the open drawer marks the page they are on. */
-  location: NavLocation;
+  pathname: string;
 };
 
 /**
@@ -43,16 +44,16 @@ export type NavDrawerProps = {
  * Stays mounted through the closing animation — unmounting on `visible=false`
  * would snap the panel away instead of sliding it out.
  */
-export function NavDrawer({ visible, onClose, location }: NavDrawerProps) {
+export function NavDrawer({ visible, onClose, pathname }: NavDrawerProps) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const openWebsite = useOpenWebsite();
-  const { status, signOut } = useAuth();
-  /** The menu expanded in place (About, Rates, Contact Us) — the one holding the current page to start with. */
-  const [expanded, setExpanded] = useState<string | null>(
-    () => NAV_ITEMS.find((item) => item.kind === 'menu' && menuHoldsPage(item, location))?.key ?? null,
-  );
+  const { status } = useAuth();
+  /** The menu expanded in place (About, Rates, Contact Us). */
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
 
   const [progress] = useState(() => new Animated.Value(0));
   const [closing, setClosing] = useState(false);
@@ -63,6 +64,7 @@ export function NavDrawer({ visible, onClose, location }: NavDrawerProps) {
   if (wasVisible !== visible) {
     setWasVisible(visible);
     setClosing(!visible);
+    if (visible) setFailure(null);
   }
 
   const mounted = visible || closing;
@@ -79,6 +81,15 @@ export function NavDrawer({ visible, onClose, location }: NavDrawerProps) {
   }, [visible, mounted, progress]);
 
   if (!mounted) return null;
+
+  // The browser opens over the drawer, which closes only afterwards: iOS would
+  // take a browser presented on a closing modal down with it.
+  const openLink = async (link: WebsiteTarget) => {
+    setFailure(null);
+    const message = await openWebsite(link);
+    if (message) setFailure(message);
+    else onClose();
+  };
 
   const panelWidth = Math.min(MAX_WIDTH, width * 0.84);
 
@@ -135,8 +146,6 @@ export function NavDrawer({ visible, onClose, location }: NavDrawerProps) {
             contentContainerStyle={styles.items}
           >
             {NAV_ITEMS.map((item) => {
-              const active = isNavItemActive(item, location);
-
               if (item.kind === 'menu') {
                 const open = expanded === item.key;
 
@@ -144,56 +153,37 @@ export function NavDrawer({ visible, onClose, location }: NavDrawerProps) {
                   <View key={item.key}>
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityState={{ expanded: open, selected: active }}
+                      accessibilityState={{ expanded: open }}
                       aria-expanded={open}
                       onPress={() => setExpanded(open ? null : item.key)}
-                      style={({ pressed }) => [
-                        styles.item,
-                        active ? styles.itemActive : null,
-                        pressed && !active ? styles.itemPressed : null,
-                      ]}
+                      style={({ pressed }) => [styles.item, pressed ? styles.itemPressed : null]}
                     >
-                      <View style={[styles.itemBar, active ? styles.itemBarActive : null]} />
-                      <NavIcon name={item.icon} color={active ? colors.navActive : colors.headerFg} />
-                      <Text style={[styles.itemLabel, active ? styles.itemLabelActive : null]}>
-                        {item.label}
-                      </Text>
-                      <ChevronGlyph
-                        direction={open ? 'up' : 'down'}
-                        color={active ? colors.navActive : colors.headerFgMuted}
-                        size={7}
-                      />
+                      <View style={styles.itemBar} />
+                      <NavIcon name={item.icon} color={colors.headerFg} />
+                      <Text style={styles.itemLabel}>{item.label}</Text>
+                      <ChevronGlyph direction={open ? 'up' : 'down'} color={colors.headerFgMuted} size={7} />
                     </Pressable>
 
                     {open ? (
                       <View style={styles.subItems}>
-                        {item.links.map((link) => {
-                          const current =
-                            location.pathname === '/website' && location.websitePage === link.page;
-
-                          return (
-                            <Pressable
-                              key={link.page}
-                              accessibilityRole="link"
-                              accessibilityLabel={websiteTargetLabel(link)}
-                              accessibilityState={{ selected: current }}
-                              onPress={() => {
-                                onClose();
-                                void openWebsite(link);
-                              }}
-                              style={({ pressed }) => [styles.subItem, pressed ? styles.itemPressed : null]}
-                            >
-                              <Text style={[styles.subItemLabel, current ? styles.itemLabelActive : null]}>
-                                {websiteTargetLabel(link)}
-                              </Text>
-                            </Pressable>
-                          );
-                        })}
+                        {item.links.map((link) => (
+                          <Pressable
+                            key={link.page}
+                            accessibilityRole="link"
+                            accessibilityLabel={websiteTargetLabel(link)}
+                            onPress={() => void openLink(link)}
+                            style={({ pressed }) => [styles.subItem, pressed ? styles.itemPressed : null]}
+                          >
+                            <Text style={styles.subItemLabel}>{websiteTargetLabel(link)}</Text>
+                          </Pressable>
+                        ))}
                       </View>
                     ) : null}
                   </View>
                 );
               }
+
+              const active = isNavItemActive(item, pathname);
 
               return (
                 <Pressable
@@ -226,7 +216,13 @@ export function NavDrawer({ visible, onClose, location }: NavDrawerProps) {
             })}
           </ScrollView>
 
-          <WebsiteTextLinks links={LEGAL_LINKS} tone="dark" style={styles.legal} />
+          {failure ? (
+            <Text accessibilityRole="alert" style={styles.failure}>
+              {failure}
+            </Text>
+          ) : null}
+
+          <WebsiteTextLinks links={LEGAL_LINKS} tone="dark" onOpened={onClose} style={styles.legal} />
 
           <Text style={styles.footnote}>{NAV_MESSAGES.FOOTNOTE}</Text>
 
@@ -235,10 +231,7 @@ export function NavDrawer({ visible, onClose, location }: NavDrawerProps) {
             <View style={styles.logoutDivider}>
               <Pressable
                 accessibilityRole="button"
-                onPress={() => {
-                  onClose();
-                  void signOut();
-                }}
+                onPress={() => setConfirmingLogout(true)}
                 style={({ pressed }) => [styles.logout, pressed ? styles.itemPressed : null]}
               >
                 <View style={styles.itemBar} />
@@ -249,6 +242,9 @@ export function NavDrawer({ visible, onClose, location }: NavDrawerProps) {
           ) : null}
         </Animated.View>
       </View>
+
+      {/* Inside the drawer's modal: iOS drops a second modal opened while this one closes. */}
+      <LogoutSheet visible={confirmingLogout} onClose={() => setConfirmingLogout(false)} />
     </Modal>
   );
 }
@@ -323,6 +319,7 @@ const styles = StyleSheet.create({
     paddingTop: space.md,
   },
 
+  failure: { color: colors.navDanger, fontSize: 12, textAlign: 'center', paddingTop: space.sm },
   logout: {
     flexDirection: 'row',
     alignItems: 'center',

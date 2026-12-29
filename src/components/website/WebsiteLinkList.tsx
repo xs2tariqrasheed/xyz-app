@@ -14,7 +14,7 @@ export type WebsiteLinkListProps = {
 };
 
 /**
- * A card of marketing-site pages, each opened in the app's website screen.
+ * A card of marketing-site pages, each opened at its own address.
  * Pages whose URL is unset are dropped, and the card with them when none is left.
  */
 export function WebsiteLinkList({ title, links, style }: WebsiteLinkListProps) {
