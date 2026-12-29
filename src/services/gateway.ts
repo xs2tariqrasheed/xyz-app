@@ -122,6 +122,9 @@ export function isActivityLogCollision(error: unknown): boolean {
   );
 }
 
+/** An Oracle error code (`ORA-00001`, `PLS-00306`, `TNS-12541`): the message is raw database text. */
+const DATABASE_ERROR_TEXT = /\b(?:ORA|PLS|TNS)-\d{4,5}\b/;
+
 /**
  * Pairs each `JData` row with the column keys in `JMetaData.Headings`.
  * Headings arrive either as plain keys or as `[key, displayName, …]` tuples.
@@ -172,8 +175,9 @@ export type ErrorDisplay = {
 
 /**
  * Friendly text for any error a gateway call can throw. Business (`api`)
- * errors keep the gateway's own message; everything else gets general copy
- * so raw technical detail never reaches the screen.
+ * errors keep the gateway's own message, unless it is raw database text;
+ * everything else gets general copy, so technical detail (schema and table
+ * names) never reaches the screen.
  */
 export function getErrorDisplay(error: unknown): ErrorDisplay {
   if (isActivityLogCollision(error)) {
@@ -186,7 +190,7 @@ export function getErrorDisplay(error: unknown): ErrorDisplay {
   if (error instanceof GatewayError && error.kind === 'api') {
     return {
       title: COMMON_MESSAGES.REQUEST_NOT_COMPLETED_TITLE,
-      customDescription: error.message,
+      customDescription: DATABASE_ERROR_TEXT.test(error.message) ? COMMON_MESSAGES.SERVER_ERROR : error.message,
       errorType: 'api',
     };
   }

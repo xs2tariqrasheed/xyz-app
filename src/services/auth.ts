@@ -1,7 +1,8 @@
 import { sessionMaxAgeMs } from '@/config/gateway';
-import { DB_SUCCESS_CODE } from '@/constants/actionCodes';
+import { DB_INTERNAL_ERROR_CODE, DB_SUCCESS_CODE } from '@/constants/actionCodes';
 import {
   CHANGE_PASSWORD_MESSAGES,
+  COMMON_MESSAGES,
   FORGOT_PASSWORD_MESSAGES,
   LOGIN_MESSAGES,
 } from '@/constants/messages';
@@ -75,7 +76,7 @@ export function sessionFromLoginResponse(
     throw new GatewayError('parsing', 'The login response has no result code.');
   }
   if (result.o_code !== DB_SUCCESS_CODE) {
-    throw new AuthError(result.o_message || undefined);
+    throw new AuthError(refusalMessage(result.o_code, result.o_message, LOGIN_MESSAGES.CREDENTIALS_NOT_RECOGNISED));
   }
   return createSession(loginId, result.o_message.trim(), at);
 }
@@ -97,7 +98,7 @@ export function assertPasswordRecoverySent(response: GatewayResponse): void {
     throw new GatewayError('parsing', 'The password recovery response has no result code.');
   }
   if (result.o_code !== DB_SUCCESS_CODE) {
-    throw new AuthError(result.o_message || FORGOT_PASSWORD_MESSAGES.REQUEST_REJECTED);
+    throw new AuthError(refusalMessage(result.o_code, result.o_message, FORGOT_PASSWORD_MESSAGES.REQUEST_REJECTED));
   }
 }
 
@@ -119,8 +120,17 @@ export function assertPasswordChanged(response: GatewayResponse): void {
   const result = mapRowsByHeadings(response, ['o_code', 'o_message'])[0];
   if (!result) throw new GatewayError('parsing', 'The password change response has no result row.');
   if (result.o_code !== DB_SUCCESS_CODE) {
-    throw new AuthError(result.o_message.trim() || CHANGE_PASSWORD_MESSAGES.REJECTED);
+    throw new AuthError(refusalMessage(result.o_code, result.o_message.trim(), CHANGE_PASSWORD_MESSAGES.REJECTED));
   }
+}
+
+/**
+ * What a refusal shows: the procedure's own reason, or `fallback` without
+ * one. `o_code` "9" is a database error whose message is raw Oracle text
+ * (guide §10), and says nothing about the login or password entered.
+ */
+function refusalMessage(code: string, message: string, fallback: string): string {
+  return code === DB_INTERNAL_ERROR_CODE ? COMMON_MESSAGES.SERVER_ERROR : message || fallback;
 }
 
 export function createSession(loginId: string, vipNumber: string, at: Date): AuthSession {

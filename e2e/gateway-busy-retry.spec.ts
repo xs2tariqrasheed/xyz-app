@@ -1,10 +1,15 @@
 import { expect, type Page, type Request, test } from '@playwright/test';
 
 import { ACTION_CODES, type ActionCode } from '../src/constants/actionCodes';
-import { CHANGE_PASSWORD_MESSAGES, COMMON_MESSAGES } from '../src/constants/messages';
+import {
+  ADDRESS_BOOK_MESSAGES,
+  CHANGE_PASSWORD_MESSAGES,
+  COMMON_MESSAGES,
+  PREFERENCES_MESSAGES,
+} from '../src/constants/messages';
 import { sandboxClientIpLookup } from './support/clientIp';
 import { testCredentials } from './support/credentials';
-import { blockGatewayWrites } from './support/gateway';
+import { blockGatewayWrites, waitForGatewayAction } from './support/gateway';
 import { fillLoginForm } from './support/login';
 
 /**
@@ -27,18 +32,41 @@ const COLLISION_BODY = JSON.stringify(
   }),
 );
 
+/** Any other database failure of the gateway itself: raw Oracle text in the header. */
+const DATABASE_ERROR_BODY = JSON.stringify(
+  JSON.stringify({
+    JHeader: {
+      ActionCode: '1',
+      Message: 'callProcedure/: ORA-01653: unable to extend table WEBUSERTWO.XYZ_USER_ACTIVITY_LOG',
+      SysVersion: '1.0.0',
+    },
+  }),
+);
+
+/** A procedure's own database failure: `o_code` "9" with raw Oracle text. */
+const PROCEDURE_ERROR_BODY = JSON.stringify(
+  JSON.stringify({
+    JHeader: { ActionCode: 0, Message: 'Request is parsed', SysVersion: '1.0.0' },
+    JMetaData: { Headings: ['o_code', 'o_message'] },
+    JData: [['9', 'ORA-01403: no data found in WEBUSERTWO.T_VIP_PROFILE']],
+  }),
+);
+
+/** The screens that load saved data on opening, with the read each depends on. */
+const LOADING_SCREENS = [
+  { path: '/addresses', code: ACTION_CODES.USER_ADDRESSES, messages: ADDRESS_BOOK_MESSAGES },
+  { path: '/preferences', code: ACTION_CODES.LOAD_PROFILE, messages: PREFERENCES_MESSAGES },
+] as const;
+
 test.beforeEach(async ({ page }) => {
   await sandboxClientIpLookup(page);
 });
 
 test('sends a read again after the gateway log refuses it', async ({ page }) => {
   const profileRequests = countRequests(page, ACTION_CODES.LOAD_PROFILE);
-  await answerWithCollision(page, ACTION_CODES.LOAD_PROFILE, 1);
+  await answerWith(page, ACTION_CODES.LOAD_PROFILE, COLLISION_BODY, 1);
 
-  await page.goto('/login');
-  await fillLoginForm(page);
-  await page.getByRole('button', { name: 'Log In' }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await signIn(page);
 
   // The greeting needs the profile, which only the second request returned.
   await expect(page.getByText(/^Welcome back, \S/)).toBeVisible();
@@ -47,15 +75,12 @@ test('sends a read again after the gateway log refuses it', async ({ page }) => 
 });
 
 test('does not resend a write the gateway log refused, and shows the busy copy', async ({ page }) => {
-  await page.goto('/login');
-  await fillLoginForm(page);
-  await page.getByRole('button', { name: 'Log In' }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await signIn(page);
 
   const passwordRequests = countRequests(page, ACTION_CODES.CHANGE_PASSWORD);
   await blockGatewayWrites(page);
   // Registered last, so it answers before the write block: every attempt collides.
-  await answerWithCollision(page, ACTION_CODES.CHANGE_PASSWORD, Infinity);
+  await answerWith(page, ACTION_CODES.CHANGE_PASSWORD, COLLISION_BODY, Infinity);
 
   await page.goto('/change-password');
   await page.getByPlaceholder(CHANGE_PASSWORD_MESSAGES.OLD_PASSWORD_PLACEHOLDER).fill(testCredentials().password);
@@ -69,6 +94,62 @@ test('does not resend a write the gateway log refused, and shows the busy copy',
   await page.waitForTimeout(2_500);
   expect(passwordRequests()).toBe(1);
 });
+
+for (const { path, code, messages } of LOADING_SCREENS) {
+  test(`${path} loads on every reload`, async ({ page }) => {
+    await signIn(page);
+    for (let load = 0; load < 5; load += 1) {
+      const answered = waitForGatewayAction(page, code);
+      await page.goto(path);
+      await answered;
+      await expect(page.getByRole('progressbar')).toHaveCount(0);
+      await expect(page.getByText(messages.LOAD_FAILED_TITLE)).toHaveCount(0);
+      await expect(page.getByText(/ORA-/)).toHaveCount(0);
+    }
+  });
+
+  test(`${path} still loads when its read collides`, async ({ page }) => {
+    await signIn(page);
+    const requests = countRequests(page, code);
+    await answerWith(page, code, COLLISION_BODY, 2);
+
+    const answered = waitForGatewayAction(page, code);
+    await page.goto(path);
+    await answered;
+    await expect(page.getByRole('progressbar')).toHaveCount(0);
+    await expect(page.getByText(messages.LOAD_FAILED_TITLE)).toHaveCount(0);
+    expect(requests()).toBeGreaterThanOrEqual(3);
+  });
+
+  test(`${path} never shows a raw database error`, async ({ page }) => {
+    await signIn(page);
+    await answerWith(page, code, DATABASE_ERROR_BODY, Infinity);
+
+    await page.goto(path);
+    await expect(page.getByText(messages.LOAD_FAILED_TITLE)).toBeVisible();
+    await expect(page.getByText(/ORA-|WEBUSERTWO/)).toHaveCount(0);
+    await expect(page.getByText(COMMON_MESSAGES.SERVER_ERROR)).toBeVisible();
+  });
+}
+
+test('login never shows a raw database error', async ({ page }) => {
+  await answerWith(page, ACTION_CODES.CHECK_LOGIN_CREDENTIALS, PROCEDURE_ERROR_BODY, Infinity);
+  await page.goto('/login');
+  await fillLoginForm(page);
+  const answered = waitForGatewayAction(page, ACTION_CODES.CHECK_LOGIN_CREDENTIALS);
+  await page.getByRole('button', { name: 'Log In' }).click();
+  await answered;
+
+  await expect(page.getByText(COMMON_MESSAGES.SERVER_ERROR)).toBeVisible();
+  await expect(page.getByText(/ORA-|WEBUSERTWO/)).toHaveCount(0);
+});
+
+async function signIn(page: Page): Promise<void> {
+  await page.goto('/login');
+  await fillLoginForm(page);
+  await page.getByRole('button', { name: 'Log In' }).click();
+  await expect(page).toHaveURL(/\/$/);
+}
 
 function actionCodeOf(request: Request): string | undefined {
   if (request.method() !== 'POST') return undefined;
@@ -88,13 +169,13 @@ function countRequests(page: Page, actionCode: ActionCode): () => number {
   return () => count;
 }
 
-/** Answers the first `times` requests for `actionCode` with the log collision; the rest go on. */
-async function answerWithCollision(page: Page, actionCode: ActionCode, times: number): Promise<void> {
+/** Answers the first `times` requests for `actionCode` with `body`; the rest go on. */
+async function answerWith(page: Page, actionCode: ActionCode, body: string, times: number): Promise<void> {
   let answered = 0;
   await page.route('**/*', async (route) => {
     if (actionCodeOf(route.request()) === actionCode && answered < times) {
       answered += 1;
-      await route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: COLLISION_BODY });
+      await route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body });
     } else {
       await route.fallback();
     }
