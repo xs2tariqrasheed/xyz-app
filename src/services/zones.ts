@@ -4,9 +4,9 @@ import type { StructuredPlace } from '@/services/places';
 
 /**
  * Service-area zones for the two ends of a ride (reverse-engineer-implemented/guide/05,
- * 13). A stop with coordinates and a ZIP (a Google place) is zoned with
- * `RES.S.GOOGLE_ZONE_NUM`; anything else (a saved address, an airport or a
- * landmark without coordinates) by its street with `RES.S.ZONE_THE_LOCATION`.
+ * 13). A stop with coordinates (a Google place, or a saved address once
+ * geocoded) is zoned with `RES.S.GOOGLE_ZONE_NUM`; one without, by its street
+ * with `RES.S.ZONE_THE_LOCATION`.
  *
  * An address that cannot be matched may still be booked, but only after the
  * customer acknowledges it (guide 13, `chkConfirmPickup`).
@@ -36,12 +36,14 @@ export type ZoneRequest = {
 };
 
 /**
- * Which zone code to call for `place`, and with what: a Google-searched place
- * by its coordinates and ZIP, anything else (saved, profile, company
- * addresses — even once geocoded) by its street, as the old site did.
+ * Which zone code to call for `place`, and with what: by its coordinates when
+ * it has them, otherwise by its street. The old site zoned every saved address
+ * by street, but `ZONE_THE_LOCATION` answers none today (guide §10). The ZIP
+ * may be empty (a street without a house number): the gateway zones by the
+ * coordinates alone.
  */
-export function zoneRequest(place: StructuredPlace, leg: Leg, searched: boolean): ZoneRequest {
-  if (searched && place.latitude && place.longitude && place.zip) {
+export function zoneRequest(place: StructuredPlace, leg: Leg): ZoneRequest {
+  if (place.latitude && place.longitude) {
     return {
       actionCode: ACTION_CODES.GOOGLE_ZONE_NUM,
       jData: { P_LAT: place.latitude, P_LON: place.longitude, P_ZIP: place.zip },
@@ -62,21 +64,28 @@ export function zoneRequest(place: StructuredPlace, leg: Leg, searched: boolean)
   };
 }
 
+/** `RES.S.GOOGLE_ZONE_NUM`'s `o_code` when `o_message` carries a zone number (guide §10). */
+const GOOGLE_ZONE_FOUND_CODE = '1';
+
 /**
- * `o_code` "0" is a match, with the zone number in `o_message`; any other
- * code, an empty one, or no row is "unmatched" — it fails closed into the
- * acknowledgement rather than silently booking an unknown address. A missing
- * heading throws `GatewayError('parsing')`, which the caller also treats as
- * no match.
+ * Reads the answer of `actionCode`, whose `o_code` conventions differ (guide §10):
+ * - `GOOGLE_ZONE_NUM` answers "1" with the zone in `o_message`. It has no
+ *   documented "outside the area" answer, so any zone it returns is accepted.
+ * - `ZONE_THE_LOCATION` answers `["", ""]` for every street tried so far.
  *
- * Today neither code answers "0": `ZONE_THE_LOCATION` answers `["", ""]` for
- * every street tried, and `GOOGLE_ZONE_NUM` answers "1" with a zone number
- * even at 0,0, so "1" does not prove a match (guide §10).
+ * Any other code, an empty zone or no row is "unmatched": it fails closed into
+ * the acknowledgement rather than silently booking an unknown address. A
+ * missing heading throws `GatewayError('parsing')`, which the caller also
+ * treats as no match.
  */
-export function toZoneState(response: GatewayResponse): ZoneState {
-  const row = mapRowsByHeadings(response, ZONE_HEADINGS)[0];
-  // TODO(schema-unverified): no "0" answer has been seen from either code;
+export function toZoneState(actionCode: ZoneRequest['actionCode'], response: GatewayResponse): ZoneState {
+  // TODO(schema-unverified): ZONE_THE_LOCATION has never answered a match;
   // "0" + zone number in o_message is assumed. Confirm against guide §10.
-  if (!row || row.o_code.trim() !== DB_SUCCESS_CODE) return { status: 'unmatched', zoneNum: '' };
-  return { status: 'matched', zoneNum: row.o_message.trim() };
+  const foundCode = actionCode === ACTION_CODES.GOOGLE_ZONE_NUM ? GOOGLE_ZONE_FOUND_CODE : DB_SUCCESS_CODE;
+  const row = mapRowsByHeadings(response, ZONE_HEADINGS)[0];
+  const zoneNum = row?.o_message.trim();
+  if (row?.o_code.trim() !== foundCode || !zoneNum) {
+    return { status: 'unmatched', zoneNum: '' };
+  }
+  return { status: 'matched', zoneNum };
 }

@@ -54,8 +54,8 @@ Probed on 2026-10-30 with a test login unless stated. Every migrated read code w
 | `PROF.S.ACCOUNT_VIP_NUM` | R | 2026-11-03 | A | Yes (`paccountnum, pvipnum`) | ✅ Migrated | No `o_code`. Read by its two headings (`toAccountOnFile`); an unknown login answers both blank = nothing on file. Pre-fills the booking's Billing step. |
 | `RES.S.IS_CREDIT_CARD_SPECIFIC_ACCOUNT` | R | 2026-11-03 | A | Yes | ✅ Migrated | `"0"` Corporate Account, `"1"` Credit Card Specific (only the card methods), `"5"` Invalid Account Number. (a refusal). |
 | `RES.S.BILLING_METHOD` | R | 2026-11-03 | A | Yes | ✅ Migrated | `o_code` = account type: `"1"` Corporate Account, `"2"` Credit Card With Corporate Account (`24600`), `"5"` Invalid Account Number. (a refusal). No "all methods" default any more. |
-| `RES.S.GOOGLE_ZONE_NUM` | R | 2026-11-03 | A | Yes | Ready — review `o_code` | Always `"1"` + an 8-digit zone (`11215000`), also at 0,0 (`90000999`). Read by heading; only `"0"` counts as a match (fails closed into the acknowledgement) until the backend says what marks "outside the area". |
-| `RES.S.ZONE_THE_LOCATION` | R | 2026-11-03 | A | Yes | Needs data | Still `[["", ""]]` for every input, the test client's sample included. Read by heading; a match is `"0"` with the zone in `o_message` (`TODO(schema-unverified)`). |
+| `RES.S.GOOGLE_ZONE_NUM` | R | 2026-12-29 | A | Yes | ✅ Migrated | `"1"` + an 8-digit zone (`11215000`) is a match and is sent with the booking. `90000999` (Los Angeles, Chicago, London, 0,0) is accepted like any other zone until the backend sends a distinct "outside the area" answer. |
+| `RES.S.ZONE_THE_LOCATION` | R | 2026-11-03 | A | Yes | Needs data | Still `[["", ""]]` for every input, the test client's sample included. Read by heading; a match is `"0"` with the zone in `o_message` (`TODO(schema-unverified)`). Only called for a stop without coordinates. |
 | `RES.S.LATITUDE_LONGITUDE_FOR_CAR` | R | 2026-11-03 | A | Yes | ✅ Migrated | `"0"` / `Success` + `o_latitude, o_longitude` (car `888`: a position; `412`: blank), `"5"` / `No Data Found` = no position (shown as unknown, not an error). |
 | `RES.S.COMMUNICATION_LOG` | R | 2026-11-03 | B | Yes (10) | Needs data | Now sends 10 headings: the asked-questions log (`question`, `additional_message`, `asked_question_datetime`, `answer`, …). 0 rows for every ride tried, even after a question was asked; the datetime format is `TODO(schema-unverified)`. |
 | `RES.S.VEHICLE_LOG` | R | 2026-11-03 | B | Yes (6 = 6) | ✅ Migrated | Read by `oetrackingdate, oetrackingtime, oestatusdesc, oelatitude, oelongitude`; 31 / 10 / 50 rows for three rides. |
@@ -101,7 +101,7 @@ Every code is read by the heading names it sends (guide §4), one name per field
 1. ✅ `PROF.S.CHECK_LOGIN_CREDENTIALS`, `PROF.S.LOAD_PROFILE`, `PROF.S.USER_ADDRESSES`, `PROF.S.USER_PROFILE_ADDRESSES`, `PROF.S.CORPORATE_ADDRESSES`: migrated.
 2. ✅ `RES.S.VEHICLE_TYPE`, `RES.S.ALL_PREDEFINED_QUESTIONS`.
 3. ✅ `RES.S.ALL_ORDERS` / `UPDATABLE_ORDERS` / `LOAD_RESERVATION` (Home, History, Upcoming, Details, Voucher, Receipt).
-4. ✅ The booking-wizard lookups (billing, requirements, card approval, tracking). `ZONE_THE_LOCATION` and `GOOGLE_ZONE_NUM` wait on the backend.
+4. ✅ The booking-wizard lookups (billing, requirements, card approval, tracking). `ZONE_THE_LOCATION` waits on the backend.
 5. ✅ Write codes probed 2026-11-03. A `"0"` answer means the record was created or saved; a record that then doesn't show up is a database issue for the backend (below).
 
 ## Backend issues to raise
@@ -145,7 +145,7 @@ Every code is read by the heading names it sends (guide §4), one name per field
 - **`PROF.U.PROFILE` value codes** with no sample: office `P_ADDRESS_TYPE`, phone `P_CONFIRMATION_METHOD` (the update sample sends `''`), non-US `P_COUNTRY`.
 - **Apt # / Mail stop:** the test client fills `P_CROSS_STREET1` / `P_CROSS_STREET2` with two cross streets. Which parameter takes the apartment / mail stop?
 - **Preferences:** `LOAD_PROFILE` now sends `oconfirmationmethod` and `ospecialoffer` (guide §10). What are the `P_CONFIRMATION_METHOD` codes for phone and for "None" (guide 09 §5)? Does `''` in the `PROF.U.PROFILE` sample mean None, or "leave unchanged"? Is `Y` the `P_SPECIAL_OFFER` opt-in?
-- **`RES.S.GOOGLE_ZONE_NUM`:** what marks "outside the service area"? `0, 0` answered `"1"` / `90000999`.
+- **`RES.S.GOOGLE_ZONE_NUM`:** is zone `90000999` what marks "outside the service area"? Los Angeles, Chicago, London and `0, 0` all answer `"1"` / `90000999`. Can the code answer a different `o_code` for it?
 - **`RES.S.ZONE_THE_LOCATION`:** which input zones a street, and what does a match answer?
 - **`RES.S.ALL_ORDERS` dates:** the test client sends `MM-DD-YYYY` and no `P_TOTAL_RECORDS`; the contract has `MM/DD/YYYY` and `P_TOTAL_RECORDS`. Which is right? Both returned the same rows.
 - **Announcements ("What's New") on Home:** is there an action code for them?
@@ -154,6 +154,6 @@ Every code is read by the heading names it sends (guide §4), one name per field
 - **Reservation columns:** which `P_COLUMN_ID` holds the Email CC list (8 is rejected)? What are columns 1–3?
 - **Charges:** are `cc*` the call's charges and `idd*` the posted invoice? Is there a total for an un-invoiced ride, and a cancel-reason or originate-time heading?
 - **`RES.S.CREDIT_CARD_APPROVAL`:** what does a pending request answer, and a declined one?
-- **`RES.S.GOOGLE_ZONE_NUM`:** is `"1"` + zone a match, and is `90000999` "outside the area"?
+- **`RES.S.GOOGLE_ZONE_NUM`:** confirm that `"1"` + zone is a match (the app assumes so), and send a distinct `o_code` for "outside the area".
 - **`RES.S.VEHICLE_TYPE`:** can it send seat counts and descriptions? Is `K` still book-by-phone?
 - **`RES.U.FORMAT_EMAIL_MESSAGE` and `RES.S.VERIFY_ACCOUNT_REQUIREMENTS`** are not in the backend test client: are they current?

@@ -112,17 +112,17 @@ test('books a reservation on Reservation through the gateway', async ({ page }) 
   await expect(page.getByPlaceholder('e.g. Okafor')).toHaveValue(profile.olastname);
   await continueTo(page, 'Ride Address Info');
 
-  // 2. Pickup from a saved address (zoned by street), drop-off from a Google search (zoned by coordinates).
+  // 2. Pickup from a saved address, drop-off from a Google search; both are zoned by coordinates.
   expect(saved.length).toBeGreaterThan(0);
   const pickupField = page.getByLabel('Pickup From', { exact: true });
   await pickupField.click();
   await expect(visibleText(page, 'Your places')).toBeVisible();
-  const streetZone = waitForGatewayAction(page, ACTION_CODES.ZONE_THE_LOCATION);
+  const savedZone = waitForGatewayAction(page, ACTION_CODES.GOOGLE_ZONE_NUM);
   // The live list can repeat an address; any copy of it will do.
   await page.getByRole('button', { name: savedLabel(saved[0]) }).first().click();
-  const streetZoneCall = await streetZone;
-  expectContract(streetZoneCall, ACTION_CODES.ZONE_THE_LOCATION);
-  expect(jDataOf(streetZoneCall)).toMatchObject({ P_STREET_NAME: saved[0].ostreetname, P_PU_DO_TYPE: 'P' });
+  const savedZoneCall = await savedZone;
+  expectContract(savedZoneCall, ACTION_CODES.GOOGLE_ZONE_NUM);
+  expect(jDataOf(savedZoneCall)).toMatchObject({ P_LAT: String(GEOCODED.lat), P_LON: String(GEOCODED.lng) });
 
   const googleZone = waitForGatewayAction(page, ACTION_CODES.GOOGLE_ZONE_NUM);
   const destinationField = page.getByLabel('Going To', { exact: true });
@@ -143,9 +143,13 @@ test('books a reservation on Reservation through the gateway', async ({ page }) 
   // An airport drop-off offers the flight fields.
   await expect(page.getByLabel('Airline').filter({ visible: true }).first()).toBeVisible();
 
-  // Neither zone code matches on the real gateway today (guide §10), so each stop is acknowledged.
-  const acknowledgements = page.getByRole('checkbox', { name: /^Book it anyway/ }).filter({ visible: true });
-  for (const box of await acknowledgements.all()) await box.check();
+  // Both stops are zoned (`o_code` "1" + zone, guide §10), so neither needs an acknowledgement.
+  const [savedZoneRow] = await gatewayRows(savedZoneCall);
+  const [googleZoneRow] = await gatewayRows(googleZoneCall);
+  expect(savedZoneRow.o_code).toBe('1');
+  expect(googleZoneRow.o_code).toBe('1');
+  const acknowledgements = page.getByRole('checkbox', { name: /Book it anyway/ }).filter({ visible: true });
+  await expect(acknowledgements).toHaveCount(0);
 
   // 3. Billing — the account on file, checked with the server.
   const billingMethod = waitForGatewayAction(page, ACTION_CODES.BILLING_METHOD);
@@ -193,6 +197,8 @@ test('books a reservation on Reservation through the gateway', async ({ page }) 
     P_PU_STREET_NAME: saved[0].ostreetname,
     P_DO_AIRPORT_NAME: DESTINATION.primary,
     P_DO_ZIP_CODE: '11430',
+    P_PICKUP_ZONE_NUM: savedZoneRow.o_message,
+    P_DROPOFF_ZONE_NUM: googleZoneRow.o_message,
     P_CAR_TYPE: vehicleTypes[0].oevehiclecode,
     P_RIDE_PURPOSE: 'E2E check',
     P_CARD_NUMBER: '',

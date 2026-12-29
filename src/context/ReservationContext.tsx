@@ -388,10 +388,10 @@ function SignedInReservationProvider({ loginId, children }: { loginId: string; c
       }
       patchLeg(leg, seq, { place, lookup: 'ready', zone: { ...IDLE_ZONE, status: 'checking' }, airport: EMPTY_AIRPORT });
 
-      const request = zoneRequest(place, leg, !suggestion.place);
+      const request = zoneRequest(place, leg);
       try {
         const response = await zoneCall.mutateAsync(request.actionCode, GATEWAY_VIEW_NAME, request.jData);
-        patchLeg(leg, seq, { zone: toZoneState(response) });
+        patchLeg(leg, seq, { zone: toZoneState(request.actionCode, response) });
       } catch {
         // No answer is no match: the customer must acknowledge the address.
         patchLeg(leg, seq, { zone: { status: 'unmatched', zoneNum: '' } });
