@@ -54,7 +54,7 @@ export function RideListPanel({ title, rides, emptyText, loading, total }: RideL
               </Text>
             </View>
 
-            <RideStatusBadge status={ride.status} />
+            <RideStatusBadge status={ride.status} label={ride.statusLabel} />
           </View>
         ))
       )}

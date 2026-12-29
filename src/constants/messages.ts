@@ -948,11 +948,7 @@ export const RIDES_MESSAGES = {
   PICKUP: 'Pickup',
   DESTINATION: 'Destination',
 
-  // Ride status and payment method names
-  STATUS_CONFIRMED: 'Confirmed',
-  STATUS_IN_PROGRESS: 'In progress',
-  STATUS_COMPLETED: 'Completed',
-  STATUS_CANCELED: 'Canceled',
+  // Payment method names
   METHOD_ALL: 'All',
   METHOD_VOUCHER: 'Voucher',
   METHOD_CREDIT_CARD: 'Credit card',

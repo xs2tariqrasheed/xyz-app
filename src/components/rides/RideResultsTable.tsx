@@ -93,6 +93,7 @@ export function RideResultsTable({ rides, onAction }: RideResultsTableProps) {
           <View style={[styles.cell, columnStyle('status')]}>
             <RideStatusBadge
               status={ride.status}
+              label={ride.statusLabel}
               onPress={ride.status === 'in-progress' ? () => onAction('track', ride) : undefined}
             />
           </View>

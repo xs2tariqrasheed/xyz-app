@@ -58,7 +58,7 @@ export function NextRideCard({ ride, now, loading, onBook }: NextRideCardProps) 
     <View style={styles.card}>
       <View style={styles.band}>
         <Text style={styles.eyebrow}>{live ? HOME_MESSAGES.NEXT_LIVE : HOME_MESSAGES.NEXT_UPCOMING}</Text>
-        <RideStatusBadge status={ride.status} onPress={live ? track : undefined} />
+        <RideStatusBadge status={ride.status} label={ride.statusLabel} onPress={live ? track : undefined} />
       </View>
 
       <View style={styles.body}>

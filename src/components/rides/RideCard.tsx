@@ -31,7 +31,7 @@ export function RideCard({ ride, onAction }: RideCardProps) {
           <RideActionLink label={ride.id} strong onPress={() => onAction('view', ride)} />
           <Text style={styles.passenger}>{ride.passengerName}</Text>
         </View>
-        <RideStatusBadge status={ride.status} onPress={track} />
+        <RideStatusBadge status={ride.status} label={ride.statusLabel} onPress={track} />
       </View>
 
       <View style={styles.pickupRow}>

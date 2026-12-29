@@ -112,6 +112,7 @@ Every code is read by the heading names it sends (guide §4), one name per field
 - **Invalid JSON:** backslashes in the receipt-image path (`\\192.168.168.19\Receipt_Images\…`) and quotes in Oracle error messages are not escaped.
 - **Raw Oracle errors** reach the client in `JHeader.Message`.
 - **`PROF.I.PROFILE` fails in the database:** `ORA-12899` on `T_VIP_PROFILE.PREFERRED_KNOCKOFF_CODE` (a 2-character value into a 1-character column). Which parameter fills it, and its codes, are needed. Codes still missing from any sample: card `P_PAYMENT_TYPE`, office `P_ADDRESS_TYPE`, phone `P_CONFIRMATION_METHOD`, non-US `P_COUNTRY`, and what `P_CAR_YEAR` / `P_CAR_PHONE` hold.
+- **Past rides stay open (2026-12-29):** `RES.S.ALL_ORDERS` / `LOAD_RESERVATION` return rides whose pickup has passed (e.g. `W6102831267`, 21 Nov 2026) as `Open` with `oecanupdate` / `oecancancel` `Y`, while `UPDATABLE_ORDERS` lists none of them. They need a final status and `N` flags. The app shows the status and follows the flags as sent.
 - **`P_TOTAL_RECORDS` is ignored** by `RES.S.ALL_ORDERS`.
 - **`o_code` conventions differ per code** (`BILLING_METHOD`, `GOOGLE_ZONE_NUM`, `LATITUDE_LONGITUDE_FOR_CAR`). Ask for the documented outputs of each procedure.
 - **Insert codes report success without storing anything:** `PROF.I.PROFILE` answers `"0"` / `Saved` and `PROF.I.PROFILE_COLUMN_VALUE` answers `"0"` / `Success`, but neither record can be read back (2026-11-03).

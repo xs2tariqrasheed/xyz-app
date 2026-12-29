@@ -146,7 +146,7 @@ function LoadedReservation({ reservationNumber, updated }: { reservationNumber: 
   }
 
   const cancelled = record.status === 'canceled';
-  const upcoming = record.status === 'confirmed' && (record.rideAt?.getTime() ?? 0) > now.getTime();
+  const upcoming = record.status === 'booked' && (record.rideAt?.getTime() ?? 0) > now.getTime();
   const finished = record.status === 'completed';
   // The old site offers Track Your Route on every ride; one with no log yet shows the empty state.
   const trackable = !cancelled;
@@ -192,7 +192,7 @@ function LoadedReservation({ reservationNumber, updated }: { reservationNumber: 
           <Reference label={RESERVATION_INFO_MESSAGES.REF_RESERVATION} value={record.reservationNumber} prominent />
           <Reference label={RESERVATION_INFO_MESSAGES.REF_VOUCHER} value={record.voucherNumber} />
         </View>
-        <RideStatusBadge status={record.status} />
+        <RideStatusBadge status={record.status} label={record.statusLabel} />
       </View>
 
       {notice ? <Alert tone={notice.tone} message={notice.message} /> : null}

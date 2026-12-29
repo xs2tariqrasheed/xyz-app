@@ -11,14 +11,12 @@ import { addDays, endOfDay, pad2, startOfDay } from '@/utils/datetime';
  * screens never read raw columns (docs/XYZ_INTEGRATION_GUIDE.md §10).
  */
 
-export type RideStatus = 'confirmed' | 'in-progress' | 'completed' | 'canceled';
-
-export const RIDE_STATUS_LABELS: Record<RideStatus, string> = {
-  confirmed: RIDES_MESSAGES.STATUS_CONFIRMED,
-  'in-progress': RIDES_MESSAGES.STATUS_IN_PROGRESS,
-  completed: RIDES_MESSAGES.STATUS_COMPLETED,
-  canceled: RIDES_MESSAGES.STATUS_CANCELED,
-};
+/**
+ * How far a ride has come, for the app's own logic (which actions it offers,
+ * the home counts, the pill's colour). Never shown: screens show the server's
+ * word, `statusLabel`. `booked` is any ride with no trip status yet.
+ */
+export type RideStatus = 'booked' | 'in-progress' | 'completed' | 'canceled';
 
 export type PaymentMethod = 'voucher' | 'credit-card' | 'cash' | 'account';
 
@@ -52,6 +50,8 @@ export type Ride = {
   pickupLocation: string;
   destination: string;
   status: RideStatus;
+  /** The call status exactly as the server sends it (`oecallstatusdesc`: Open, Canceled, …); '' when it sent none. */
+  statusLabel: string;
   /** `null`: a payment code the backend hasn't documented yet. */
   paymentMethod: PaymentMethod | null;
   /** The gateway's `oecanupdate` / `oecancancel` / `oecanprintvoucher` / `oeinvoiceposted` flags. */
@@ -82,7 +82,7 @@ export function canLeaveFeedback(ride: Ride): boolean {
 
 /** Questions go to dispatch about a ride that is still open (guide 21), not one that is over. */
 export function canAskAboutRide(ride: Ride): boolean {
-  return ride.status === 'confirmed' || ride.status === 'in-progress';
+  return ride.status === 'booked' || ride.status === 'in-progress';
 }
 
 /** A ride has a receipt once its invoice is posted (`oeinvoiceposted`). */
@@ -128,7 +128,7 @@ export type RideOverview = {
 export function toRideOverview(rides: readonly Ride[], now: Date): RideOverview {
   const active = rides.filter((ride) => ride.status === 'in-progress').sort(byPickupAsc);
   const upcoming = rides
-    .filter((ride) => ride.status === 'confirmed' && ride.pickupAt.getTime() > now.getTime())
+    .filter((ride) => ride.status === 'booked' && ride.pickupAt.getTime() > now.getTime())
     .sort(byPickupAsc);
   const past = rides
     .filter((ride) => ride.status === 'completed' || ride.status === 'canceled')
@@ -215,7 +215,7 @@ type OrderRow = Record<(typeof ORDER_HEADINGS)[number], string>;
 /**
  * The reservation's call status (`oecallstatusdesc`: Open, Confirmed,
  * Canceled) with the trip's own status (`oecurrentstatusdesc`, e.g. UnLoaded)
- * onto the four the app shows.
+ * onto the four stages the app acts on ({@link RideStatus}).
  * TODO(schema-unverified): the status words are read from the values, not a
  * backend list; confirm them against guide §10.
  */
@@ -224,7 +224,7 @@ export function toRideStatus(callStatus: string, tripStatus: string): RideStatus
   const trip = tripStatus.trim();
   if (/^unloaded$/i.test(trip)) return 'completed';
   if (trip) return 'in-progress';
-  return 'confirmed';
+  return 'booked';
 }
 
 /**
@@ -282,6 +282,7 @@ function toRide(row: OrderRow): Ride | null {
       landmark: row.odolandmarkname,
     }),
     status: toRideStatus(row.oecallstatusdesc, row.oecurrentstatusdesc),
+    statusLabel: row.oecallstatusdesc.trim(),
     paymentMethod: toPaymentMethod(row.opaymentmethod),
     canUpdate: isFlagSet(row.oecanupdate),
     canCancel: isFlagSet(row.oecancancel),

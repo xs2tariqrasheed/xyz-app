@@ -88,7 +88,7 @@ type LocatedCar = {
 };
 
 function isOpen(record: ReservationRecord): boolean {
-  return record.status === 'confirmed' || record.status === 'in-progress';
+  return record.status === 'booked' || record.status === 'in-progress';
 }
 
 function Tracking({ reservationNumber }: { reservationNumber: string }) {
